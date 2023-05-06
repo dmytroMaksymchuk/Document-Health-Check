@@ -15,4 +15,4 @@ test:
   needs:
      - build
   script:
-    - 'dotnet test webapi' #this might fail
+    - 'dotnet test' #this might fail
