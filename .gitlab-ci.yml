@@ -1,4 +1,4 @@
-image : mcr.microsoft.com/dotnet/samples:aspnetapp
+image : microsoft/dotnet:2.1-sdk
 stages:
   - build
   - test
