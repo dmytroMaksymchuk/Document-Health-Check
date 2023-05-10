@@ -16,7 +16,7 @@ namespace webapiTests
     internal class DocumentControllerTest
     {
         
-        private Mock<DocumentService>? _mockDocumentService;
+        private Mock<DocumentService> _mockDocumentService;
         private DocumentController sut;
 
         [ClassInitialize]
