@@ -20,14 +20,14 @@ namespace webapiTests
         private DocumentController sut;
 
         [ClassInitialize]
-        public void before()
+        public void Before()
         {
             _mockDocumentService = new Mock<DocumentService>();
             sut = new DocumentController(_mockDocumentService.Object);
         }
         
         [TestMethod]
-        public void SubitDocumentTest()
+        public void SubmitDocumentTest()
         {
             FormFile file = new FormFile(null, 0, 0, null, null);
             file.ContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
