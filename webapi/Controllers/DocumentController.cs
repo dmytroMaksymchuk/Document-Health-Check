@@ -18,13 +18,13 @@ public class DocumentController : ControllerBase
     }
 
     [HttpPost]
-    public IActionResult submit(IFormFile file)
+    public IActionResult Submit(IFormFile file)
     {
 
         int score;
         try
         {
-           score = _documentService.processFile(file);
+           score = _documentService.ProcessFile(file);
         } catch (Exception ex)
         {
             return new ContentResult() { Content = ex.Message, StatusCode = StatusCodes.Status400BadRequest };
