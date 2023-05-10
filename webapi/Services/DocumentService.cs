@@ -5,7 +5,7 @@ namespace webapi.Services
     public class DocumentService
     {
 
-        public int processFile(IFormFile file)
+        public int ProcessFile(IFormFile file)
         {
             if (file.ContentType != "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
             {
