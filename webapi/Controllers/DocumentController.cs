@@ -18,7 +18,7 @@ public class DocumentController : ControllerBase
     }
 
     [HttpPost]
-    public IActionResult Submit(IFormFile file)
+    public ActionResult Submit(IFormFile file)
     {
 
         int score;
@@ -27,11 +27,15 @@ public class DocumentController : ControllerBase
            score = _documentService.ProcessFile(file);
         } catch (Exception ex)
         {
-            return new ContentResult() { Content = ex.Message, StatusCode = StatusCodes.Status400BadRequest };
+            return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
         }
 
-        // Body + status
-        return new ContentResult() { Content = score.ToString() , StatusCode = StatusCodes.Status200OK };
+        return StatusCode(StatusCodes.Status200OK, score);
+    }
 
+    [HttpGet]
+    public ActionResult GetModules()
+    {
+        return StatusCode(StatusCodes.Status501NotImplemented, new List<String> {"Module1", "Module2"});
     }
 }
