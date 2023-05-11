@@ -10,10 +10,10 @@ namespace webapi.Services
 
         public int ProcessFile(IFormFile file)
         {
-            WordFeatureExtractor parser;
+            WordDocumentParser parser;
             try
             {
-                parser = new WordFeatureExtractor(file);
+                parser = new WordDocumentParser(file);
             } catch (InvalidFileTypeException ex)
             {
                 Console.WriteLine(ex.Message);

@@ -4,11 +4,11 @@ using webapi.Exceptions;
 
 namespace webapi.FeatureExtractors;
 
-public class WordFeatureExtractor : AbstractFeatureExtractor
+public class WordDocumentParser : DocumentParser
 {
     private readonly WordprocessingDocument _file;
     
-    public WordFeatureExtractor(IFormFile file) : base(file)
+    public WordDocumentParser(IFormFile file) : base(file)
     {
         if (System.IO.Path.GetExtension(file.FileName) != ".docx")
         {
