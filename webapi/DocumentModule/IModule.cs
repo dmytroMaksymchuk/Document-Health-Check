@@ -2,7 +2,7 @@
 {
     public interface IModule
     {
-        public ModuleResponse evaluate(DocObj doc);
-        public void train();
+        public ModuleResponse Evaluate(DocObj doc);
+        public void Train();
     }
 }
