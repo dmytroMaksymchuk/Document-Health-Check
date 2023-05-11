@@ -1,6 +1,4 @@
 using webapi.DocumentModule;
-
-using webapi.Controllers;
 using webapi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
