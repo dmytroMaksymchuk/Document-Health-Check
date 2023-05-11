@@ -16,7 +16,7 @@ namespace webapi.Services
         }
         public int ProcessFile(IFormFile file)
         {
-            if (acceptedFileTypes.Contains(file.ContentType))
+            if (!(acceptedFileTypes.Contains(file.ContentType)))
             {
                 throw new InvalidFileTypeException("Expected: .docx, received: " + file.ContentType.Replace("application/", ""));
             }
