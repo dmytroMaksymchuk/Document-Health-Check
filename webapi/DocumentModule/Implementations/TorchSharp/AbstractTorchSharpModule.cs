@@ -14,6 +14,8 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
 
         public abstract void train();
 
+        public abstract nn.Module<Tensor, Tensor> load(string modelPath);
+
         public nn.Module<Tensor, Tensor> _model { get; }
     }
 }
