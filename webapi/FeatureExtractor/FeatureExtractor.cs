@@ -39,4 +39,14 @@ public class FeatureExtractor
 
         return syllable_count;
     }
+
+    public static double FleschKincaid(string text)
+    {
+        string[] words = text.Split(" ").Select(x => x.Replace(".", "")).ToArray();
+        double numSyllables = words.Select(x => getNumberOfSyllables(x)).Sum();
+        double numWords = text.Split(' ').Length;
+        double numSentences = text.Split(".").Length;
+
+        return 206.835 - 1.015 * (numWords / numSentences) - 84.6 * (numSyllables / numWords);
+    }
 }

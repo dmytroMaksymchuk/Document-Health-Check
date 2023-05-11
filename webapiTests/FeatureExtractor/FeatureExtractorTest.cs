@@ -9,20 +9,23 @@ using webapi.FeatureExtractors;
 public class FeatureExtractorTest
 {
     [TestMethod]
-    public void SyllableNumberTest()
+    [DataRow("camel", 2)]
+    [DataRow("caramel", 3)]
+    [DataRow("heuristic", 3)]
+    [DataRow("tell", 1)]
+    [DataRow("map", 1)]
+    [DataRow("misapprehension", 5)]
+    public void SyllableNumberTest(String word, int numSyl)
     {
-        var map = new Dictionary<string, int>();
-        map.Add("camel", 2);
-        map.Add("caramel", 3);
-        map.Add("heuristic", 3);
-        map.Add("tell", 1);
-        map.Add("map", 1);
-        map.Add("misapprehension", 5);
+        Assert.AreEqual(numSyl, FeatureExtractor.getNumberOfSyllables(word));
+    }
 
-        foreach (KeyValuePair<String, int> entry in map)
-        {
-            Assert.AreEqual(entry.Value, FeatureExtractor.getNumberOfSyllables(entry.Key));
-        }
+    [TestMethod]
+    [DataRow("Why does everyone get different.", 44.532d, 54.428)]
+    public void FleschKincaidTest(String word, double low, double high)
+    {
+        Assert.IsTrue(low  < FeatureExtractor.FleschKincaid(word));
+        Assert.IsTrue(high > FeatureExtractor.FleschKincaid(word));
     }
 }
 
