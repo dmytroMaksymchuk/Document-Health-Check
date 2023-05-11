@@ -1,4 +1,5 @@
 using DocumentFormat.OpenXml.Packaging;
+using Microsoft.VisualBasic.CompilerServices;
 using webapi.Exceptions;
 
 namespace webapi.FeatureExtractors;
@@ -9,10 +10,10 @@ public class WordFeatureExtractor : AbstractFeatureExtractor
     
     public WordFeatureExtractor(IFormFile file) : base(file)
     {
-        if (file.ContentType != "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+        if (System.IO.Path.GetExtension(file.FileName) != ".docx")
         {
             throw new InvalidFileTypeException("Expected: .docx, received: " +
-                                               file.ContentType.Replace("application/", ""));
+                                               System.IO.Path.GetExtension(file.FileName));
         }
         
         using var stream = file.OpenReadStream();
