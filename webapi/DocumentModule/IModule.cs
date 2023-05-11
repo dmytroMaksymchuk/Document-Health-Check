@@ -1,8 +1,10 @@
-﻿namespace webapi.DocumentModule
+﻿using webapi.FeatureExtractors;
+
+namespace webapi.DocumentModule
 {
     public interface IModule
     {
-        public ModuleResponse Evaluate(DocObj doc);
+        public ModuleResponse Evaluate(DocumentParser doc);
         public void Train();
     }
 }

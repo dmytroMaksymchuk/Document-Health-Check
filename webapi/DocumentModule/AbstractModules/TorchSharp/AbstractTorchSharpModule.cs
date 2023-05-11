@@ -1,4 +1,5 @@
 ﻿using TorchSharp;
+using webapi.FeatureExtractors;
 using static TorchSharp.torch;
 
 namespace webapi.DocumentModule.Abstract.TorchSharp
@@ -6,12 +7,13 @@ namespace webapi.DocumentModule.Abstract.TorchSharp
     public abstract class AbstractTorchSharpModule : IModule
     {
         private nn.Module<Tensor, Tensor> _model { get; }
-        public AbstractTorchSharpModule()
+
+        protected AbstractTorchSharpModule()
         {
             _model = GetModel();
         }
 
-        public abstract ModuleResponse Evaluate(DocObj doc);
+        public abstract ModuleResponse Evaluate(DocumentParser parser);
 
         public abstract void Train();
 
