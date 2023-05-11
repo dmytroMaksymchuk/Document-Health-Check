@@ -1,11 +1,7 @@
-<<<<<<< webapi/Program.cs
 using webapi.Controllers;
 using webapi.Services;
 using webapi.DocumentModule;
-=======
-using webapi.DocumentModule;
-using webapi.Services;
->>>>>>> webapi/Program.cs
+
 
 var builder = WebApplication.CreateBuilder(args);
 
