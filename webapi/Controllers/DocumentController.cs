@@ -7,7 +7,7 @@ using webapi.Services;
 namespace webapi.Controllers;
 
 [ApiController]
-[Route("[Controller]")]
+[Route("api/[Controller]")]
 public class DocumentController : ControllerBase
 {
     private readonly DocumentService _documentService;
