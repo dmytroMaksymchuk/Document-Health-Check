@@ -1,6 +1,7 @@
 ﻿using DocumentFormat.OpenXml.Drawing;
 using DocumentFormat.OpenXml.Packaging;
 using webapi.Exceptions;
+using webapi.FeatureExtractors;
 
 namespace webapi.Services
 {
@@ -9,21 +10,20 @@ namespace webapi.Services
 
         public int ProcessFile(IFormFile file)
         {
-            if (file.ContentType != "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+            WordFeatureExtractor parser;
+            try
             {
-                throw new InvalidFileTypeException("Expected: .docx, received: " +
-                                                   file.ContentType.Replace("application/", ""));
+                parser = new WordFeatureExtractor(file);
+            } catch (InvalidFileTypeException ex)
+            {
+                Console.WriteLine(ex.Message);
+                return -1;
             }
 
-            var wordFile = ConvertFileToWordDocument(file);
-            return 0;
-        }
-
-        private static WordprocessingDocument ConvertFileToWordDocument(IFormFile file)
-        {
-            using var stream = file.OpenReadStream();
-            using var doc = WordprocessingDocument.Open(stream, false);
-            return doc;
+            Console.WriteLine(parser.getFirstTableFirstRow().ElementAt(0));
+            Console.WriteLine(parser.getFirstTableFirstRow().ElementAt(1));
+            Console.WriteLine(parser.getFirstTableFirstRow().ElementAt(2));
+            return 1;
         }
     }
 }
