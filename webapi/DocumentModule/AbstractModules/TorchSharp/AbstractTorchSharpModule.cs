@@ -5,6 +5,7 @@ namespace webapi.DocumentModule.Abstract.TorchSharp
 {
     public abstract class AbstractTorchSharpModule : IModule
     {
+        private nn.Module<Tensor, Tensor> _model { get; }
         public AbstractTorchSharpModule()
         {
             _model = GetModel();
@@ -23,7 +24,5 @@ namespace webapi.DocumentModule.Abstract.TorchSharp
          * Define your pytorch module here
          */
         public abstract nn.Module<Tensor, Tensor> GetModel();
-
-        private nn.Module<Tensor, Tensor> _model { get; }
     }
 }
