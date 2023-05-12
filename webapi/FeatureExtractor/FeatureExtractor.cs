@@ -1,5 +1,9 @@
+using DocumentFormat.OpenXml.ExtendedProperties;
+using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
 using System.Collections;
+using System.Data;
 using System.Text.RegularExpressions;
 using webapi.Data;
 using webapi.Exceptions;
@@ -59,7 +63,40 @@ public class FeatureExtractor
 
     public static float Familiarity(string text)
     {
+        Regex regexWords = new Regex("\\s+");
+        string[] words = regexWords.Split(text).Select(x => x.Replace(".", "")).ToArray(); 
 
+        using (var connection = new SqliteConnection("Data Source=Data/mrc2.db"))
+        {
+            connection.Open();
+
+            
+            float sum = 0;
+            float count = 0;
+            foreach (string word in words)
+            {
+                var command = connection.CreateCommand();
+                command.CommandText =
+                    @"
+                    SELECT fam
+                    FROM word
+                    WHERE word = $word
+                    ";
+                command.Parameters.AddWithValue("$word", word.ToUpper());
+
+                using (var reader = command.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        int fam = int.Parse(reader.GetString(0));
+                        sum += fam;
+                        count += (fam == 0) ? 0 : 1;
+                    }
+                }
+
+            }
+            return (count == 0) ? 0 : sum / count;
+        }     
     }
 
 }
