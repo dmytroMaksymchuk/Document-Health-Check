@@ -1,4 +1,6 @@
-﻿namespace webapi.DocumentModule
+﻿using webapi.FeatureExtractors;
+
+namespace webapi.DocumentModule
 {
     /**
      * This is the general interface of a module that defines the behavior that

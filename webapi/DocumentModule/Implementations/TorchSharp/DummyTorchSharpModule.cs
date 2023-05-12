@@ -1,6 +1,8 @@
 ﻿using TorchSharp;
 using static TorchSharp.torch;
 using webapi.DocumentModule.Abstract.TorchSharp;
+using webapi.FeatureExtractors;
+
 namespace webapi.DocumentModule.Implementations.TorchSharp
 {
     public class DummyTorchSharpModule : AbstractTorchSharpModule
@@ -9,7 +11,7 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
         {
         }
 
-        public override ModuleResponse Evaluate(DocObj doc)
+        public override ModuleResponse Evaluate(DocumentParser parser)
         {
             throw new NotImplementedException();
         }
