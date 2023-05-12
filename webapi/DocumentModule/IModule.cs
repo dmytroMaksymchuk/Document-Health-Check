@@ -2,9 +2,24 @@
 
 namespace webapi.DocumentModule
 {
+    /**
+     * This is the general interface of a module that defines the behavior that
+     * any module needs to adhere to the requirements of the framework.
+     *
+     * Every created module should take in the document to evaluate it on the
+     * modules specific metrics and features, which the module then outputs in
+     * a specific format
+     */
     public interface IModule
     {
+        /**
+         * Method to evaluate a document on specific criteria with a standardized output
+         */
         public ModuleResponse Evaluate(DocumentParser doc);
+
+        /**
+         * Method to train a model in case the module has a machinelearning model
+         */
         public void Train();
     }
 }
