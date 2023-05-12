@@ -14,6 +14,7 @@ builder.Services.AddSwaggerGen();
 
 // Add beans
 builder.Services.AddTransient<DocumentService>();
+builder.Services.AddTransient<ModuleService>();
 
 var app = builder.Build();
 
@@ -29,14 +30,5 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
-
-//This is ugly and shouldn't be left here. Preferably we make a service that takes this funtionality and also remembers the module names and classes
-Type[] classNames = AppDomain.CurrentDomain.GetAssemblies()
- .SelectMany(t => t.GetTypes()
- .Where(t => t.IsClass && t.Namespace != null && t.Namespace.StartsWith("webapi.DocumentModule.Implementations"))).ToArray();
-
-var list_of_modules = classNames.Select(t => (IModule)Activator.CreateInstance(t));
-Console.WriteLine(list_of_modules.Count());
-//
 
 app.Run();

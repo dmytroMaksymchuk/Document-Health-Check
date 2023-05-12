@@ -7,6 +7,8 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
 {
     public class DummyTorchSharpModule : AbstractTorchSharpModule
     {
+        public override string Name { get; } = "DummyPySharpModule";
+
         public DummyTorchSharpModule() : base()
         {
         }

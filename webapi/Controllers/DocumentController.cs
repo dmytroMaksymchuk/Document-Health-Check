@@ -20,7 +20,6 @@ public class DocumentController : ControllerBase
     [HttpPost]
     public ActionResult Submit(IFormFile file)
     {
-
         int score;
         try
         {
@@ -33,9 +32,4 @@ public class DocumentController : ControllerBase
         return StatusCode(StatusCodes.Status200OK, score);
     }
 
-    [HttpGet]
-    public ActionResult GetModules()
-    {
-        return StatusCode(StatusCodes.Status501NotImplemented, new List<String> {"Module1", "Module2"});
-    }
 }

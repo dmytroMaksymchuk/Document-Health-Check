@@ -1,7 +1,4 @@
-﻿using System.Numerics;
-using webapi.DocumentModule.Implementations.TorchSharp;
-
-namespace webapi.DocumentModule
+﻿namespace webapi.DocumentModule
 {
     public class ModuleResponse
     {

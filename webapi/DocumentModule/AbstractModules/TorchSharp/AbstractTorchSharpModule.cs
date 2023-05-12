@@ -6,6 +6,7 @@ namespace webapi.DocumentModule.Abstract.TorchSharp
 {
     public abstract class AbstractTorchSharpModule : IModule
     {
+        public abstract string Name { get; }
         private nn.Module<Tensor, Tensor> _model { get; }
 
         protected AbstractTorchSharpModule()
