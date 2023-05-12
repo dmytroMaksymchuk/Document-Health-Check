@@ -15,7 +15,7 @@ namespace webapi.DocumentModule
         /**
          * Method to evaluate a document on specific criteria with a standardized output
          */
-        public ModuleResponse Evaluate(DocObj doc);
+        public ModuleResponse Evaluate(DocumentParser doc);
 
         /**
          * Method to train a model in case the module has a machinelearning model
