@@ -46,13 +46,7 @@ class Program
 
             app.UseAuthorization();
 
-<<<<<<< webapi/Program.cs
             app.MapControllers();
-=======
-var list_of_modules = classNames.Select(t => (IModule)Activator.CreateInstance(t)!);
-Console.WriteLine(list_of_modules.Count());
-//
->>>>>>> webapi/Program.cs
 
             app.Run();
         }

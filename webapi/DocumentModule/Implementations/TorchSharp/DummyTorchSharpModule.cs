@@ -18,7 +18,7 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
 
         public override void Train()
         {
-            Console.WriteLine("Training rlly hard!");
+            return;
         }
 
         public override nn.Module<Tensor, Tensor> GetModel()
