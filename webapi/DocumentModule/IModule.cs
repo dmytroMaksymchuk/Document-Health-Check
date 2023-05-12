@@ -6,5 +6,6 @@ namespace webapi.DocumentModule
     {
         public ModuleResponse Evaluate(DocumentParser doc);
         public void Train();
+        public String GetName();
     }
 }

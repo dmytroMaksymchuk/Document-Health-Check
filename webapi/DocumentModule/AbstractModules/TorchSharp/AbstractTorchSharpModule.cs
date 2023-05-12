@@ -26,5 +26,7 @@ namespace webapi.DocumentModule.Abstract.TorchSharp
          * Define your pytorch module here
          */
         public abstract nn.Module<Tensor, Tensor> GetModel();
+
+        public abstract string GetName();
     }
 }

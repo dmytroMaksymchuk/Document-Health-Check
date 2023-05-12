@@ -18,12 +18,17 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
 
         public override void Train()
         {
-            throw new NotImplementedException();
+            Console.WriteLine("Training rlly hard!");
         }
 
         public override nn.Module<Tensor, Tensor> GetModel()
         {
             return null;
+        }
+
+        public override string GetName()
+        {
+            return "TorchSharpModule";
         }
     }
 }
