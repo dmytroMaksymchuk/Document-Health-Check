@@ -21,5 +21,6 @@ namespace webapi.DocumentModule
          * Method to train a model in case the module has a machinelearning model
          */
         public void Train();
+        public String GetName();
     }
 }
