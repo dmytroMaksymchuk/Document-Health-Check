@@ -3,8 +3,8 @@ using webapi.FeatureExtractors;
 
 namespace webapi.Services;
 
-    public class ModuleService
-    {
+public class ModuleService
+{
     public HashSet<IModule> _availableModules { get; }
 
     public ModuleService()
@@ -15,29 +15,30 @@ namespace webapi.Services;
     // Gets all the available implemented modules via reflection
     private HashSet<IModule> FindAvailableModules()
     {
-            Type[] classNames = AppDomain.CurrentDomain.GetAssemblies()
-                                                       .SelectMany(t => t.GetTypes()
-                .Where(t => t.IsClass && t.Namespace != null && t.Namespace.StartsWith("webapi.DocumentModule.Implementations"))).ToArray();
+        Type[] classNames = AppDomain.CurrentDomain.GetAssemblies()
+            .SelectMany(t => t.GetTypes()
+                .Where(t => t.IsClass && t.Namespace != null &&
+                            t.Namespace.StartsWith("webapi.DocumentModule.Implementations"))).ToArray();
 
-        var listOfModules = classNames.Select(t => (IModule) Activator.CreateInstance(t));
+        var listOfModules = classNames.Select(t => (IModule)Activator.CreateInstance(t));
         return listOfModules.ToHashSet();
     }
 
     private List<(IModule, decimal)> SelectModules(Dictionary<String, decimal> moduleWeights)
     {
-        List<(IModule, decimal)> res = new List<(IModule, decimal)> ();
+        List<(IModule, decimal)> res = new List<(IModule, decimal)>();
         foreach (IModule module in _availableModules)
         {
-            if (moduleWeights.ContainsKey(module.name))
+            if (moduleWeights.ContainsKey(module.Name))
             {
-                res.Add(module.name, moduleWeights.GetValueOrDefault(module.name));
+                res.Add((module, moduleWeights.GetValueOrDefault(module.Name)));
             }
         }
 
         return res;
-        }
-        
-       
+    }
+
+
     public ModuleResponse EvaluateDocument(DocumentParser parser, Dictionary<String, decimal> moduleWeights)
     {
         List<(IModule, decimal)> modules = SelectModules(moduleWeights);
@@ -55,8 +56,7 @@ namespace webapi.Services;
 
     public void Train(List<String> toBeTrained)
     {
-        var selectedModules = modules.Where(x => toBeTrained.Contains(x.GetName())).ToList();
-        selectedModules.ForEach(t => {
-            t.Train();
-        });
+        var selectedModules = _availableModules.Where(x => toBeTrained.Contains(x.Name)).ToList();
+        selectedModules.ForEach(t => { t.Train(); });
     }
+}

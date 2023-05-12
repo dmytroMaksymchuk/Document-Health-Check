@@ -28,9 +28,5 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
             return null;
         }
 
-        public override string GetName()
-        {
-            return "TorchSharpModule";
-        }
     }
 }

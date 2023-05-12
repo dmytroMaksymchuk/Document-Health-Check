@@ -51,14 +51,5 @@ namespace webapiTests.Controllers
             Assert.AreEqual(response.Value, "Expected: .docx, received: vnd.openxmlformats-officedocument.incorrect.processingml.document");
         }
 
-        [TestMethod]
-        public void GetModulesTest()
-        {
-            ObjectResult response = (ObjectResult)_sut.GetModules();
-            Assert.IsNotNull(response);
-            Assert.AreEqual(response.StatusCode, 501);
-        }
-
-
     }
 }

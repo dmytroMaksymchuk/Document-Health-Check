@@ -1,4 +1,6 @@
-﻿namespace webapi.DocumentModule
+﻿using System.Globalization;
+
+namespace webapi.DocumentModule
 {
     public class ModuleResponse
     {
