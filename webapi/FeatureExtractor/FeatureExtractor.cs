@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Text.RegularExpressions;
 
 namespace webapi.FeatureExtractors;
 
@@ -42,10 +43,12 @@ public class FeatureExtractor
 
     public static double FleschKincaid(string text)
     {
-        string[] words = text.Split(" ").Select(x => x.Replace(".", "")).ToArray();
+        Regex regexWords = new Regex("\\s+");
+        Regex regexSentences = new Regex(".");
+        string[] words = regexWords.Split(text).Select(x => x.Replace(".", "")).ToArray();
         double numSyllables = words.Select(x => getNumberOfSyllables(x)).Sum();
-        double numWords = text.Split(' ').Length;
-        double numSentences = text.Split(".").Length;
+        double numWords = words.Length;
+        double numSentences = regexSentences.Split(text).Length;
 
         return 206.835 - 1.015 * (numWords / numSentences) - 84.6 * (numSyllables / numWords);
     }

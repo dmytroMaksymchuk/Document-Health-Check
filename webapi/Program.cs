@@ -1,10 +1,12 @@
 using webapi.Controllers;
 using webapi.Services;
 using webapi.DocumentModule;
-
+using webapi.Data;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddDbContext<Mrc2Context>(options => options.UseSqlite(builder.Configuration.GetConnectionString("mrc2db")));
 // Add services to the container.
 
 builder.Services.AddControllers();
@@ -14,6 +16,7 @@ builder.Services.AddSwaggerGen();
 
 // Add beans
 builder.Services.AddTransient<DocumentService>();
+builder.Services.AddTransient<Mrc2Context>();
 
 var app = builder.Build();
 

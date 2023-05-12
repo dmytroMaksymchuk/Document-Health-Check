@@ -21,11 +21,12 @@ public class FeatureExtractorTest
     }
 
     [TestMethod]
-    [DataRow("Why does everyone get different.", 44.532d, 54.428)]
-    public void FleschKincaidTest(String word, double low, double high)
+    [DataRow("Why does everyone     get different.", 49.5d)]
+    [DataRow("m awkdlawd mdkldamw rkmgklmg eklesfeslf", 66.4d)]
+    public void FleschKincaidTest(String word, double score)
     {
-        Assert.IsTrue(low  < FeatureExtractor.FleschKincaid(word));
-        Assert.IsTrue(high > FeatureExtractor.FleschKincaid(word));
+        Assert.IsTrue(score - (0.1d * score) < FeatureExtractor.FleschKincaid(word));
+        Assert.IsTrue(score + (0.1d * score) > FeatureExtractor.FleschKincaid(word));
     }
 }
 
