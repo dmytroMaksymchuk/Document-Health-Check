@@ -33,7 +33,7 @@ Type[] classNames = AppDomain.CurrentDomain.GetAssemblies()
  .SelectMany(t => t.GetTypes()
  .Where(t => t.IsClass && t.Namespace != null && t.Namespace.StartsWith("webapi.DocumentModule.Implementations"))).ToArray();
 
-var list_of_modules = classNames.Select(t => (IModule)Activator.CreateInstance(t));
+var list_of_modules = classNames.Select(t => (IModule)Activator.CreateInstance(t)!);
 Console.WriteLine(list_of_modules.Count());
 //
 
