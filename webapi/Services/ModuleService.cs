@@ -3,8 +3,8 @@ using webapi.FeatureExtractors;
 
 namespace webapi.Services;
 
-public class ModuleService
-{
+    public class ModuleService
+    {
     public HashSet<IModule> _availableModules { get; }
 
     public ModuleService()
@@ -15,8 +15,8 @@ public class ModuleService
     // Gets all the available implemented modules via reflection
     private HashSet<IModule> FindAvailableModules()
     {
-        Type[] classNames = AppDomain.CurrentDomain.GetAssemblies()
-            .SelectMany(t => t.GetTypes()
+            Type[] classNames = AppDomain.CurrentDomain.GetAssemblies()
+                                                       .SelectMany(t => t.GetTypes()
                 .Where(t => t.IsClass && t.Namespace != null && t.Namespace.StartsWith("webapi.DocumentModule.Implementations"))).ToArray();
 
         var listOfModules = classNames.Select(t => (IModule) Activator.CreateInstance(t));
@@ -35,8 +35,9 @@ public class ModuleService
         }
 
         return res;
-    }
-
+        }
+        
+       
     public ModuleResponse EvaluateDocument(DocumentParser parser, Dictionary<String, decimal> moduleWeights)
     {
         List<(IModule, decimal)> modules = SelectModules(moduleWeights);
@@ -45,12 +46,17 @@ public class ModuleService
         List<ModuleResponse> moduleResponses = new List<ModuleResponse>();
         foreach (var score in scores)
         {
-            // TODO calculate score
+            // TODO create final moduleResponse
         }
 
-        // TODO create final moduleResponse
+
         return new ModuleResponse();
     }
 
-
-}
+    public void Train(List<String> toBeTrained)
+    {
+        var selectedModules = modules.Where(x => toBeTrained.Contains(x.GetName())).ToList();
+        selectedModules.ForEach(t => {
+            t.Train();
+        });
+    }

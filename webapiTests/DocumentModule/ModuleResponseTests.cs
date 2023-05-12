@@ -13,83 +13,93 @@ namespace webapi.DocumentModule.Tests
     {
 
         [TestMethod()]
-        public void testEquals()
+        public void EqualsTest()
         {
             ModuleResponse a = new ModuleResponse();
-            a.add("Readability", 9.0f);
-            a.add("Concisness", 5.0f);
-            a.add("Completeness", 6.5f);
+            a.Add("Readability", 9.0f);
+            a.Add("Concisness", 5.0f);
+            a.Add("Completeness", 6.5f);
 
             ModuleResponse b = new ModuleResponse();
-            b.add("Concisness", 5.0f);
-            b.add("Completeness", 6.5f);
-            b.add("Readability", 9.0f);
+            b.Add("Concisness", 5.0f);
+            b.Add("Completeness", 6.5f);
+            b.Add("Readability", 9.0f);
 
             Assert.IsTrue(a.Equals(b));
         }
 
         [TestMethod()]
-        public void testNotEquals1()
+        public void NotEquals1Test()
         {
             ModuleResponse a = new ModuleResponse();
-            a.add("Concisness", 5.0f);
-            a.add("Completeness", 6.5f);
+            a.Add("Concisness", 5.0f);
+            a.Add("Completeness", 6.5f);
 
             ModuleResponse b = new ModuleResponse();
-            b.add("Concisness", 5.0f);
-            b.add("Completeness", 6.5f);
-            b.add("Readability", 9.0f);
+            b.Add("Concisness", 5.0f);
+            b.Add("Completeness", 6.5f);
+            b.Add("Readability", 9.0f);
 
             Assert.IsFalse(a.Equals(b));
         }
 
         [TestMethod()]
-        public void testNotEquals2()
+        public void NotEquals2Test()
         {
             ModuleResponse a = new ModuleResponse();
-            a.add("Concisness", 5.0f);
-            a.add("Completeness", 6.5f);
+            a.Add("Concisness", 5.0f);
+            a.Add("Completeness", 6.5f);
 
             ModuleResponse b = new ModuleResponse();
-            b.add("Concisness", 2.0f);
-            b.add("Completeness", 6.5f);
+            b.Add("Concisness", 2.0f);
+            b.Add("Completeness", 6.5f);
 
             Assert.IsFalse(a.Equals(b));
         }
 
         [TestMethod()]
-        public void testUnionDifferentKeys() 
+        public void UnionDifferentKeysTest() 
         {
             ModuleResponse a = new ModuleResponse();
-            a.add("Engagement", 4.4f);
-            a.add("Jargon", 5.7f);
+            a.Add("Engagement", 4.4f);
+            a.Add("Jargon", 5.7f);
 
             ModuleResponse b = new ModuleResponse();
-            b.add("Readability", 4.4f);
-            b.add("Appendix", 5.7f);
+            b.Add("Readability", 4.4f);
+            b.Add("Appendix", 5.7f);
 
             ModuleResponse c = new ModuleResponse();
-            c.add("Engagement", 4.4f);
-            c.add("Jargon", 5.7f);
-            c.add("Readability", 4.4f);
-            c.add("Appendix", 5.7f);
+            c.Add("Engagement", 4.4f);
+            c.Add("Jargon", 5.7f);
+            c.Add("Readability", 4.4f);
+            c.Add("Appendix", 5.7f);
 
             Assert.AreEqual(c, a + b);
         }
 
         [TestMethod()]
-        public void testUnionSameKeys()
+        public void UnionSameKeysTest()
         {
             ModuleResponse a = new ModuleResponse();
-            a.add("Engagement", 4.4f);
-            a.add("Jargon", 5.7f);
+            a.Add("Engagement", 4.4f);
+            a.Add("Jargon", 5.7f);
 
             ModuleResponse b = new ModuleResponse();
-            b.add("Engagement", 4.4f);
-            b.add("Sth Else", 5.7f);
+            b.Add("Engagement", 4.4f);
+            b.Add("Sth Else", 5.7f);
 
 
             Assert.ThrowsException<ArgumentException>(() => a + b);
+        }
+
+        [TestMethod()]
+        public void ToStringTest()
+        {
+            ModuleResponse res = new ModuleResponse();
+            res.Add("Engagement", 4.4f);
+            res.Add("Jargon", 5.7f);
+
+            Assert.IsTrue(res.ToString().Contains("'Engagement': 4.4,\n"));
         }
     }
 }
