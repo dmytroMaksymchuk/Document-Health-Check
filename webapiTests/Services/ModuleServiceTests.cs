@@ -1,6 +1,7 @@
-﻿using Moq;
+﻿using Microsoft.AspNetCore.Http;
+using Moq;
 using webapi.DocumentModule;
-using webapi.DocumentModule.Implementations.TorchSharp;
+using webapi.FeatureExtractors;
 using webapi.Services;
 
 namespace webapiTests.Services;
@@ -17,6 +18,9 @@ public class ModuleServiceTests
     {
         _module1Mock = new Mock<IModule>();
         _module2Mock = new Mock<IModule>();
+
+        _module1Mock.Setup(x => x.Name).Returns("m1");
+        _module2Mock.Setup(x => x.Name).Returns("m2");
 
         _sut = new ModuleService
         {
@@ -36,9 +40,6 @@ public class ModuleServiceTests
             { "m1", new decimal(60.0) },
             { "m2", new decimal(40.0) }
         };
-
-        _module1Mock.Setup(x => x.Name).Returns("m1");
-        _module2Mock.Setup(x => x.Name).Returns("m2");
 
         List<(IModule, decimal)> expected = new()
         {
@@ -63,9 +64,6 @@ public class ModuleServiceTests
             { "m1", new decimal(100.0) }
         };
 
-        _module1Mock.Setup(x => x.Name).Returns("m1");
-        _module2Mock.Setup(x => x.Name).Returns("m2");
-
         List<(IModule, decimal)> expected = new()
         {
             (_module1Mock.Object, new decimal(100.0)),
@@ -80,14 +78,56 @@ public class ModuleServiceTests
 
 
     [TestMethod()]
-    public void EvaluateDocumentTest()
+    public void EvaluateDocumentWithAllModulesTest()
     {
-        Assert.Fail();
+        var stream = File.OpenRead("../../../Services/TestFiles/Test.docx");
+        FormFile file = new FormFile(stream, 0, stream.Length, "Test", "Test.docx")
+        {
+            Headers = new HeaderDictionary(),
+            ContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        };
+        DocumentParser parser = new WordDocumentParser(file);
+
+        Dictionary<String, decimal> dict = new()
+        {
+            { "m1", new decimal(80.0) },
+            { "m2", new decimal(20.0) }
+        };
+
+        ModuleResponse res = _sut.EvaluateDocument(parser, dict);
+
+        Assert.IsNotNull(res);
+        Assert.IsInstanceOfType(res, typeof(ModuleResponse));
+        _module1Mock.Verify(x => x.Evaluate(parser), Times.Once);
+        _module2Mock.Verify(x => x.Evaluate(parser), Times.Once);
     }
 
     [TestMethod()]
-    public void TrainTest()
+    public void TrainAllTest()
     {
-        Assert.Fail();
+        List<String> input = new()
+        {
+            "m1",
+            "m2"
+        };
+
+        _sut.Train(input);
+
+        _module1Mock.Verify(x => x.Train(), Times.Once);
+        _module2Mock.Verify(x => x.Train(), Times.Once);
+    }
+
+    [TestMethod()]
+    public void TrainSomeTest()
+    {
+        List<String> input = new()
+        {
+            "m1"
+        };
+
+        _sut.Train(input);
+
+        _module1Mock.Verify(x => x.Train(), Times.Once);
+        _module2Mock.Verify(x => x.Train(), Times.Never);
     }
 }

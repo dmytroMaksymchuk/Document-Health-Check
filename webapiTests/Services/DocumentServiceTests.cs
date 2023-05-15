@@ -1,7 +1,6 @@
 ﻿using System.Reflection;
 using Microsoft.AspNetCore.Http;
 using Moq;
-using webapi.Controllers;
 using webapi.DocumentModule;
 using webapi.Exceptions;
 using webapi.FeatureExtractors;
