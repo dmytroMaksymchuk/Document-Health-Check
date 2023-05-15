@@ -3,24 +3,28 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using java.io;
+using Microsoft.EntityFrameworkCore;
 using Moq;
 using opennlp.tools.postag;
 using opennlp.tools.tokenize;
 using webapi.Data;
 using webapi.FeatureExtractors;
+using webapiTests.FeatureExtractor;
 
 [TestClass]
 public class FeatureExtractorTest
 {
 
-    private FeatureExtractorService sut;
-    private Mock<Mrc2Context> mrc2ContextMock;
-
+    private FeatureExtractorService _sut;
+    private Mock<Mrc2Context> _mrc2ContextMock;
+    private readonly POSModel _model  = new(new FileInputStream("../../../FeatureExtractor/TestFiles/en-pos-maxent.bin"));
+    
     [TestInitialize]
     public void Setup()
     {
-        mrc2ContextMock = new Mock<Mrc2Context>();
-        sut = new FeatureExtractorService(mrc2ContextMock.Object);
+        _mrc2ContextMock = new Mock<Mrc2Context>();
+        _sut = new FeatureExtractorService(_mrc2ContextMock.Object);
     }
     
     [TestMethod]
@@ -32,7 +36,7 @@ public class FeatureExtractorTest
     [DataRow("misapprehension", 5)]
     public void SyllableNumberTest(String word, int numSyl)
     {
-        Assert.AreEqual(numSyl, sut.GetNumberOfSyllables(word));
+        Assert.AreEqual(numSyl, _sut.GetNumberOfSyllables(word));
     }
 
     [TestMethod]
@@ -41,10 +45,59 @@ public class FeatureExtractorTest
     public void FleschKincaidTest(String word, double score)
     {
         // Precondition: set non-file dependent tagger and tokenizer
-        sut.SetTokenizer(WhitespaceTokenizer.INSTANCE);
+        _sut.SetTokenizer(WhitespaceTokenizer.INSTANCE);
 
-        Assert.IsTrue(score - (0.1f * score) < sut.FleschKincaid(word));
-        Assert.IsTrue(score + (0.1f * score) > sut.FleschKincaid(word));
+        Assert.IsTrue(score - (0.1f * score) < _sut.FleschKincaid(word));
+        Assert.IsTrue(score + (0.1f * score) > _sut.FleschKincaid(word));
+    }
+
+    [TestMethod]
+    [DataRow("The quick brown fox", 0.0f, new string[] {"DT", "JJ", "JJ", "NN"})]
+    [DataRow("Foxy the fox is foxing along happily ever foxing", (3  / 9.0f), new string[] {"NNP", "DT", "NN", "VBZ", "VBG", "IN", "RB", "RB", "VBG"})]
+    [DataRow("The computer is happy", (1.0f / 4.0f), new string[] {"DT", "NN", "VBZ", "JJ"})]
+    public void VerTest(string text, float res, string[] tags)
+    {
+        // Mock Tagger
+        var tokenizer = WhitespaceTokenizer.INSTANCE;
+        // We cannot mock the POSmodel trivially because idk
+        var tagger = new Mock<POSTaggerME>(_model);
+        tagger.Setup(x => x.tag(tokenizer.tokenize(text))).Returns(tags);
+        
+        // Precondition: set non-file dependent tagger and tokenizer
+        _sut.SetTokenizer(tokenizer);
+        _sut.SetTagger(tagger.Object);
+        
+        Assert.AreEqual(res, _sut.Ver(text));
+    }
+    
+    [TestMethod]
+    [DataRow("I am testing happily", 11.60f)]
+    [DataRow("Everyone loves writing unit tests, they are simply amazing", 8.49f)]
+    [DataRow("This sentence makes no sense: akdklmawldkagknaowdnaw sdfsefseflsef", 14.23f)]
+    public void GunningFogTest(string text, float ex)
+    {
+        _sut.SetTokenizer(WhitespaceTokenizer.INSTANCE);
+        
+        var res = _sut.GunningFog(text);
+        Assert.IsTrue(ex > (0.1f * res) - res);
+        Assert.IsTrue(ex < (0.1f * res) + res);
+    }
+
+    [TestMethod]
+    [DataRow("The quick brown fox", (1.0f / 2.0f), new string[] {"DT", "JJ", "JJ", "NN"})]
+    [DataRow("Foxy the fox is foxing along happily ever foxing", (2.0f  / 9.0f), new string[] {"NNP", "DT", "NN", "VBZ", "VBG", "IN", "RB", "RB", "VBG"})]
+    [DataRow("The computer is happy", (1.0f / 4.0f), new string[] {"DT", "NN", "VBZ", "JJ"})]
+    public void ModvarTest(string text, float ex, string[] tags)
+    {
+        var tokenizer = WhitespaceTokenizer.INSTANCE;
+        
+        var tagger = new Mock<POSTaggerME>(_model);
+        tagger.Setup(x => x.tag(tokenizer.tokenize(text))).Returns(tags);
+        
+        _sut.SetTokenizer(tokenizer);
+        _sut.SetTagger(tagger.Object);
+        
+        Assert.AreEqual(ex, _sut.Modvar(text));
     }
 }
 

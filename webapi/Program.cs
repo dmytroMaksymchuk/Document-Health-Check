@@ -18,7 +18,7 @@ builder.Services.AddSwaggerGen();
 // Add beans
 builder.Services.AddTransient<DocumentService>();
 builder.Services.AddTransient<Mrc2Context>();
-builder.Services.AddSingleton<FeatureExtractorService>();
+builder.Services.AddTransient<FeatureExtractorService>();
 
 var app = builder.Build();
 

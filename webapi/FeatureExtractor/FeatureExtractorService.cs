@@ -138,7 +138,7 @@ public class FeatureExtractorService
         float numWords = words.Length;
         float numSentences = regexSentences.Split(text).Length;
         float numComplexWords = words.Select(GetNumberOfSyllables).Count(x => x >= 3);
-
+        
         return 0.4f * ((numWords / numSentences) + 100f * (numComplexWords / numWords));
     }
 
@@ -152,7 +152,7 @@ public class FeatureExtractorService
         {
             try
             {
-                var mrc2Entry = _context.Mrc2.First(x => x.word.Equals(word));
+                var mrc2Entry = _context.Set<Mrc2Model>().First(x => x.word.Equals(word));
                 float fam = mrc2Entry.fam;
                 sum += fam;
                 count += (fam == 0) ? 0 : 1;
