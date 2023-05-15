@@ -1,26 +1,35 @@
-﻿using webapi.Exceptions;
+﻿using webapi.DocumentModule;
+using webapi.Exceptions;
+using webapi.FeatureExtractors;
 
 namespace webapi.Services
 {
     public class DocumentService
     {
-        private readonly HashSet<String> acceptedFileTypes;
+        private readonly ModuleService _moduleService;
 
-        public DocumentService() 
+        private static readonly Dictionary<String, Type> AcceptedFileTypes = new()
         {
-            acceptedFileTypes = new HashSet<String>
-            {
-                //.docx files
-                "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-            };
+            { "application/vnd.openxmlformats-officedocument.wordprocessingml.document", typeof(WordDocumentParser) } // .docx
+        };
+
+        public DocumentService(ModuleService moduleService)
+        {
+            _moduleService = moduleService;
         }
-        public virtual int ProcessFile(IFormFile file)
+
+        public virtual ModuleResponse ProcessFile(IFormFile file, Dictionary<String, decimal> moduleWeights)
         {
-            if (!(acceptedFileTypes.Contains(file.ContentType)))
+            if (!(AcceptedFileTypes.ContainsKey(file.ContentType)))
             {
+                // TODO more descriptive error messages
                 throw new InvalidFileTypeException("Expected: .docx, received: " + file.ContentType.Replace("application/", ""));
             }
-            return 1;
+
+            Type parserType = AcceptedFileTypes.GetValueOrDefault(file.ContentType);
+            DocumentParser parser = (DocumentParser) Activator.CreateInstance(parserType, file);
+
+            return _moduleService.EvaluateDocument(parser, moduleWeights);
         }
     }
 }

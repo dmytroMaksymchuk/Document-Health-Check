@@ -2,13 +2,15 @@
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using webapi.Controllers;
+using webapi.DocumentModule;
 using webapi.Exceptions;
+using webapi.NewFolder;
 using webapi.Services;
 
 namespace webapiTests.Controllers
 {
     [TestClass]
-    public class DocumentControllerTest
+    public class DocumentControllerTests
     {
 
         private Mock<DocumentService> _mockDocumentService = null!;
@@ -17,7 +19,7 @@ namespace webapiTests.Controllers
         [TestInitialize()]
         public void Before()
         {
-            _mockDocumentService = new Mock<DocumentService>();
+            _mockDocumentService = new Mock<DocumentService>(null);
             _sut = new DocumentController(_mockDocumentService.Object);
         }
 
@@ -28,12 +30,19 @@ namespace webapiTests.Controllers
             file.Headers = new HeaderDictionary();
             file.ContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
-            _mockDocumentService.Setup(p => p.ProcessFile(file)).Returns(1);
+            Dictionary<String, decimal> dict = new()
+            {
+                { "name", new decimal(0.0001) }
+            };
 
-            ObjectResult response = (ObjectResult)_sut.Submit(file);
+            ModuleResponse res = new ModuleResponse();
+
+            _mockDocumentService.Setup(p => p.ProcessFile(file, dict)).Returns(res);
+
+            ObjectResult response = (ObjectResult)_sut.Submit(new SubmissionRequest(file, dict));
             Assert.IsNotNull(response);
             Assert.AreEqual(response.StatusCode, 200);
-            Assert.AreEqual(response.Value, 1);
+            Assert.AreEqual(response.Value, res);
         }
 
         [TestMethod]
@@ -43,9 +52,14 @@ namespace webapiTests.Controllers
             file.Headers = new HeaderDictionary();
             file.ContentType = "application/vnd.openxmlformats-officedocument.incorrect.processingml.document";
 
-            _mockDocumentService.Setup(x => x.ProcessFile(file)).Throws(new InvalidFileTypeException("Expected: .docx, received: vnd.openxmlformats-officedocument.incorrect.processingml.document"));
+            Dictionary<String, decimal> dict = new()
+            {
+                { "name", new decimal(0.0001) }
+            };
 
-            ObjectResult response = (ObjectResult)_sut.Submit(file);
+            _mockDocumentService.Setup(x => x.ProcessFile(file, dict)).Throws(new InvalidFileTypeException("Expected: .docx, received: vnd.openxmlformats-officedocument.incorrect.processingml.document"));
+
+            ObjectResult response = (ObjectResult)_sut.Submit(new SubmissionRequest(file, dict));
             Assert.IsNotNull(response);
             Assert.AreEqual(response.StatusCode, 400);
             Assert.AreEqual(response.Value, "Expected: .docx, received: vnd.openxmlformats-officedocument.incorrect.processingml.document");

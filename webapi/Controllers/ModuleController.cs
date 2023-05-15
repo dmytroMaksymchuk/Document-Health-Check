@@ -9,10 +9,15 @@ public class ModuleController : ControllerBase
 {
     private readonly ModuleService _moduleService;
 
+    public ModuleController(ModuleService moduleService)
+    {
+        _moduleService = moduleService;
+    }
+
     [HttpGet]
     public ActionResult GetModules()
     {
-        return StatusCode(StatusCodes.Status200OK, _moduleService._availableModules);
+        return StatusCode(StatusCodes.Status200OK, _moduleService.AvailableModules);
     }
 
 }
