@@ -19,8 +19,8 @@ namespace webapi.FeatureExtractors;
 public class FeatureExtractorService
 
 {
-    private POSTaggerME _tagger;
-    private Tokenizer _tokenizer;
+    private POSTaggerME? _tagger;
+    private Tokenizer? _tokenizer;
     
     private HashSet<string> _adverbs = new HashSet<string>(){"RB", "RBR", "RBS", "WRB"};
     private HashSet<string> _adjectives = new HashSet<string>() {"JJ", "JJR", "JJS"};

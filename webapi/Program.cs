@@ -3,6 +3,7 @@ using webapi.Services;
 using webapi.DocumentModule;
 using webapi.Data;
 using Microsoft.EntityFrameworkCore;
+using webapi.FeatureExtractors;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,7 @@ builder.Services.AddSwaggerGen();
 // Add beans
 builder.Services.AddTransient<DocumentService>();
 builder.Services.AddTransient<Mrc2Context>();
+builder.Services.AddSingleton<FeatureExtractorService>();
 
 var app = builder.Build();
 
