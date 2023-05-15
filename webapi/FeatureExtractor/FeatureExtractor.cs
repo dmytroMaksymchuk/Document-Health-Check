@@ -24,6 +24,7 @@ public class FeatureExtractorService
     
     private HashSet<string> _adverbs = new HashSet<string>(){"RB", "RBR", "RBS", "WRB"};
     private HashSet<string> _adjectives = new HashSet<string>() {"JJ", "JJR", "JJS"};
+    private HashSet<string> _nonModalVerbs = new HashSet<string>(){"VB", "VBD", "VBG", "VBN", "VBP", "VBZ"};
 
     public void SetTagger(POSTaggerME tagger)
     {
@@ -105,6 +106,18 @@ public class FeatureExtractorService
         float numSentences = regexSentences.Split(text).Length;
 
         return 206.835f - 1.015f * (numWords / numSentences) - 84.6f * (numSyllables / numWords);
+    }
+
+    public float Ver(string text)
+    {
+        var tokenizer = GetTokenizer();
+        var tagger = GetTagger();
+        Regex regexPunctuation = new Regex(@"\p{P}");
+        string[] words = tokenizer.tokenize(regexPunctuation.Replace(text, ""));
+        float numWords = words.Length;
+
+        string[] tags = tagger.tag(tokenizer.tokenize(text));
+        return tags.Where(x => _nonModalVerbs.Contains(x)).ToArray().Length / numWords;
     }
     
     public float GunningFog(string text)
