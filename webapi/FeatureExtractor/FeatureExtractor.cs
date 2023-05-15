@@ -106,6 +106,19 @@ public class FeatureExtractorService
 
         return 206.835f - 1.015f * (numWords / numSentences) - 84.6f * (numSyllables / numWords);
     }
+    
+    public static float GunningFog(string text)
+    {
+        var tokenizer = GetTokenizer();
+        Regex regexPunctuation = new Regex(@"\p{P}");
+        Regex regexSentences = new Regex(@"\\s+");
+        string[] words = tokenizer.tokenize(regexPunctuation.Replace(text, ""));
+        float numWords = words.Length;
+        float numSentences = regexSentences.Split(text).Length;
+        float numComplexWords = words.Select(getNumberOfSyllables).Count(x => x >= 3);
+
+        return 0.4f * ((numWords / numSentences) + 100f * (numComplexWords / numWords));
+    }
 
     public float Familiarity(string text)
     {
