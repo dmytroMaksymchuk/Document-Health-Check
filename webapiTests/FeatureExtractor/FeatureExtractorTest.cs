@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Moq;
 using opennlp.tools.postag;
 using opennlp.tools.tokenize;
+using webapi.Data;
 using webapi.FeatureExtractors;
 
 [TestClass]
@@ -13,12 +14,13 @@ public class FeatureExtractorTest
 {
 
     private FeatureExtractorService sut;
-
+    private Mock<Mrc2Context> mrc2ContextMock;
 
     [TestInitialize]
     public void Setup()
     {
-        sut = new FeatureExtractorService();
+        mrc2ContextMock = new Mock<Mrc2Context>();
+        sut = new FeatureExtractorService(mrc2ContextMock.Object);
     }
     
     [TestMethod]

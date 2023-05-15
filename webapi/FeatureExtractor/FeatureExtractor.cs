@@ -26,6 +26,13 @@ public class FeatureExtractorService
     private HashSet<string> _adjectives = new HashSet<string>() {"JJ", "JJR", "JJS"};
     private HashSet<string> _nonModalVerbs = new HashSet<string>(){"VB", "VBD", "VBG", "VBN", "VBP", "VBZ"};
 
+    private readonly Mrc2Context _context;
+
+    public FeatureExtractorService(Mrc2Context context)
+    {
+        _context = context;
+    }
+    
     public void SetTagger(POSTaggerME tagger)
     {
         _tagger = tagger;
@@ -58,6 +65,13 @@ public class FeatureExtractorService
         TokenizerModel model = new TokenizerModel(modelIn);
         _tokenizer = new TokenizerME(model);
         return _tokenizer;
+    }
+
+    public string[] ToWords(string text)
+    {
+        var tokenizer = GetTokenizer();
+        Regex regexPunctuation = new Regex(@"\p{P}");
+        return tokenizer.tokenize(regexPunctuation.Replace(text, ""));
     }
     public float GetNumberOfSyllables(string word)
     {
@@ -97,10 +111,8 @@ public class FeatureExtractorService
 
     public float FleschKincaid(string text)
     {
-        var tokenizer = GetTokenizer();
-        Regex regexPunctuation = new Regex(@"\p{P}");
         Regex regexSentences = new Regex(@"\\s+");
-        string[] words = tokenizer.tokenize(regexPunctuation.Replace(text, ""));
+        string[] words = ToWords(text);
         float numSyllables = words.Select(GetNumberOfSyllables).Sum();
         float numWords = words.Length;
         float numSentences = regexSentences.Split(text).Length;
@@ -112,8 +124,7 @@ public class FeatureExtractorService
     {
         var tokenizer = GetTokenizer();
         var tagger = GetTagger();
-        Regex regexPunctuation = new Regex(@"\p{P}");
-        string[] words = tokenizer.tokenize(regexPunctuation.Replace(text, ""));
+        string[] words = ToWords(text);
         float numWords = words.Length;
 
         string[] tags = tagger.tag(tokenizer.tokenize(text));
@@ -122,10 +133,8 @@ public class FeatureExtractorService
     
     public float GunningFog(string text)
     {
-        var tokenizer = GetTokenizer();
-        Regex regexPunctuation = new Regex(@"\p{P}");
         Regex regexSentences = new Regex(@"\\s+");
-        string[] words = tokenizer.tokenize(regexPunctuation.Replace(text, ""));
+        string[] words = ToWords(text);
         float numWords = words.Length;
         float numSentences = regexSentences.Split(text).Length;
         float numComplexWords = words.Select(GetNumberOfSyllables).Count(x => x >= 3);
@@ -135,36 +144,52 @@ public class FeatureExtractorService
 
     public float Familiarity(string text)
     {
-        Regex regexWords = new Regex("\\s+");
-        string[] words = regexWords.Split(text).Select(x => x.Replace(".", "")).ToArray(); 
-
-        using (var connection = new SqliteConnection("Data Source=Data/mrc2.db"))
+        string[] words = ToWords(text);
+        float sum = 0;
+        float count = 0;
+        
+        foreach (var word in words)
         {
-            connection.Open();
-
-            
-            float sum = 0;
-            float count = 0;
-            foreach (string word in words)
+            try
             {
-                var command = connection.CreateCommand();
-                command.CommandText =
-                    @"
-                    SELECT fam
-                    FROM word
-                    WHERE word = $word
-                    ";
-                command.Parameters.AddWithValue("$word", word.ToUpper());
-
-                using var reader = command.ExecuteReader();
-                if (!reader.Read()) continue;
-                int fam = int.Parse(reader.GetString(0));
+                var mrc2Entry = _context.Mrc2.First(x => x.word.Equals(word));
+                float fam = mrc2Entry.fam;
                 sum += fam;
                 count += (fam == 0) ? 0 : 1;
             }
-            return (count == 0) ? 0 : sum / count;
-        }     
+            catch (InvalidOperationException e)
+            {
+                // Word doesnt appear in database -> skip it entirely
+                continue;
+            }
+        }
+
+        return (count == 0) ? 0 : sum / count;
     }
+
+    public float AoA_words(string text)
+    {
+        string[] words = ToWords(text);
+        float sum = 0;
+        float count = 0;
+        foreach (var word in words)
+        {
+            try
+            {
+                var mrc2Entry = _context.Mrc2.First(x => x.word.Equals(word));
+                float aoa = mrc2Entry.aoa;
+                sum += aoa;
+                count += (aoa == 0) ? 0 : 1;
+            }
+            catch (InvalidOperationException e)
+            {
+                // Word doesnt appear in database -> skip it entirely
+                continue;
+            }
+        }
+        return (count == 0) ? 0 : sum / count;
+    }
+
 
     public float Modvar(string text)
     {
