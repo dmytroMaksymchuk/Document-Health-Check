@@ -1,18 +1,53 @@
 using DocumentFormat.OpenXml.ExtendedProperties;
 using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
+using java.io;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
+using opennlp.tools.postag;
 using System.Collections;
 using System.Data;
 using System.Text.RegularExpressions;
 using webapi.Data;
 using webapi.Exceptions;
+using opennlp.tools;
+using DocumentFormat.OpenXml.Office2019.Drawing.Model3D;
+using opennlp.tools.tokenize;
+using Console = java.io.Console;
 
 namespace webapi.FeatureExtractors;
 
 public class FeatureExtractor
 {
 
+    private static POSTaggerME _tagger;
+    private static Tokenizer _tokenizer;
+    private static HashSet<string> _adverbs = new HashSet<string>(){"RB", "RBR", "RBS", "WRB"};
+    private static HashSet<string> _adjectives = new HashSet<string>() {"JJ", "JJR", "JJS"};
+
+    public static POSTaggerME GetTagger()
+    {
+        if (_tagger != null) {
+            return _tagger;
+        }
+        
+        using InputStream modelIn = new FileInputStream("Data/en-pos-maxent.bin");
+        POSModel model = new POSModel(modelIn);
+        _tagger = new POSTaggerME(model);
+        return _tagger;
+    }
+
+    public static Tokenizer GetTokenizer()
+    {
+        if (_tokenizer != null)
+        {
+            return _tokenizer;
+        }
+
+        using InputStream modelIn = new FileInputStream("Data/en-token.bin");
+        TokenizerModel model = new TokenizerModel(modelIn);
+        _tokenizer = new TokenizerME(model);
+        return _tokenizer;
+    }
     public static float getNumberOfSyllables(string word)
     {
         int wordLength = word.Length;
@@ -51,9 +86,10 @@ public class FeatureExtractor
 
     public static float FleschKincaid(string text)
     {
-        Regex regexWords = new Regex("\\s+");
-        Regex regexSentences = new Regex(".");
-        string[] words = regexWords.Split(text).Select(x => x.Replace(".", "")).ToArray();
+        var tokenizer = GetTokenizer();
+        Regex regexPunctuation = new Regex(@"\p{P}");
+        Regex regexSentences = new Regex(@"\\s+");
+        string[] words = tokenizer.tokenize(regexPunctuation.Replace(text, ""));
         float numSyllables = words.Select(x => getNumberOfSyllables(x)).Sum();
         float numWords = words.Length;
         float numSentences = regexSentences.Split(text).Length;
@@ -84,19 +120,34 @@ public class FeatureExtractor
                     ";
                 command.Parameters.AddWithValue("$word", word.ToUpper());
 
-                using (var reader = command.ExecuteReader())
-                {
-                    if (reader.Read())
-                    {
-                        int fam = int.Parse(reader.GetString(0));
-                        sum += fam;
-                        count += (fam == 0) ? 0 : 1;
-                    }
-                }
-
+                using var reader = command.ExecuteReader();
+                if (!reader.Read()) continue;
+                int fam = int.Parse(reader.GetString(0));
+                sum += fam;
+                count += (fam == 0) ? 0 : 1;
             }
             return (count == 0) ? 0 : sum / count;
         }     
+    }
+
+    public static float Modvar(string text)
+    {
+        var tokenizer = GetTokenizer();
+        var tagger = GetTagger();
+        string[] tags = tagger.tag(tokenizer.tokenize(text));
+
+        float count = 0;
+        foreach (var tag in tags)
+        {
+            if (_adverbs.Contains(tag) || _adjectives.Contains(tag))
+            {
+                count++;
+            }
+        }
+        
+        Regex regexPunctuation = new Regex(@"\p{P}");
+        float numWords = tokenizer.tokenize(regexPunctuation.Replace(text, "")).Length;
+        return count / numWords;
     }
 
 }
