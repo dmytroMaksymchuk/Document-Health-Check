@@ -1,12 +1,6 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using webapi.DocumentModule;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using webapi.Data;
 
-namespace webapi.DocumentModule.Tests
+namespace webapiTests.Data
 {
     [TestClass()]
     public class ModuleResponseTests

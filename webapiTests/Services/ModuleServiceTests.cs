@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Moq;
+using webapi.Data;
 using webapi.DocumentModule;
 using webapi.FeatureExtractors;
 using webapi.Services;

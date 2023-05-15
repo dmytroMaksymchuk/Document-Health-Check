@@ -1,6 +1,6 @@
 ﻿using System.Globalization;
 
-namespace webapi.DocumentModule
+namespace webapi.Data
 {
     public class ModuleResponse
     {

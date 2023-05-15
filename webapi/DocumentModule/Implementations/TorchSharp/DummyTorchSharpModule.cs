@@ -1,4 +1,5 @@
 ﻿using TorchSharp;
+using webapi.Data;
 using static TorchSharp.torch;
 using webapi.DocumentModule.Abstract.TorchSharp;
 using webapi.FeatureExtractors;
