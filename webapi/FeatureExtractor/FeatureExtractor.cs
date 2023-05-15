@@ -16,15 +16,25 @@ using Console = java.io.Console;
 
 namespace webapi.FeatureExtractors;
 
-public class FeatureExtractor
+public class FeatureExtractorService
+
 {
+    private POSTaggerME _tagger;
+    private Tokenizer _tokenizer;
+    
+    private HashSet<string> _adverbs = new HashSet<string>(){"RB", "RBR", "RBS", "WRB"};
+    private HashSet<string> _adjectives = new HashSet<string>() {"JJ", "JJR", "JJS"};
 
-    private static POSTaggerME _tagger;
-    private static Tokenizer _tokenizer;
-    private static HashSet<string> _adverbs = new HashSet<string>(){"RB", "RBR", "RBS", "WRB"};
-    private static HashSet<string> _adjectives = new HashSet<string>() {"JJ", "JJR", "JJS"};
+    public void SetTagger(POSTaggerME tagger)
+    {
+        _tagger = tagger;
+    }
 
-    public static POSTaggerME GetTagger()
+    public void SetTokenizer(Tokenizer tokenizer)
+    {
+        _tokenizer = tokenizer;
+    }
+    public POSTaggerME GetTagger()
     {
         if (_tagger != null) {
             return _tagger;
@@ -36,7 +46,7 @@ public class FeatureExtractor
         return _tagger;
     }
 
-    public static Tokenizer GetTokenizer()
+    public Tokenizer GetTokenizer()
     {
         if (_tokenizer != null)
         {
@@ -48,7 +58,7 @@ public class FeatureExtractor
         _tokenizer = new TokenizerME(model);
         return _tokenizer;
     }
-    public static float getNumberOfSyllables(string word)
+    public float GetNumberOfSyllables(string word)
     {
         int wordLength = word.Length;
         int syllable_count = 0;
@@ -84,20 +94,20 @@ public class FeatureExtractor
         return syllable_count;
     }
 
-    public static float FleschKincaid(string text)
+    public float FleschKincaid(string text)
     {
         var tokenizer = GetTokenizer();
         Regex regexPunctuation = new Regex(@"\p{P}");
         Regex regexSentences = new Regex(@"\\s+");
         string[] words = tokenizer.tokenize(regexPunctuation.Replace(text, ""));
-        float numSyllables = words.Select(x => getNumberOfSyllables(x)).Sum();
+        float numSyllables = words.Select(GetNumberOfSyllables).Sum();
         float numWords = words.Length;
         float numSentences = regexSentences.Split(text).Length;
 
         return 206.835f - 1.015f * (numWords / numSentences) - 84.6f * (numSyllables / numWords);
     }
 
-    public static float Familiarity(string text)
+    public float Familiarity(string text)
     {
         Regex regexWords = new Regex("\\s+");
         string[] words = regexWords.Split(text).Select(x => x.Replace(".", "")).ToArray(); 
@@ -130,7 +140,7 @@ public class FeatureExtractor
         }     
     }
 
-    public static float Modvar(string text)
+    public float Modvar(string text)
     {
         var tokenizer = GetTokenizer();
         var tagger = GetTagger();

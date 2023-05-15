@@ -3,11 +3,24 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Moq;
+using opennlp.tools.postag;
+using opennlp.tools.tokenize;
 using webapi.FeatureExtractors;
 
 [TestClass]
 public class FeatureExtractorTest
 {
+
+    private FeatureExtractorService sut;
+
+
+    [TestInitialize]
+    public void Setup()
+    {
+        sut = new FeatureExtractorService();
+    }
+    
     [TestMethod]
     [DataRow("camel", 2)]
     [DataRow("caramel", 3)]
@@ -17,7 +30,7 @@ public class FeatureExtractorTest
     [DataRow("misapprehension", 5)]
     public void SyllableNumberTest(String word, int numSyl)
     {
-        Assert.AreEqual(numSyl, FeatureExtractor.getNumberOfSyllables(word));
+        Assert.AreEqual(numSyl, sut.GetNumberOfSyllables(word));
     }
 
     [TestMethod]
@@ -25,8 +38,11 @@ public class FeatureExtractorTest
     [DataRow("m awkdlawd mdkldamw rkmgklmg eklesfeslf", 66.4d)]
     public void FleschKincaidTest(String word, double score)
     {
-        Assert.IsTrue(score - (0.1d * score) < FeatureExtractor.FleschKincaid(word));
-        Assert.IsTrue(score + (0.1d * score) > FeatureExtractor.FleschKincaid(word));
+        // Precondition: set non-file dependent tagger and tokenizer
+        sut.SetTokenizer(WhitespaceTokenizer.INSTANCE);
+
+        Assert.IsTrue(score - (0.1f * score) < sut.FleschKincaid(word));
+        Assert.IsTrue(score + (0.1f * score) > sut.FleschKincaid(word));
     }
 }
 
