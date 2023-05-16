@@ -54,7 +54,7 @@ public class ModuleService
         }
 
 
-        return new ModuleResponse();
+        return new ModuleResponse("", new decimal(100.0), null);
     }
 
     public void Train(List<String> toBeTrained)
