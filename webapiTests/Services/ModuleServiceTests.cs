@@ -95,10 +95,17 @@ public class ModuleServiceTests
             { "m2", new decimal(20.0) }
         };
 
-        ModuleResponse res = _sut.EvaluateDocument(parser, dict);
+        ModuleResponse res = new ModuleResponse("res", new decimal(50));
+        _module1Mock.Setup(x => x.Evaluate(parser)).Returns(res);
+        _module2Mock.Setup(x => x.Evaluate(parser)).Returns(res);
+
+        res = _sut.EvaluateDocument(parser, dict);
 
         Assert.IsNotNull(res);
         Assert.IsInstanceOfType(res, typeof(ModuleResponse));
+        Assert.AreEqual(res.Name, "Total");
+        Assert.AreEqual(res.Score, new decimal(50));
+
         _module1Mock.Verify(x => x.Evaluate(parser), Times.Once);
         _module2Mock.Verify(x => x.Evaluate(parser), Times.Once);
     }

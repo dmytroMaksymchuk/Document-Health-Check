@@ -45,16 +45,17 @@ public class ModuleService
     public virtual ModuleResponse EvaluateDocument(DocumentParser parser, Dictionary<String, decimal> moduleWeights)
     {
         List<(IModule, decimal)> modules = SelectModules(moduleWeights);
-        IEnumerable<(ModuleResponse, decimal)> scores = modules.Select(x => (x.Item1.Evaluate(parser), x.Item2));
+        IEnumerable<(ModuleResponse, decimal)> results = modules.Select(x => (x.Item1.Evaluate(parser), x.Item2));
 
+        decimal total = 0;
         List<ModuleResponse> moduleResponses = new List<ModuleResponse>();
-        foreach (var score in scores)
+        foreach (var result in results)
         {
-            // TODO create final moduleResponse
+            moduleResponses.Add(result.Item1);
+            total += result.Item1.Score * (result.Item2 * new decimal(0.01));
         }
 
-
-        return new ModuleResponse("", new decimal(100.0), null);
+        return new ModuleResponse("Total", total, moduleResponses);
     }
 
     public void Train(List<String> toBeTrained)
