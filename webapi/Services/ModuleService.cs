@@ -10,7 +10,9 @@ public class ModuleService
 
     public FeatureExtractorService Ft { get; set; }
 
-    private const String _moduleDirectory = "webapi.DocumentModule.Implementations";
+    private const String ModuleDirectory = "webapi.DocumentModule.Implementations";
+
+    private static readonly decimal Percentile = new decimal(0.01);
 
     public ModuleService(FeatureExtractorService Ft)
     {
@@ -24,9 +26,9 @@ public class ModuleService
         Type[] classNames = AppDomain.CurrentDomain.GetAssemblies()
             .SelectMany(t => t.GetTypes()
                 .Where(t => t.IsClass && t.Namespace != null &&
-                            t.Namespace.StartsWith(_moduleDirectory))).ToArray();
+                            t.Namespace.StartsWith(ModuleDirectory))).ToArray();
 
-        var listOfModules = classNames.Select(t => (IModule)Activator.CreateInstance(t));
+        var listOfModules = classNames.Select(t => (IModule) Activator.CreateInstance(t));
         return listOfModules.ToHashSet();
     }
 
@@ -48,16 +50,17 @@ public class ModuleService
     public virtual ModuleResponse EvaluateDocument(DocumentParser parser, Dictionary<String, decimal> moduleWeights)
     {
         List<(IModule, decimal)> modules = SelectModules(moduleWeights);
-        IEnumerable<(ModuleResponse, decimal)> scores = modules.Select(x => (x.Item1.Evaluate(parser, Ft), x.Item2));
+        IEnumerable<(ModuleResponse, decimal)> results = modules.Select(x => (x.Item1.Evaluate(parser, Ft), x.Item2));
 
+        decimal total = 0;
         List<ModuleResponse> moduleResponses = new List<ModuleResponse>();
-        foreach (var score in scores)
+        foreach (var result in results)
         {
-            // TODO create final moduleResponse
+            moduleResponses.Add(result.Item1);
+            total += result.Item1.Score * (result.Item2 * Percentile);
         }
 
-
-        return new ModuleResponse("", new decimal(100.0), null);
+        return new ModuleResponse("Total", total, moduleResponses);
     }
 
     public void Train(List<String> toBeTrained)

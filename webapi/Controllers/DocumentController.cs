@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Reflection;
+using Microsoft.AspNetCore.Mvc;
 using webapi.Data;
 using webapi.NewFolder;
 using webapi.Services;
@@ -17,12 +18,13 @@ public class DocumentController : ControllerBase
     }
 
     [HttpPost]
-    public ActionResult Submit(SubmissionRequest request)
+    public ActionResult Submit([FromForm] [ModelBinder(typeof(DictionaryBinder))] Dictionary<string, decimal> moduleWeights, IFormFile file)
     {
         ModuleResponse score;
+
         try
         {
-           score = _documentService.ProcessFile(request.GetFile(), request.GetModuleWeights());
+            score = _documentService.ProcessFile(file, moduleWeights);
         } catch (Exception ex)
         {
             return StatusCode(StatusCodes.Status400BadRequest, ex.Message);

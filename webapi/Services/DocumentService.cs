@@ -29,8 +29,15 @@ namespace webapi.Services
             }
 
             Type parserType = AcceptedFileTypes.GetValueOrDefault(file.ContentType);
-            DocumentParser parser = (DocumentParser) Activator.CreateInstance(parserType, file);
-
+            DocumentParser parser;
+            try
+            {
+                parser = (DocumentParser) Activator.CreateInstance(parserType, file);
+            } catch (Exception ex)
+            {
+                throw new Exception(ex.InnerException.Message);
+            }
+            
             return _moduleService.EvaluateDocument(parser, moduleWeights);
         }
     }

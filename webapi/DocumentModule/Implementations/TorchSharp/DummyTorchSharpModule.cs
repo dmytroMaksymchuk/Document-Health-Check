@@ -16,7 +16,7 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
 
         public override ModuleResponse Evaluate(DocumentParser parser, FeatureExtractorService ft)
         {
-            throw new NotImplementedException();
+            return new ModuleResponse("total", new decimal(70.0));
         }
 
         public override void Train()

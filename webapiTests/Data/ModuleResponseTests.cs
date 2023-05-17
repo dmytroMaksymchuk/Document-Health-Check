@@ -99,5 +99,24 @@ namespace webapiTests.Data
             Assert.AreEqual(parent.SubModules.Count, 0);
         }
 
+        [TestMethod]
+        public void ToStringTest()
+        {
+
+            ModuleResponse m1 = new ModuleResponse("child1", new decimal(10.0));
+            ModuleResponse m2 = new ModuleResponse("child2", new decimal(33.0));
+            List<ModuleResponse> list = new List<ModuleResponse>()
+            {
+                m1, m2
+            };
+
+            ModuleResponse parent = new ModuleResponse("parent", new decimal(22.0), list);
+
+            String result = parent.ToString();
+
+            Assert.IsTrue(result.Contains(m1.ToString()));
+            Assert.IsTrue(result.Contains(m2.ToString()));
+        }
+
     }
 }

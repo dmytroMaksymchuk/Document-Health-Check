@@ -57,21 +57,19 @@
             StringWriter result = new StringWriter();
             result.Write("{\nname: \"");
             result.Write(this.Name);
-            result.Write("\",\nscore: \"");
+            result.Write("\",\nscore: ");
             result.Write(this.Score);
-            result.Write("\",\nsubModules: [\n");
+            result.Write(",\nsubModules: [");
 
             int i = 1;
             foreach (ModuleResponse module in SubModules)
             {
+                result.Write("\n");
                 result.Write(module);
-                if (i != SubModules.Count)
-                {
-                    result.Write(",\n");
-                }
+                result.Write(i != SubModules.Count ? "," : "\n");
                 i++;
             }
-            result.Write("\n]\n}");
+            result.Write("]\n}");
 
             return result.ToString();
         }

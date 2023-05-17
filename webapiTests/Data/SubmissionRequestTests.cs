@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
+using webapi.Data;
 
 namespace webapi.NewFolder.Tests
 {
@@ -16,8 +17,8 @@ namespace webapi.NewFolder.Tests
             SubmissionRequest req = new SubmissionRequest(file, dict);
 
             Assert.IsNotNull(req);
-            Assert.AreEqual(file, req.GetFile());
-            Assert.AreEqual(dict, req.GetModuleWeights());
+            Assert.AreEqual(file, req.File);
+            Assert.AreEqual(dict, req.ModuleWeights);
         }
 
         [TestMethod()]
