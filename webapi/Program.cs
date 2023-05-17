@@ -1,6 +1,9 @@
 using webapi.Controllers;
 using webapi.Services;
 using webapi.DocumentModule;
+using webapi.Data;
+using Microsoft.EntityFrameworkCore;
+using webapi.FeatureExtractors;
 
 
 class Program
@@ -13,7 +16,7 @@ class Program
 
             var toBeTrained = args.Skip(1).ToList();
             moduleService.Train(toBeTrained);
-
+            
             //this field is accesible from anywhere in the application in case information about the context is needed.
             AppContext.SetData("train", true);
         }
@@ -22,7 +25,12 @@ class Program
             AppContext.SetData("train", false);
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
+            // Add beans
+            builder.Services.AddTransient<DocumentService>();
+            builder.Services.AddTransient<Mrc2Context>();
+            builder.Services.AddTransient<FeatureExtractorService>();
+
+            builder.Services.AddDbContext<Mrc2Context>(options => options.UseSqlite(builder.Configuration.GetConnectionString("mrc2db")));
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

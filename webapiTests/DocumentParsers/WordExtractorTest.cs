@@ -5,7 +5,7 @@ using System.Linq;
 using DocumentFormat.OpenXml.Packaging;
 using Microsoft.AspNetCore.Http;
 using webapi.Exceptions;
-using webapi.FeatureExtractors;
+using webapi.DocumentParsers;
 
 namespace webapi.Tests
 {
@@ -13,8 +13,8 @@ namespace webapi.Tests
     public class WordFeatureExtractorTests
     {
         // 
-        private const string ValidDocxPath = "../../../FeatureExtractors/TestFiles/valid.docx";
-        private const string InvalidFileTypePath = "../../../FeatureExtractors/TestFiles/invalid.txt";
+        private const string ValidDocxPath = "../../../DocumentParsers/TestFiles/valid.docx";
+        private const string InvalidFileTypePath = "../../../DocumentParsers/TestFiles/invalid.txt";
 
         [TestMethod]
         public void TestGetListOfParagraphs()
