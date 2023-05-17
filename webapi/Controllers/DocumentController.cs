@@ -18,13 +18,13 @@ public class DocumentController : ControllerBase
     }
 
     [HttpPost]
-    public ActionResult Submit(SubmissionRequest request)
+    public ActionResult Submit([FromForm] [ModelBinder(typeof(DictionaryBinder))] Dictionary<string, decimal> modules, IFormFile file)
     {
         ModuleResponse score;
 
         try
         {
-            score = _documentService.ProcessFile(request.GetFile(), request.GetModuleWeights());
+            score = _documentService.ProcessFile(file, modules);
         } catch (Exception ex)
         {
             return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
