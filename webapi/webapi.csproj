@@ -10,14 +10,11 @@
   <ItemGroup>
     <PackageReference Include="DocumentFormat.OpenXml" Version="3.0.0-ci0083" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="7.0.5" />
-<<<<<<< HEAD
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="7.0.5" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="7.0.5" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="7.0.5" />
     <PackageReference Include="OpenNLP.NET" Version="1.9.4.1" />
-=======
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
->>>>>>> ModuleResponse_rework
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.4.0" />
     <PackageReference Include="TorchSharp-cpu" Version="0.99.6" />
   </ItemGroup>

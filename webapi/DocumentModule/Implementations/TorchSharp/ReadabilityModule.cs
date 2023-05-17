@@ -9,15 +9,16 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
 {
     public class ReadabilityModule : AbstractTorchSharpModule
     {
-        public override string Name => "Readability";
+        public override string Name { get; } = "ReadabilityModule";
 
         public ReadabilityModule() : base() { }
 
         public override ModuleResponse Evaluate(DocumentParser parser, FeatureExtractorService ft)
         {
             float readability = 0.0f;
-            foreach (var par in parser.getListOfParagraphs())
+            for (int i = 0; i < 1; i ++)
             {
+                string par = parser.getListOfParagraphs().ElementAt(i);
                 Tensor input = tensor( new float[] {
                     ft.FleschKincaid(par),
                     ft.GunningFog(par),
@@ -31,9 +32,7 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
                 readability += output.ToScalar().ToSingle();
             }
 
-            var mr = new ModuleResponse();
-            mr.Add("readability", readability);
-            return mr;
+            return new ModuleResponse("readability", new decimal(readability));
         }
 
         public override nn.Module<Tensor, Tensor> GetModel()

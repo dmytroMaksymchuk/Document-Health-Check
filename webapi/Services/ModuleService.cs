@@ -8,11 +8,11 @@ public class ModuleService
 {
     public virtual HashSet<IModule> AvailableModules { get; set; }
 
-    public FeatureExtractorService Ft { get; set; }
+    public FeatureExtractorService Ft;
 
-    private const String ModuleDirectory = "webapi.DocumentModule.Implementations";
+    public decimal Percentile = new decimal(0.01);
 
-    private static readonly decimal Percentile = new decimal(0.01);
+    private const String _moduleDirectory = "webapi.DocumentModule.Implementations";
 
     public ModuleService(FeatureExtractorService Ft)
     {
@@ -26,7 +26,9 @@ public class ModuleService
         Type[] classNames = AppDomain.CurrentDomain.GetAssemblies()
             .SelectMany(t => t.GetTypes()
                 .Where(t => t.IsClass && t.Namespace != null &&
-                            t.Namespace.StartsWith(ModuleDirectory))).ToArray();
+                            t.Namespace.StartsWith(_moduleDirectory) &&
+                            t.Name.EndsWith("Module") 
+                )).ToArray();
 
         var listOfModules = classNames.Select(t => (IModule) Activator.CreateInstance(t));
         return listOfModules.ToHashSet();
