@@ -2,6 +2,7 @@
 using Moq;
 using webapi.Data;
 using webapi.DocumentModule;
+using webapi.DocumentParsers;
 using webapi.FeatureExtractors;
 using webapi.Services;
 
