@@ -12,7 +12,7 @@ class Program
     {
         if (args.Length > 0 && args[0].Equals("train"))
         {
-            var moduleService = new ModuleService();
+            var moduleService = new ModuleService(null);
 
             var toBeTrained = args.Skip(1).ToList();
             moduleService.Train(toBeTrained);

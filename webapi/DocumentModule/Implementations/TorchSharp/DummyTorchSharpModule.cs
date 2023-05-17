@@ -14,7 +14,7 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
         {
         }
 
-        public override ModuleResponse Evaluate(DocumentParser parser)
+        public override ModuleResponse Evaluate(DocumentParser parser, FeatureExtractorService ft)
         {
             throw new NotImplementedException();
         }

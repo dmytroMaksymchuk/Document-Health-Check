@@ -1,4 +1,5 @@
-﻿using TorchSharp;
+﻿using sun.util.resources.cldr.fr;
+using TorchSharp;
 using webapi.Data;
 using webapi.DocumentModule.Abstract.TorchSharp;
 using webapi.FeatureExtractors;
@@ -10,17 +11,34 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
     {
         public override string Name => "Readability";
 
-        public override ModuleResponse Evaluate(DocumentParser parser)
+        public ReadabilityModule() : base() { }
+
+        public override ModuleResponse Evaluate(DocumentParser parser, FeatureExtractorService ft)
         {
+            float readability = 0.0f;
             foreach (var par in parser.getListOfParagraphs())
             {
-                
+                Tensor input = tensor( new float[] {
+                    ft.FleschKincaid(par),
+                    ft.GunningFog(par),
+                    ft.Modvar(par),
+                    ft.Ver(par),
+                    ft.AoA_words(par),
+                    ft.Familiarity(par)
+                });
+
+                Tensor output = _model.forward(input);
+                readability += output.ToScalar().ToSingle();
             }
+
+            var mr = new ModuleResponse();
+            mr.Add("readability", readability);
+            return mr;
         }
 
-        public override torch.nn.Module<torch.Tensor, torch.Tensor> GetModel()
+        public override nn.Module<Tensor, Tensor> GetModel()
         {
-            
+            return new ReadabilityModel();
         }
 
         public override void Train()
