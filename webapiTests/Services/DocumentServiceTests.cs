@@ -33,7 +33,7 @@ namespace webapi.Services.Tests
             {
                 { "nope", new decimal(002.34) }
             };
-            ModuleResponse res = new ModuleResponse();
+            ModuleResponse res = new ModuleResponse("res", new decimal(100.0));
 
             _mockModuleService.Setup(x => x.EvaluateDocument(null, dict)).Returns(res);
 
@@ -79,7 +79,7 @@ namespace webapi.Services.Tests
             {
                 { "nope", new decimal(002.34) }
             };
-            ModuleResponse res = new ModuleResponse();
+            ModuleResponse res = new ModuleResponse("res", new decimal(100.0));
 
             _mockModuleService.Setup(x => x.EvaluateDocument(It.IsAny<DocumentParser>(), dict)).Returns(res);
 

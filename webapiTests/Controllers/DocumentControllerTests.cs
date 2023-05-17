@@ -36,7 +36,7 @@ namespace webapiTests.Controllers
                 { "name", new decimal(0.0001) }
             };
 
-            ModuleResponse res = new ModuleResponse();
+            ModuleResponse res = new ModuleResponse("res1", new decimal(100.0));
 
             _mockDocumentService.Setup(p => p.ProcessFile(file, dict)).Returns(res);
 
