@@ -1,7 +1,6 @@
-﻿using System.Numerics;
-using webapi.DocumentModule.Implementations.TorchSharp;
+﻿using System.Globalization;
 
-namespace webapi.DocumentModule
+namespace webapi.Data
 {
     public class ModuleResponse
     {
@@ -11,12 +10,12 @@ namespace webapi.DocumentModule
             keyValuePairs = new Dictionary<string, float>();
         }
 
-        public void add(string key, float result)
+        public void Add(string key, float result)
         {
             keyValuePairs[key] = result;
         }
 
-        public float get(string key)
+        public float Get(string key)
         {
             if (!keyValuePairs.ContainsKey(key))
                 throw new ArgumentException();
@@ -32,14 +31,17 @@ namespace webapi.DocumentModule
             ModuleResponse c = new ModuleResponse();
             foreach(var key in  a.keyValuePairs.Keys)
             {
-                c.add(key, a.get(key));
+                c.Add(key, a.Get(key));
             }
 
             foreach (var key in b.keyValuePairs.Keys)
             {
                 if (c.keyValuePairs.ContainsKey(key))
+                {
                     throw new ArgumentException("Can't choose a key if it's present in both lhs and rhs");
-                c.add(key, b.get(key));
+                }
+
+                c.Add(key, b.Get(key));
             }
 
             return c;
@@ -71,9 +73,14 @@ namespace webapi.DocumentModule
             foreach (var key in p.Keys) 
             {
                 if (!o.ContainsKey(key))
+                {
                     return false;
+                }
+
                 if (!p[key].Equals(o[key]))
+                {
                     return false;
+                }
             }
 
             return true;
@@ -81,14 +88,22 @@ namespace webapi.DocumentModule
 
         public override String ToString()
         {
-            string a = "{\n";
+            NumberFormatInfo nfi = new System.Globalization.NumberFormatInfo();
+            nfi.NumberDecimalSeparator = ".";
+            int count = 0;
+            string res = "{\n";
             foreach (var key in keyValuePairs.Keys)
             {
-                a += string.Format("'{0}': {1}\n", key, this.keyValuePairs[key]);
+                res += string.Format(nfi, "'{0}': {1}", key, this.keyValuePairs[key]);
+                count++;
+                if (count != keyValuePairs.Count)
+                {
+                    res += ",\n";
+                }
             }
-            a += "}";
+            res += "\n}";
 
-            return a;
+            return res;
         }
     }
 }

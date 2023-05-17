@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net7.0</TargetFramework>
@@ -26,6 +26,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\webapi\webapi.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="DocumentModule\" />
+    <Folder Include="FeatureExtractors\TestFiles\" />
+    <Folder Include="Services\TestFiles\" />
   </ItemGroup>
 
 </Project>

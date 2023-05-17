@@ -1,0 +1,65 @@
+﻿using webapi.Data;
+using webapi.DocumentModule;
+using webapi.FeatureExtractors;
+
+namespace webapi.Services;
+
+public class ModuleService
+{
+    public virtual HashSet<IModule> AvailableModules { get; set; }
+
+    private const String _moduleDirectory = "webapi.DocumentModule.Implementations";
+
+    public ModuleService()
+    {
+        AvailableModules = FindAvailableModules();
+    }
+
+    // Gets all the available implemented modules via reflection
+    private HashSet<IModule> FindAvailableModules()
+    {
+        Type[] classNames = AppDomain.CurrentDomain.GetAssemblies()
+            .SelectMany(t => t.GetTypes()
+                .Where(t => t.IsClass && t.Namespace != null &&
+                            t.Namespace.StartsWith(_moduleDirectory))).ToArray();
+
+        var listOfModules = classNames.Select(t => (IModule)Activator.CreateInstance(t));
+        return listOfModules.ToHashSet();
+    }
+
+    public List<(IModule, decimal)> SelectModules(Dictionary<String, decimal> moduleWeights)
+    {
+        List<(IModule, decimal)> res = new List<(IModule, decimal)>();
+        foreach (IModule module in AvailableModules)
+        {
+            if (moduleWeights.ContainsKey(module.Name))
+            {
+                res.Add((module, moduleWeights.GetValueOrDefault(module.Name)));
+            }
+        }
+
+        return res;
+    }
+
+
+    public virtual ModuleResponse EvaluateDocument(DocumentParser parser, Dictionary<String, decimal> moduleWeights)
+    {
+        List<(IModule, decimal)> modules = SelectModules(moduleWeights);
+        IEnumerable<(ModuleResponse, decimal)> scores = modules.Select(x => (x.Item1.Evaluate(parser), x.Item2));
+
+        List<ModuleResponse> moduleResponses = new List<ModuleResponse>();
+        foreach (var score in scores)
+        {
+            // TODO create final moduleResponse
+        }
+
+
+        return new ModuleResponse();
+    }
+
+    public void Train(List<String> toBeTrained)
+    {
+        var selectedModules = AvailableModules.Where(x => toBeTrained.Contains(x.Name)).ToList();
+        selectedModules.ForEach(t => { t.Train(); });
+    }
+}
