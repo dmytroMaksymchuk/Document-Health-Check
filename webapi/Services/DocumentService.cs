@@ -1,5 +1,6 @@
 ﻿using webapi.Data;
 using webapi.DocumentModule;
+using webapi.DocumentParsers;
 using webapi.Exceptions;
 using webapi.FeatureExtractors;
 
