@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Reflection;
+using Microsoft.AspNetCore.Mvc;
 using webapi.Data;
 using webapi.NewFolder;
 using webapi.Services;
@@ -20,9 +21,10 @@ public class DocumentController : ControllerBase
     public ActionResult Submit(SubmissionRequest request)
     {
         ModuleResponse score;
+
         try
         {
-           score = _documentService.ProcessFile(request.GetFile(), request.GetModuleWeights());
+            score = _documentService.ProcessFile(request.GetFile(), request.GetModuleWeights());
         } catch (Exception ex)
         {
             return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
