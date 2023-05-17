@@ -15,7 +15,7 @@ namespace webapi.DocumentModule.Abstract.TorchSharp
             _model = GetModel();
         }
 
-        public abstract ModuleResponse Evaluate(DocumentParser parser);
+        public abstract ModuleResponse Evaluate(DocumentParser parser, FeatureExtractorService ft);
 
         public abstract void Train();
 
