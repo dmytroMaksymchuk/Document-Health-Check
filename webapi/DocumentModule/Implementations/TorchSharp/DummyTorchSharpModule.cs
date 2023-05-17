@@ -1,4 +1,5 @@
 ﻿using TorchSharp;
+using webapi.Data;
 using static TorchSharp.torch;
 using webapi.DocumentModule.Abstract.TorchSharp;
 using webapi.FeatureExtractors;
@@ -7,6 +8,8 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
 {
     public class DummyTorchSharpModule : AbstractTorchSharpModule
     {
+        public override string Name { get; } = "DummyPySharpModule";
+
         public DummyTorchSharpModule() : base()
         {
         }
@@ -26,9 +29,5 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
             return null;
         }
 
-        public override string GetName()
-        {
-            return "TorchSharpModule";
-        }
     }
 }

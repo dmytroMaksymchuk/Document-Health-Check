@@ -1,4 +1,5 @@
-﻿using webapi.FeatureExtractors;
+﻿using webapi.Data;
+using webapi.FeatureExtractors;
 
 namespace webapi.DocumentModule
 {
@@ -12,6 +13,7 @@ namespace webapi.DocumentModule
      */
     public interface IModule
     {
+        string Name { get; }
         /**
          * Method to evaluate a document on specific criteria with a standardized output
          */
@@ -21,6 +23,5 @@ namespace webapi.DocumentModule
          * Method to train a model in case the module has a machinelearning model
          */
         public void Train();
-        public String GetName();
     }
 }

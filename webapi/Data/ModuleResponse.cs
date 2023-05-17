@@ -1,8 +1,6 @@
 ﻿using System.Globalization;
-using System.Numerics;
-using webapi.DocumentModule.Implementations.TorchSharp;
 
-namespace webapi.DocumentModule
+namespace webapi.Data
 {
     public class ModuleResponse
     {

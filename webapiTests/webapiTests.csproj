@@ -24,7 +24,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="DocumentModule\" />
     <Folder Include="FeatureExtractors\TestFiles\" />
+    <Folder Include="Services\TestFiles\" />
   </ItemGroup>
 
 </Project>

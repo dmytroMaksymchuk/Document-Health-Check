@@ -2,6 +2,9 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using System.Numerics;
+using webapi.Data;
+using webapi.DocumentModule;
+using webapi.NewFolder;
 using webapi.Services;
 
 namespace webapi.Controllers;
@@ -18,13 +21,12 @@ public class DocumentController : ControllerBase
     }
 
     [HttpPost]
-    public ActionResult Submit(IFormFile file)
+    public ActionResult Submit(SubmissionRequest request)
     {
-
-        int score;
+        ModuleResponse score;
         try
         {
-           score = _documentService.ProcessFile(file);
+           score = _documentService.ProcessFile(request.GetFile(), request.GetModuleWeights());
         } catch (Exception ex)
         {
             return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
@@ -33,9 +35,4 @@ public class DocumentController : ControllerBase
         return StatusCode(StatusCodes.Status200OK, score);
     }
 
-    [HttpGet]
-    public ActionResult GetModules()
-    {
-        return StatusCode(StatusCodes.Status501NotImplemented, new List<String> {"Module1", "Module2"});
-    }
 }

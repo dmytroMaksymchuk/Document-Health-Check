@@ -1,0 +1,134 @@
+﻿using Microsoft.AspNetCore.Http;
+using Moq;
+using webapi.Data;
+using webapi.DocumentModule;
+using webapi.FeatureExtractors;
+using webapi.Services;
+
+namespace webapiTests.Services;
+
+[TestClass()]
+public class ModuleServiceTests
+{
+    private ModuleService _sut;
+    private Mock<IModule> _module1Mock;
+    private Mock<IModule> _module2Mock;
+
+    [TestInitialize()]
+    public void Before()
+    {
+        _module1Mock = new Mock<IModule>();
+        _module2Mock = new Mock<IModule>();
+
+        _module1Mock.Setup(x => x.Name).Returns("m1");
+        _module2Mock.Setup(x => x.Name).Returns("m2");
+
+        _sut = new ModuleService
+        {
+            AvailableModules = new HashSet<IModule>
+            {
+                _module1Mock.Object,
+                _module2Mock.Object
+            }
+        };
+    }
+
+    [TestMethod()]
+    public void SelectAllModulesTest()
+    {
+        Dictionary<String, decimal> dict = new()
+        {
+            { "m1", new decimal(60.0) },
+            { "m2", new decimal(40.0) }
+        };
+
+        List<(IModule, decimal)> expected = new()
+        {
+            (_module1Mock.Object, new decimal(60.0)),
+            (_module2Mock.Object, new decimal(40.0))
+        };
+
+        List<(IModule, decimal)> actual = _sut.SelectModules(dict);
+
+        Assert.AreEqual(actual.ToString(), expected.ToString());
+        Assert.AreEqual(actual[0].Item2, expected[0].Item2);
+        Assert.AreEqual(actual[1].Item2, expected[1].Item2);
+        Assert.IsTrue(actual.Count == 2);
+        Assert.AreNotEqual(actual[1].Item2, expected[0].Item2);
+    }
+
+    [TestMethod()]
+    public void SelectSomeModulesTest()
+    {
+        Dictionary<String, decimal> dict = new()
+        {
+            { "m1", new decimal(100.0) }
+        };
+
+        List<(IModule, decimal)> expected = new()
+        {
+            (_module1Mock.Object, new decimal(100.0)),
+        };
+
+        List<(IModule, decimal)> actual = _sut.SelectModules(dict);
+
+        Assert.AreEqual(actual.ToString(), expected.ToString());
+        Assert.AreEqual(actual[0].Item2, expected[0].Item2);
+        Assert.IsTrue(actual.Count == 1);
+    }
+
+
+    [TestMethod()]
+    public void EvaluateDocumentWithAllModulesTest()
+    {
+        var stream = File.OpenRead("../../../Services/TestFiles/Test.docx");
+        FormFile file = new FormFile(stream, 0, stream.Length, "Test", "Test.docx")
+        {
+            Headers = new HeaderDictionary(),
+            ContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        };
+        DocumentParser parser = new WordDocumentParser(file);
+
+        Dictionary<String, decimal> dict = new()
+        {
+            { "m1", new decimal(80.0) },
+            { "m2", new decimal(20.0) }
+        };
+
+        ModuleResponse res = _sut.EvaluateDocument(parser, dict);
+
+        Assert.IsNotNull(res);
+        Assert.IsInstanceOfType(res, typeof(ModuleResponse));
+        _module1Mock.Verify(x => x.Evaluate(parser), Times.Once);
+        _module2Mock.Verify(x => x.Evaluate(parser), Times.Once);
+    }
+
+    [TestMethod()]
+    public void TrainAllTest()
+    {
+        List<String> input = new()
+        {
+            "m1",
+            "m2"
+        };
+
+        _sut.Train(input);
+
+        _module1Mock.Verify(x => x.Train(), Times.Once);
+        _module2Mock.Verify(x => x.Train(), Times.Once);
+    }
+
+    [TestMethod()]
+    public void TrainSomeTest()
+    {
+        List<String> input = new()
+        {
+            "m1"
+        };
+
+        _sut.Train(input);
+
+        _module1Mock.Verify(x => x.Train(), Times.Once);
+        _module2Mock.Verify(x => x.Train(), Times.Never);
+    }
+}
