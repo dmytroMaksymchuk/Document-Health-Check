@@ -3,9 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Moq;
 using webapi.Controllers;
 using webapi.Data;
-using webapi.DocumentModule;
 using webapi.Exceptions;
-using webapi.NewFolder;
 using webapi.Services;
 
 namespace webapiTests.Controllers

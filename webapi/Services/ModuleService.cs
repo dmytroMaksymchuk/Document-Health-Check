@@ -8,7 +8,9 @@ public class ModuleService
 {
     public virtual HashSet<IModule> AvailableModules { get; set; }
 
-    private const String _moduleDirectory = "webapi.DocumentModule.Implementations";
+    private const String ModuleDirectory = "webapi.DocumentModule.Implementations";
+
+    private static readonly decimal Percentile = new decimal(0.01);
 
     public ModuleService()
     {
@@ -21,9 +23,9 @@ public class ModuleService
         Type[] classNames = AppDomain.CurrentDomain.GetAssemblies()
             .SelectMany(t => t.GetTypes()
                 .Where(t => t.IsClass && t.Namespace != null &&
-                            t.Namespace.StartsWith(_moduleDirectory))).ToArray();
+                            t.Namespace.StartsWith(ModuleDirectory))).ToArray();
 
-        var listOfModules = classNames.Select(t => (IModule)Activator.CreateInstance(t));
+        var listOfModules = classNames.Select(t => (IModule) Activator.CreateInstance(t));
         return listOfModules.ToHashSet();
     }
 
@@ -52,7 +54,7 @@ public class ModuleService
         foreach (var result in results)
         {
             moduleResponses.Add(result.Item1);
-            total += result.Item1.Score * (result.Item2 * new decimal(0.01));
+            total += result.Item1.Score * (result.Item2 * Percentile);
         }
 
         return new ModuleResponse("Total", total, moduleResponses);
