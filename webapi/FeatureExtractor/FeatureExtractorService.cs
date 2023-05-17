@@ -152,7 +152,7 @@ public class FeatureExtractorService
         {
             try
             {
-                var mrc2Entry = _context.Set<Mrc2Model>().First(x => x.word.Equals(word));
+                var mrc2Entry = _context.Set<Mrc2Model>().First(x => x.word.Equals(word.ToUpper()));
                 float fam = mrc2Entry.fam;
                 sum += fam;
                 count += (fam == 0) ? 0 : 1;
@@ -176,7 +176,7 @@ public class FeatureExtractorService
         {
             try
             {
-                var mrc2Entry = _context.Mrc2.First(x => x.word.Equals(word));
+                var mrc2Entry = _context.Set<Mrc2Model>().First(x => x.word.Equals(word.ToUpper()));
                 float aoa = mrc2Entry.aoa;
                 sum += aoa;
                 count += (aoa == 0) ? 0 : 1;

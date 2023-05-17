@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 using java.io;
@@ -10,7 +11,6 @@ using opennlp.tools.postag;
 using opennlp.tools.tokenize;
 using webapi.Data;
 using webapi.FeatureExtractors;
-using webapiTests.FeatureExtractor;
 
 [TestClass]
 public class FeatureExtractorTest
@@ -98,6 +98,57 @@ public class FeatureExtractorTest
         _sut.SetTagger(tagger.Object);
         
         Assert.AreEqual(ex, _sut.Modvar(text));
+    }
+
+    [TestMethod]
+    [DataRow("Quick brown quick")]
+    public void FamiliarityTest(string text)
+    {
+        
+        var entityBrown = new Mrc2Model() { fam = 100, word="BROWN"  };
+        var entityQuick = new Mrc2Model() { fam = 50, word="QUICK" };
+
+        var data = new List<Mrc2Model> { entityBrown, entityQuick}.AsQueryable();
+        var fakeDbSet = new Mock<DbSet<Mrc2Model>>();
+
+        var dbSetMock = new Mock<DbSet<Mrc2Model>>();
+
+        dbSetMock.As<IQueryable<Mrc2Model>>().Setup(m => m.Provider).Returns(data.Provider);
+        dbSetMock.As<IQueryable<Mrc2Model>>().Setup(m => m.Expression).Returns(data.Expression);
+        dbSetMock.As<IQueryable<Mrc2Model>>().Setup(m => m.ElementType).Returns(data.ElementType);
+        dbSetMock.As<IQueryable<Mrc2Model>>().Setup(m => m.GetEnumerator()).Returns(data.GetEnumerator());
+
+        _mrc2ContextMock.Setup(c => c.Set<Mrc2Model>()).Returns(dbSetMock.Object);
+        
+        _sut.SetTokenizer(WhitespaceTokenizer.INSTANCE);
+        float result = _sut.Familiarity(text);
+        Assert.AreEqual((200.0f / 3.0f), result);
+    }
+    
+    [TestMethod]
+    [DataRow("Quick brown quick")]
+    public void AoATest(string text)
+    {
+        
+        var entityBrown = new Mrc2Model() { fam = 100, word="BROWN", aoa = 35};
+        var entityQuick = new Mrc2Model() { fam = 50, word="QUICK", aoa = 25};
+
+        var data = new List<Mrc2Model> { entityBrown, entityQuick}.AsQueryable();
+        var fakeDbSet = new Mock<DbSet<Mrc2Model>>();
+
+        var dbSetMock = new Mock<DbSet<Mrc2Model>>();
+
+        dbSetMock.As<IQueryable<Mrc2Model>>().Setup(m => m.Provider).Returns(data.Provider);
+        dbSetMock.As<IQueryable<Mrc2Model>>().Setup(m => m.Expression).Returns(data.Expression);
+        dbSetMock.As<IQueryable<Mrc2Model>>().Setup(m => m.ElementType).Returns(data.ElementType);
+        dbSetMock.As<IQueryable<Mrc2Model>>().Setup(m => m.GetEnumerator()).Returns(data.GetEnumerator());
+
+        _mrc2ContextMock.Setup(c => c.Set<Mrc2Model>()).Returns(dbSetMock.Object);
+        
+        _sut.SetTokenizer(WhitespaceTokenizer.INSTANCE);
+        float result = _sut.AoA_words(text);
+        
+        Assert.AreEqual((85.0f / 3.0f), result);
     }
 }
 
