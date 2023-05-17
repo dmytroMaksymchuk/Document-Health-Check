@@ -36,12 +36,12 @@ namespace webapi.Services.Tests
 
             _mockModuleService.Setup(x => x.EvaluateDocument(null, dict)).Returns(res);
 
-            var ex = Assert.ThrowsException<TargetInvocationException>(() =>
+            var ex = Assert.ThrowsException<Exception>(() =>
             {
                 _sut.ProcessFile(file, dict);
             });
 
-            Assert.AreEqual(ex.Message, "Exception has been thrown by the target of an invocation.");
+            Assert.AreEqual(ex.Message, "Parser could not open the file - x.docx, it is most likely corrupted.");
         }
 
         [TestMethod()]
