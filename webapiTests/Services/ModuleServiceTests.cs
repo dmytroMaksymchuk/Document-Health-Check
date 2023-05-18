@@ -3,7 +3,7 @@ using Moq;
 using webapi.Data;
 using webapi.DocumentModule;
 using webapi.DocumentParsers;
-using webapi.FeatureExtractors;
+using webapi.Exceptions;
 using webapi.Services;
 
 namespace webapiTests.Services;
@@ -78,6 +78,69 @@ public class ModuleServiceTests
         Assert.IsTrue(actual.Count == 1);
     }
 
+    [TestMethod()]
+    public void WeightTotalMoreThan100Test()
+    {
+        Dictionary<String, decimal> dict = new()
+        {
+            { "m2", new decimal(34.0) },
+            { "m1", new decimal(70.0) }
+        };
+
+        var ex = Assert.ThrowsException<IncorrectWeightTotalException>(() =>
+        {
+            _sut.SelectModules(dict);
+        });
+        Assert.AreEqual(ex.Message, "Weights of all modules do not add up to 100, total was: 104");
+    }
+
+    [TestMethod()]
+    public void WeightTotalLessThan100Test()
+    {
+        Dictionary<String, decimal> dict = new()
+        {
+            { "m2", new decimal(9.0) },
+            { "m1", new decimal(70.0) }
+        };
+
+        var ex = Assert.ThrowsException<IncorrectWeightTotalException>(() =>
+        {
+            _sut.SelectModules(dict);
+        });
+        Assert.AreEqual(ex.Message, "Weights of all modules do not add up to 100, total was: 79");
+    }
+
+    [TestMethod()]
+    public void InvalidSubZeroWeightTest()
+    {
+        Dictionary<String, decimal> dict = new()
+        {
+            { "m2", new decimal(-9.0) },
+            { "m1", new decimal(70.0) }
+        };
+
+        var ex = Assert.ThrowsException<IllegalWeightException>(() =>
+        {
+            _sut.SelectModules(dict);
+        });
+        Assert.AreEqual(ex.Message, "Given weight is not allowed: -9");
+    }
+
+    [TestMethod()]
+    public void InvalidAbove100WeightTest()
+    {
+        Dictionary<String, decimal> dict = new()
+        {
+            { "m2", new decimal(120.0) },
+            { "m1", new decimal(70.0) }
+        };
+
+        var ex = Assert.ThrowsException<IllegalWeightException>(() =>
+        {
+            _sut.SelectModules(dict);
+        });
+        Assert.AreEqual(ex.Message, "Given weight is not allowed: 120");
+    }
 
     [TestMethod()]
     public void EvaluateDocumentWithAllModulesTest()

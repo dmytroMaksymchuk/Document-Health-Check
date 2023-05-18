@@ -25,7 +25,7 @@ namespace webapi.Services
             if (!(AcceptedFileTypes.ContainsKey(file.ContentType)))
             {
                 // TODO more descriptive error messages
-                throw new InvalidFileTypeException("Expected: .docx, received: " + file.ContentType.Replace("application/", ""));
+                throw new InvalidFileTypeException("Filetype not supported. Recieved: " + file.ContentType);
             }
 
             Type parserType = AcceptedFileTypes.GetValueOrDefault(file.ContentType);

@@ -1,18 +1,8 @@
-using DocumentFormat.OpenXml.ExtendedProperties;
-using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 using java.io;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.Sqlite;
 using opennlp.tools.postag;
-using System.Collections;
-using System.Data;
 using System.Text.RegularExpressions;
 using webapi.Data;
-using webapi.Exceptions;
-using opennlp.tools;
-using DocumentFormat.OpenXml.Office2019.Drawing.Model3D;
 using opennlp.tools.tokenize;
-using Console = java.io.Console;
 
 namespace webapi.FeatureExtractors;
 

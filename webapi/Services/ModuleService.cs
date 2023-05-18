@@ -1,5 +1,8 @@
-﻿using webapi.Data;
+﻿using java.lang;
+using webapi.Data;
 using webapi.DocumentModule;
+using webapi.Exceptions;
+using String = System.String;
 
 namespace webapi.Services;
 
@@ -17,7 +20,7 @@ public class ModuleService
     }
 
     // Gets all the available implemented modules via reflection
-    private HashSet<IModule> FindAvailableModules()
+    public HashSet<IModule> FindAvailableModules()
     {
         Type[] classNames = AppDomain.CurrentDomain.GetAssemblies()
             .SelectMany(t => t.GetTypes()
@@ -25,11 +28,37 @@ public class ModuleService
                             t.Namespace.StartsWith(ModuleDirectory))).ToArray();
 
         var listOfModules = classNames.Select(t => (IModule) Activator.CreateInstance(t));
+        IEnumerable<String> moduleNames = listOfModules.Select(x => x.Name);
+        if (moduleNames.Count() != moduleNames.ToHashSet().Count)
+        {
+            throw new DuplicateModuleException("Found multiple modules with the same name");
+        }
+
         return listOfModules.ToHashSet();
+    }
+
+    private static void CheckModuleWeights(Dictionary<string, decimal> moduleWeights)
+    {
+        decimal total = 0;
+        foreach (decimal weight in moduleWeights.Values)
+        {
+            if (weight < 0 || weight > 100)
+            {
+                throw new IllegalWeightException("Given weight is not allowed: " + weight);
+            }
+            total += weight;
+        }
+
+        if (!total.Equals(100))
+        {
+            throw new IncorrectWeightTotalException("Weights of all modules do not add up to 100, total was: " + total);
+        }
     }
 
     public List<(IModule, decimal)> SelectModules(Dictionary<String, decimal> moduleWeights)
     {
+        CheckModuleWeights(moduleWeights);
+
         List<(IModule, decimal)> res = new List<(IModule, decimal)>();
         foreach (IModule module in AvailableModules)
         {
@@ -54,6 +83,16 @@ public class ModuleService
         {
             moduleResponses.Add(result.Item1);
             total += result.Item1.Score * (result.Item2 * Percentile);
+        }
+
+        // Make sure total is in bounds
+        if (total < 0)
+        {
+            total = 0;
+        }
+        if (total > 100)
+        {
+            total = 100;
         }
 
         return new ModuleResponse("Total", total, moduleResponses);
