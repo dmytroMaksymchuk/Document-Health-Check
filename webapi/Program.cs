@@ -28,7 +28,6 @@ class Program
             // Add beans
             builder.Services.AddTransient<DocumentService>();
             builder.Services.AddTransient<Mrc2Context>();
-            builder.Services.AddTransient<FeatureExtractorService>();
 
             builder.Services.AddDbContext<Mrc2Context>(options => options.UseSqlite(builder.Configuration.GetConnectionString("mrc2db")));
 
