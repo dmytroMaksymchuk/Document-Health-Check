@@ -43,19 +43,23 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
         public override void Train()
         { 
             var config = new CsvConfiguration(CultureInfo.InvariantCulture) { Delimiter = ";", MissingFieldFound = null };
-            
-            
+
+            int N = 100;
             IEnumerable<CearModel> records;
             using (var streamReader = new StreamReader("./Data/cear.csv"))
             {
                 using (var csvReader = new CsvReader(streamReader, config))
                 {
-                    records = csvReader.GetRecords<CearModel>().ToList().Take(5);
+                    records = csvReader.GetRecords<CearModel>().ToList().Take(N);
                 }
             }
-            
-            
-            Tensor X = torch.stack(records.Select(row => Text2Tensor(row.Excerpt)));
+
+            int index = 0;
+            Tensor X = torch.cat(records.Select(row =>
+            {
+                Console.WriteLine(index ++);
+                return Text2Tensor(row.Excerpt);
+            }).ToList()).reshape(N, 6);
             Tensor Y = tensor(
                 records.Select(
                     row =>
@@ -76,7 +80,7 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
 
                             return avg /= 2.0f;
                         }
-                    }).ToArray()).reshape(5, 1);
+                    }).ToArray()).reshape(N, 1);
                 
 
             var learning_rate = 0.01f;
@@ -98,8 +102,9 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
                 optimizer.step();
             }
 
-            _model.forward(X).print();
-            Y.print();
+            float acc = loss.forward(_model.forward(X), Y).item<float>();
+            Console.WriteLine(acc);
+
             this.Save();
             
         }
@@ -129,9 +134,12 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
 
             public override Tensor forward(Tensor input)
             {
+                input.print();
                 var output1 = nn.functional.relu(lin1.forward(input));
-                var output2 = lin2.forward(output1);
-                var output3 = nn.functional.Sigmoid(lin3.forward(output2));
+                output1.print();
+                var output2 =lin2.forward(output1);
+                output2.print();
+                var output3 = lin3.forward(output2);
                 return output3;
             }
         }
