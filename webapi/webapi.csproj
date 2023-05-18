@@ -20,4 +20,8 @@
     <PackageReference Include="TorchSharp-cpu" Version="0.99.6" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Data\PyTorch\" />
+  </ItemGroup>
+
 </Project>

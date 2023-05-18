@@ -8,15 +8,12 @@ public class ModuleService
 {
     public virtual HashSet<IModule> AvailableModules { get; set; }
 
-    public FeatureExtractorService Ft;
-
     public decimal Percentile = new decimal(0.01);
 
     private const String _moduleDirectory = "webapi.DocumentModule.Implementations";
 
-    public ModuleService(FeatureExtractorService Ft)
+    public ModuleService()
     {
-        this.Ft = Ft;
         AvailableModules = FindAvailableModules();
     }
 
@@ -52,7 +49,7 @@ public class ModuleService
     public virtual ModuleResponse EvaluateDocument(DocumentParser parser, Dictionary<String, decimal> moduleWeights)
     {
         List<(IModule, decimal)> modules = SelectModules(moduleWeights);
-        IEnumerable<(ModuleResponse, decimal)> results = modules.Select(x => (x.Item1.Evaluate(parser, Ft), x.Item2));
+        IEnumerable<(ModuleResponse, decimal)> results = modules.Select(x => (x.Item1.Evaluate(parser), x.Item2));
 
         decimal total = 0;
         List<ModuleResponse> moduleResponses = new List<ModuleResponse>();

@@ -1,7 +1,6 @@
 ﻿using CsvHelper;
+using System.Text.RegularExpressions;
 using CsvHelper.Configuration;
-using DocumentFormat.OpenXml.Math;
-using sun.util.resources.cldr.fr;
 using System.Globalization;
 using TorchSharp;
 using webapi.Data;
@@ -16,23 +15,18 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
     {
         public override string Name { get; } = "Readability";
 
+        public override string ModelPath { get; } = "./Data/PyTorch/Readability.model.bin";
+
         public ReadabilityModule() : base() { }
 
-        public override ModuleResponse Evaluate(DocumentParser parser, FeatureExtractorService ft)
+        public override ModuleResponse Evaluate(DocumentParser parser)
         {
             float readability = 0.0f;
-            for (int i = 0; i < 5; i ++)
+            for (int i = 0; i < 5; i++)
             {
                 string par = parser.getListOfParagraphs().ElementAt(i);
                 Console.WriteLine(par);
-                Tensor input = tensor( new float[] {
-                    ft.FleschKincaid(par),
-                    ft.GunningFog(par),
-                    ft.Modvar(par),
-                    ft.Ver(par),
-                    ft.AoA_words(par),
-                    ft.Familiarity(par)
-                });
+                Tensor input = Text2Tensor(par);
 
                 Tensor output = _model.forward(input);
                 readability += output.ToScalar().ToSingle();
@@ -49,11 +43,66 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
         public override void Train()
         {
             using var streamReader = new StreamReader("./Data/cear.csv");
-            var config = new CsvConfiguration(CultureInfo.InvariantCulture) { Delimiter = ";", Mode = CsvMode.NoEscape, MissingFieldFound = null };
+            var config = new CsvConfiguration(CultureInfo.InvariantCulture) { Delimiter = ";", MissingFieldFound = null };
             using (var csvReader = new CsvReader(streamReader, config))
             {
-                var records = csvReader.GetRecords<CearModel>().ToList();
+                var records = csvReader.GetRecords<CearModel>().ToList().Take(5);
+                Tensor X = torch.stack(records.Select(row => Text2Tensor(row.Excerpt)));
+                Tensor Y = tensor(
+                    records.Select(
+                        row =>
+                        {
+                            if (float.TryParse(row.LexileBand, out float number))
+                            {
+                                return number;
+                            }
+                            else
+                            {
+                                float avg = 0;
+                                var matches = Regex.Matches(row.LexileBand, @"\d+"); ;
+                                foreach (string match in matches)
+                                {
+                                    avg += float.Parse(match);
+                                }
+                                return avg /= 2.0f;
+                            }
+                        }).ToArray()).reshape(5, 1);
+
+                var learning_rate = 0.01f;
+                var loss = nn.MSELoss();
+                var optimizer = torch.optim.SGD(_model.parameters(), learning_rate);
+                int epochs = 1;
+
+                for (int i = 0; i < epochs; i++)
+                {
+                    // Compute the loss
+                    using var output = loss.forward(_model.forward(X), Y);
+
+                    // Clear the gradients before doing the back-propagation
+                    _model.zero_grad();
+
+                    // Do back-progatation, which computes all the gradients.
+                    output.backward();
+
+                    optimizer.step();
+                }
+
+                X.print();
+                Y.print();
+                this.Save();
             }
+        }
+
+        private Tensor Text2Tensor(string str)
+        {
+            return tensor(new float[] {
+                    FeatureExtractorService.FleschKincaid(str),
+                    FeatureExtractorService.GunningFog(str),
+                    FeatureExtractorService.Modvar(str),
+                    FeatureExtractorService.Ver(str),
+                    FeatureExtractorService.AoA_words(str),
+                    FeatureExtractorService.Familiarity(str)
+                });
         }
 
         public class ReadabilityModel : nn.Module<Tensor, Tensor>
@@ -61,8 +110,8 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
             private nn.Module<Tensor, Tensor> lin1 = nn.Linear(6, 10);
             private nn.Module<Tensor, Tensor> lin2 = nn.Linear(10, 10);
             private nn.Module<Tensor, Tensor> lin3 = nn.Linear(10, 1);
-            
-            public ReadabilityModel() :base(nameof(ReadabilityModel)) 
+
+            public ReadabilityModel() : base(nameof(ReadabilityModel))
             {
                 RegisterComponents();
             }
@@ -77,5 +126,5 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
         }
     }
 
-    
+
 }

@@ -10,11 +10,13 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
     {
         public override string Name { get; } = "DummyPySharpModule";
 
+        public override string ModelPath => throw new NotImplementedException();
+
         public DummyTorchSharpModule() : base()
         {
         }
 
-        public override ModuleResponse Evaluate(DocumentParser parser, FeatureExtractorService ft)
+        public override ModuleResponse Evaluate(DocumentParser parser)
         {
             return new ModuleResponse("total", new decimal(70.0));
         }
