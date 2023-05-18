@@ -1,7 +1,6 @@
-﻿using System.Reflection;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using webapi.Data;
-using webapi.NewFolder;
+using webapi.Data.Transferobjects;
 using webapi.Services;
 
 namespace webapi.Controllers;

@@ -38,7 +38,7 @@ namespace webapiTests.Controllers
 
             _mockDocumentService.Setup(p => p.ProcessFile(file, dict)).Returns(res);
 
-            ObjectResult response = (ObjectResult)_sut.Submit(new SubmissionRequest(file, dict));
+            ObjectResult response = (ObjectResult)_sut.Submit(dict, file);
             Assert.IsNotNull(response);
             Assert.AreEqual(response.StatusCode, 200);
             Assert.AreEqual(response.Value, res);
@@ -58,7 +58,7 @@ namespace webapiTests.Controllers
 
             _mockDocumentService.Setup(x => x.ProcessFile(file, dict)).Throws(new InvalidFileTypeException("Expected: .docx, received: vnd.openxmlformats-officedocument.incorrect.processingml.document"));
 
-            ObjectResult response = (ObjectResult)_sut.Submit(new SubmissionRequest(file, dict));
+            ObjectResult response = (ObjectResult)_sut.Submit(dict, file);
             Assert.IsNotNull(response);
             Assert.AreEqual(response.StatusCode, 400);
             Assert.AreEqual(response.Value, "Expected: .docx, received: vnd.openxmlformats-officedocument.incorrect.processingml.document");
