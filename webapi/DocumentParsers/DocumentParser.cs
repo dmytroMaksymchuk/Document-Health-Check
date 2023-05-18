@@ -1,4 +1,3 @@
-namespace webapi.FeatureExtractors;
 using DocumentFormat.OpenXml.Drawing;
 using DocumentFormat.OpenXml.Packaging;
 using webapi.Exceptions;

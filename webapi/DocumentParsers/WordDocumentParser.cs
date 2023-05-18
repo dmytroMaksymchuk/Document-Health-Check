@@ -2,7 +2,7 @@ using DocumentFormat.OpenXml.Packaging;
 using Microsoft.VisualBasic.CompilerServices;
 using webapi.Exceptions;
 
-namespace webapi.FeatureExtractors;
+namespace webapi.DocumentParsers;
 
 public class WordDocumentParser : DocumentParser
 {
