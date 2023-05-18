@@ -1,7 +1,7 @@
 ﻿using CsvHelper;
-using System.Text.RegularExpressions;
 using CsvHelper.Configuration;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using TorchSharp;
 using webapi.Data;
 using webapi.Data.Entities;
@@ -41,56 +41,67 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
         }
 
         public override void Train()
-        {
-            using var streamReader = new StreamReader("./Data/cear.csv");
+        { 
             var config = new CsvConfiguration(CultureInfo.InvariantCulture) { Delimiter = ";", MissingFieldFound = null };
-            using (var csvReader = new CsvReader(streamReader, config))
+            
+            
+            IEnumerable<CearModel> records;
+            using (var streamReader = new StreamReader("./Data/cear.csv"))
             {
-                var records = csvReader.GetRecords<CearModel>().ToList().Take(5);
-                Tensor X = torch.stack(records.Select(row => Text2Tensor(row.Excerpt)));
-                Tensor Y = tensor(
-                    records.Select(
-                        row =>
-                        {
-                            if (float.TryParse(row.LexileBand, out float number))
-                            {
-                                return number;
-                            }
-                            else
-                            {
-                                float avg = 0;
-                                var matches = Regex.Matches(row.LexileBand, @"\d+"); ;
-                                foreach (string match in matches)
-                                {
-                                    avg += float.Parse(match);
-                                }
-                                return avg /= 2.0f;
-                            }
-                        }).ToArray()).reshape(5, 1);
-
-                var learning_rate = 0.01f;
-                var loss = nn.MSELoss();
-                var optimizer = torch.optim.SGD(_model.parameters(), learning_rate);
-                int epochs = 1;
-
-                for (int i = 0; i < epochs; i++)
+                using (var csvReader = new CsvReader(streamReader, config))
                 {
-                    // Compute the loss
-                    using var output = loss.forward(_model.forward(X), Y);
-
-                    // Clear the gradients before doing the back-propagation
-                    _model.zero_grad();
-
-                    // Do back-progatation, which computes all the gradients.
-                    output.backward();
-
-                    optimizer.step();
+                    records = csvReader.GetRecords<CearModel>().ToList().Take(5);
                 }
-
-                X.print();
-                Y.print();
-                this.Save();
             }
+            
+            
+            Tensor X = torch.stack(records.Select(row => Text2Tensor(row.Excerpt)));
+            Tensor Y = tensor(
+                records.Select(
+                    row =>
+                    {
+                        if (float.TryParse(row.LexileBand, out float number))
+                        {
+                            return number;
+                        }
+                        else
+                        {
+                            float avg = 0;
+                            var matches = Regex.Matches(row.LexileBand, @"\d+");
+                            ;
+                            foreach (string match in matches)
+                            {
+                                avg += float.Parse(match);
+                            }
+
+                            return avg /= 2.0f;
+                        }
+                    }).ToArray()).reshape(5, 1);
+                
+
+            var learning_rate = 0.01f;
+            var loss = nn.MSELoss();
+            var optimizer = torch.optim.SGD(_model.parameters(), learning_rate);
+            const int epochs = 1;
+
+            for (int i = 0; i < epochs; i++)
+            {
+                // Compute the loss
+                using var output = loss.forward(_model.forward(X), Y);
+
+                // Clear the gradients before doing the back-propagation
+                _model.zero_grad();
+
+                // Do back-propagation, which computes all the gradients.
+                output.backward();
+
+                optimizer.step();
+            }
+
+            _model.forward(X).print();
+            Y.print();
+            this.Save();
+            
         }
 
         private Tensor Text2Tensor(string str)
