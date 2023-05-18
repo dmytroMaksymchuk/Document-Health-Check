@@ -136,10 +136,9 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
             {
                 input.print();
                 var output1 = nn.functional.relu(lin1.forward(input));
-                output1.print();
                 var output2 =lin2.forward(output1);
-                output2.print();
                 var output3 = lin3.forward(output2);
+                output3.print();
                 return output3;
             }
         }
