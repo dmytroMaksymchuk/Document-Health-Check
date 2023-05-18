@@ -30,7 +30,7 @@ public class WordDocumentParser : DocumentParser
     {
         // get a list of paragraphs from the word document
         var paragraphs = _file.MainDocumentPart.Document.Body.Elements<DocumentFormat.OpenXml.Wordprocessing.Paragraph>();
-        return paragraphs.Select(paragraph => paragraph.InnerText);
+        return paragraphs.Select(paragraph => paragraph.InnerText).Where(text => text.Trim().Count() > 0);
     }
 
     public override IEnumerable<string> getListOfHeadings()

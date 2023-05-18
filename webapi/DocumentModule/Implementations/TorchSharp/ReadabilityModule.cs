@@ -1,6 +1,11 @@
-﻿using sun.util.resources.cldr.fr;
+﻿using CsvHelper;
+using CsvHelper.Configuration;
+using DocumentFormat.OpenXml.Math;
+using sun.util.resources.cldr.fr;
+using System.Globalization;
 using TorchSharp;
 using webapi.Data;
+using webapi.Data.Entities;
 using webapi.DocumentModule.Abstract.TorchSharp;
 using webapi.FeatureExtractors;
 using static TorchSharp.torch;
@@ -9,16 +14,17 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
 {
     public class ReadabilityModule : AbstractTorchSharpModule
     {
-        public override string Name { get; } = "ReadabilityModule";
+        public override string Name { get; } = "Readability";
 
         public ReadabilityModule() : base() { }
 
         public override ModuleResponse Evaluate(DocumentParser parser, FeatureExtractorService ft)
         {
             float readability = 0.0f;
-            for (int i = 0; i < 1; i ++)
+            for (int i = 0; i < 5; i ++)
             {
                 string par = parser.getListOfParagraphs().ElementAt(i);
+                Console.WriteLine(par);
                 Tensor input = tensor( new float[] {
                     ft.FleschKincaid(par),
                     ft.GunningFog(par),
@@ -42,7 +48,12 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
 
         public override void Train()
         {
-            throw new NotImplementedException();
+            using var streamReader = new StreamReader("./Data/cear.csv");
+            var config = new CsvConfiguration(CultureInfo.InvariantCulture) { Delimiter = ";", Mode = CsvMode.NoEscape, MissingFieldFound = null };
+            using (var csvReader = new CsvReader(streamReader, config))
+            {
+                var records = csvReader.GetRecords<CearModel>().ToList();
+            }
         }
 
         public class ReadabilityModel : nn.Module<Tensor, Tensor>
