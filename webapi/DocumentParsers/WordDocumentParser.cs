@@ -2,13 +2,13 @@ using DocumentFormat.OpenXml.Packaging;
 using Microsoft.VisualBasic.CompilerServices;
 using webapi.Exceptions;
 
-namespace webapi.FeatureExtractors;
+namespace webapi.DocumentParsers;
 
-public class WordFeatureExtractor : AbstractFeatureExtractor
+public class WordDocumentParser : DocumentParser
 {
     private readonly WordprocessingDocument _file;
     
-    public WordFeatureExtractor(IFormFile file) : base(file)
+    public WordDocumentParser(IFormFile file) : base(file) 
     {
         if (System.IO.Path.GetExtension(file.FileName) != ".docx")
         {
@@ -17,7 +17,13 @@ public class WordFeatureExtractor : AbstractFeatureExtractor
         }
         
         using var stream = file.OpenReadStream();
-        _file = WordprocessingDocument.Open(stream, false);
+        try
+        {
+            _file = WordprocessingDocument.Open(stream, false);
+        } catch (Exception ex)
+        {
+            throw new CorruptedFileException("Parser could not open the file - " + file.FileName + ", it is most likely corrupted.");
+        }
     }
 
     public override IEnumerable<string> getListOfParagraphs()

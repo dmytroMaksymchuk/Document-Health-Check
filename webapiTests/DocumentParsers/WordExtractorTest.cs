@@ -5,7 +5,7 @@ using System.Linq;
 using DocumentFormat.OpenXml.Packaging;
 using Microsoft.AspNetCore.Http;
 using webapi.Exceptions;
-using webapi.FeatureExtractors;
+using webapi.DocumentParsers;
 
 namespace webapi.Tests
 {
@@ -13,15 +13,15 @@ namespace webapi.Tests
     public class WordFeatureExtractorTests
     {
         // 
-        private const string ValidDocxPath = "../../../FeatureExtractors/TestFiles/valid.docx";
-        private const string InvalidFileTypePath = "../../../FeatureExtractors/TestFiles/invalid.txt";
+        private const string ValidDocxPath = "../../../DocumentParsers/TestFiles/valid.docx";
+        private const string InvalidFileTypePath = "../../../DocumentParsers/TestFiles/invalid.txt";
 
         [TestMethod]
         public void TestGetListOfParagraphs()
         {
             using var stream = new FileStream(ValidDocxPath, FileMode.Open);
             var file = new FormFile(stream, 0, stream.Length, null, Path.GetFileName(ValidDocxPath));
-            var featureExtractor = new WordFeatureExtractor(file);
+            var featureExtractor = new WordDocumentParser(file);
             var paragraphs = featureExtractor.getListOfParagraphs().ToList();
             Assert.AreEqual(3, paragraphs.Count);
             Assert.AreEqual("This is the first paragraph.", paragraphs[0]);
@@ -33,7 +33,7 @@ namespace webapi.Tests
         {
             using var stream = new FileStream(InvalidFileTypePath, FileMode.Open);
             var file = new FormFile(stream, 0, stream.Length, null, Path.GetFileName(InvalidFileTypePath));
-            Assert.ThrowsException<InvalidFileTypeException>(() => new WordFeatureExtractor(file));
+            Assert.ThrowsException<InvalidFileTypeException>(() => new WordDocumentParser(file));
         }
     }
 }

@@ -1,13 +1,12 @@
-﻿using Microsoft.AspNetCore.Connections;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc;
-using System.Numerics;
+﻿using Microsoft.AspNetCore.Mvc;
+using webapi.Data;
+using webapi.Data.Transferobjects;
 using webapi.Services;
 
 namespace webapi.Controllers;
 
 [ApiController]
-[Route("[Controller]")]
+[Route("api/[Controller]")]
 public class DocumentController : ControllerBase
 {
     private readonly DocumentService _documentService;
@@ -18,13 +17,13 @@ public class DocumentController : ControllerBase
     }
 
     [HttpPost]
-    public ActionResult Submit(IFormFile file)
+    public ActionResult Submit([FromForm] [ModelBinder(typeof(DictionaryBinder))] Dictionary<string, decimal> moduleWeights, IFormFile file)
     {
+        ModuleResponse score;
 
-        int score;
         try
         {
-           score = _documentService.ProcessFile(file);
+            score = _documentService.ProcessFile(file, moduleWeights);
         } catch (Exception ex)
         {
             return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
@@ -33,9 +32,4 @@ public class DocumentController : ControllerBase
         return StatusCode(StatusCodes.Status200OK, score);
     }
 
-    [HttpGet]
-    public ActionResult GetModules()
-    {
-        return StatusCode(StatusCodes.Status501NotImplemented, new List<String> {"Module1", "Module2"});
-    }
 }
