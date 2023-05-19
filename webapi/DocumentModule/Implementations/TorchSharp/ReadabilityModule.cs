@@ -59,7 +59,7 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
             {
                 Console.WriteLine(index ++);
                 return Text2Tensor(row.Excerpt);
-            }).ToList()).reshape(N, 6);
+            }).ToList()).reshape(N, 4);
             Tensor Y = tensor(
                 records.Select(
                     row =>
@@ -82,35 +82,46 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
                         }
                     }).ToArray()).reshape(N, 1);
 
+            var x = X - X.min(0).values;
+            x = x / x.max(0).values;
 
-            var mean = Y.mean();
-            var std = Y.std();
-            Y = (Y - mean) / std;
-
+            var b = Y.min();
+            var a = (Y - b).max();
+            Y = (Y - b) / a;
+            
+            var learning_rate = 0.001f;
             _model = new ReadabilityModel();
+
             var loss = nn.MSELoss();
-            loss.forward(_model.forward(X), Y).item<float>();
-            var learning_rate = 0.01f;
 
-            var optimizer = torch.optim.SGD(_model.parameters(), learning_rate);
-
-            for (int i = 0; i < 1; i++)
+            for (int i = 0; i < 10; i++)
             {
-                // Compute the loss
-                using var output = loss.forward(_model.forward(X), Y);
-
+                var output = loss.forward(_model.forward(x), Y);
                 // Clear the gradients before doing the back-propagation
                 _model.zero_grad();
 
                 // Do back-progatation, which computes all the gradients.
                 output.backward();
 
-                optimizer.step();
+                // Adjust the weights using the gradients.
+                using (torch.no_grad())
+                {
+                    foreach (var param in _model.parameters())
+                    {
+                        var grad = param.grad();
+                        if (grad is not null)
+                        {
+                            var update = grad.mul(learning_rate);
+                            param.sub_(update);
+                        }
+                    }
+                }
             }
 
-            ((_model.forward(X) * std) + mean).print();
-            ((Y * std) + mean).print();
-            loss.forward(_model.forward(X), Y).item<float>();
+            (_model.forward(x) * a + b).print();
+            (Y * a + b).print();
+            var final_loss = loss.forward(_model.forward(x), Y).item<float>();
+            Console.WriteLine(final_loss);
 
             this.Save();
             
@@ -119,21 +130,19 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
         private Tensor Text2Tensor(string str)
         {
             return tensor(new float[] {
-                    1.0f,//FeatureExtractorService.FleschKincaid(str),
-                    1.0f,//FeatureExtractorService.GunningFog(str),
-                    1.0f,//FeatureExtractorService.Modvar(str),
-                    1.0f,//FeatureExtractorService.Ver(str),
-                    1.0f,//FeatureExtractorService.AoA_words(str),
-                    1.0f//FeatureExtractorService.Familiarity(str)
-                } ,
-                requires_grad: true
+                    FeatureExtractorService.FleschKincaid(str),
+                    FeatureExtractorService.GunningFog(str),
+                    FeatureExtractorService.Modvar(str),
+                    FeatureExtractorService.Ver(str),
+                    //FeatureExtractorService.AoA_words(str),
+                    //FeatureExtractorService.Familiarity(str)
+                }
             );
         }
 
         public class ReadabilityModel : nn.Module<Tensor, Tensor>
         {
-            private nn.Module<Tensor, Tensor> lin1 = nn.Linear(6, 10);
-            private nn.Module<Tensor, Tensor> lin2 = nn.Linear(10, 1);
+            private nn.Module<Tensor, Tensor> lin1 = nn.Linear(4, 1);
 
             public ReadabilityModel() : base(nameof(ReadabilityModel))
             {
@@ -142,8 +151,9 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
 
             public override Tensor forward(Tensor input)
             {
-                using var x = lin1.forward(input);
-                return lin2.forward(x);
+                
+                //using var norm = nn.functional.batch_norm(input, torch.zeros(4), torch.ones(4));
+                return nn.functional.Sigmoid(lin1.forward(input));
             }
         }
     }
