@@ -16,7 +16,7 @@ test:
      - build
   script:
     - 'dotnet test --collect:"XPlat Code Coverage"'
-    - 'echo webapiTests/TestResults/*/coverage.cobertura.xml'
+    - 'type webapiTests/TestResults/*/coverage.cobertura.xml'
   artifacts:
     reports:
       coverage_report:
