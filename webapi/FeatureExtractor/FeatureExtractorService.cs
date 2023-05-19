@@ -150,7 +150,8 @@ public static class FeatureExtractorService
 
     public static float FleschKincaid(string text)
     {
-        Regex regexSentences = new Regex(@"\\s+");
+        text.Replace("\n", "");
+        Regex regexSentences = new Regex(@"\.");
         string[] words = ToWords(text);
         float numSyllables = words.Select(GetNumberOfSyllables).Sum();
         float numWords = words.Length;
@@ -161,6 +162,7 @@ public static class FeatureExtractorService
 
     public static float Ver(string text)
     {
+        text.Replace("\n", "");
         var tokenizer = GetTokenizer();
         var tagger = GetTagger();
         string[] words = ToWords(text);
@@ -172,7 +174,8 @@ public static class FeatureExtractorService
     
     public static float GunningFog(string text)
     {
-        Regex regexSentences = new Regex(@"\\s+");
+        text.Replace("\n", "");
+        Regex regexSentences = new Regex(@"\.");
         string[] words = ToWords(text);
         float numWords = words.Length;
         float numSentences = regexSentences.Split(text).Length;
@@ -183,6 +186,7 @@ public static class FeatureExtractorService
 
     public static float Familiarity(string text)
     {
+        text.Replace("\n", "");
         string[] words = ToWords(text);
         float sum = 0;
         float count = 0;
@@ -210,6 +214,7 @@ public static class FeatureExtractorService
 
     public static float AoA_words(string text)
     {
+        text.Replace("\n", "");
         string[] words = ToWords(text);
         float sum = 0;
         float count = 0;
@@ -237,6 +242,7 @@ public static class FeatureExtractorService
 
     public static float Modvar(string text)
     {
+        text.Replace("\n", "");
         var tokenizer = GetTokenizer();
         var tagger = GetTagger();
         string[] tags = tagger.tag(tokenizer.tokenize(text));
