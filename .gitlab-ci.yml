@@ -21,3 +21,6 @@ test:
       coverage_report:
         coverage_format: cobertura
         path: webapiTests/TestResults/*/coverage.cobertura.xml
+  coverage: /Total\s*\|\s*(\d+(?:\.\d+)?)/
+
+  
