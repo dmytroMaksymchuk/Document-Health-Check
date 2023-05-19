@@ -57,6 +57,7 @@ public class ModuleService
 
     public List<(IModule, decimal)> SelectModules(Dictionary<String, decimal> moduleWeights)
     {
+        if (moduleWeights.Count == 0) throw new EmptyModuleWeightsException("No module weights were given");
         CheckModuleWeights(moduleWeights);
 
         List<(IModule, decimal)> res = new List<(IModule, decimal)>();
