@@ -1,0 +1,26 @@
+image : mcr.microsoft.com/dotnet/sdk:7.0
+stages:
+  - build
+  - test
+
+before_script:
+  - 'dotnet restore webapi'
+build:
+ stage: build
+ script:
+  - 'dotnet build webapi'
+
+test:
+  stage: test
+  needs:
+     - build
+  script:
+    - 'dotnet test --collect:"XPlat Code Coverage"'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: webapiTests/TestResults/*/coverage.cobertura.xml
+  coverage: /Total\s*\|\s*(\d+(?:\.\d+)?)/
+
+  
