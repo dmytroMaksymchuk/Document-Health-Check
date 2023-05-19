@@ -15,4 +15,7 @@ test:
   needs:
      - build
   script:
-    - 'dotnet test' #this might fail
+    - 'dotnet test --collect:"XPlat Code Coverage"'
+  artifacts:
+    reports:
+      cobertura: webapiTests/TestResults/*/coverage.cobertura.xml
