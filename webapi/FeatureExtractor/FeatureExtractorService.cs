@@ -60,7 +60,7 @@ public static class FeatureExtractorService
             Dictionary<string, Mrc2Model> dictionary = new Dictionary<string, Mrc2Model>();
             foreach (var record in records)
             {
-                dictionary.Add(record.word, record);
+                dictionary[record.word] = record;
             }
 
             return dictionary;
@@ -197,7 +197,7 @@ public static class FeatureExtractorService
                 sum += fam;
                 count += (fam == 0) ? 0 : 1;
             }
-            catch (InvalidOperationException e)
+            catch (KeyNotFoundException e)
             {
                 // Word doesnt appear in database -> skip it entirely
                 continue;
@@ -224,7 +224,7 @@ public static class FeatureExtractorService
                 sum += aoa;
                 count += (aoa == 0) ? 0 : 1;
             }
-            catch (InvalidOperationException e)
+            catch (KeyNotFoundException e)
             {
                 // Word doesnt appear in database -> skip it entirely
                 continue;
