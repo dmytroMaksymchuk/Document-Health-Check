@@ -9,7 +9,7 @@ namespace webapi.DocumentModule.Abstract.TorchSharp
     {
         public abstract string Name { get; }
         public abstract string ModelPath { get; }
-        protected nn.Module<Tensor, Tensor> _model { get; }
+        protected nn.Module<Tensor, Tensor> _model { get; set; }
 
         protected AbstractTorchSharpModule()
         {
@@ -33,7 +33,7 @@ namespace webapi.DocumentModule.Abstract.TorchSharp
 
         public void Save()
         {
-            _model.Save(ModelPath);
+            _model.save(ModelPath);
         }
 
         /*

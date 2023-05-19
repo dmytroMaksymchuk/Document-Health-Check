@@ -81,14 +81,20 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
                             return avg /= 2.0f;
                         }
                     }).ToArray()).reshape(N, 1);
-                
 
-            var learning_rate = 0.01f;
+
+            var mean = Y.mean();
+            var std = Y.std();
+            Y = (Y - mean) / std;
+
+            _model = new ReadabilityModel();
             var loss = nn.MSELoss();
-            var optimizer = torch.optim.SGD(_model.parameters(), learning_rate);
-            const int epochs = 1;
+            loss.forward(_model.forward(X), Y).item<float>();
+            var learning_rate = 0.01f;
 
-            for (int i = 0; i < epochs; i++)
+            var optimizer = torch.optim.SGD(_model.parameters(), learning_rate);
+
+            for (int i = 0; i < 1; i++)
             {
                 // Compute the loss
                 using var output = loss.forward(_model.forward(X), Y);
@@ -96,14 +102,15 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
                 // Clear the gradients before doing the back-propagation
                 _model.zero_grad();
 
-                // Do back-propagation, which computes all the gradients.
+                // Do back-progatation, which computes all the gradients.
                 output.backward();
 
                 optimizer.step();
             }
 
-            float acc = loss.forward(_model.forward(X), Y).item<float>();
-            Console.WriteLine(acc);
+            ((_model.forward(X) * std) + mean).print();
+            ((Y * std) + mean).print();
+            loss.forward(_model.forward(X), Y).item<float>();
 
             this.Save();
             
@@ -112,20 +119,21 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
         private Tensor Text2Tensor(string str)
         {
             return tensor(new float[] {
-                    FeatureExtractorService.FleschKincaid(str),
-                    FeatureExtractorService.GunningFog(str),
-                    FeatureExtractorService.Modvar(str),
-                    FeatureExtractorService.Ver(str),
-                    FeatureExtractorService.AoA_words(str),
-                    FeatureExtractorService.Familiarity(str)
-                });
+                    1.0f,//FeatureExtractorService.FleschKincaid(str),
+                    1.0f,//FeatureExtractorService.GunningFog(str),
+                    1.0f,//FeatureExtractorService.Modvar(str),
+                    1.0f,//FeatureExtractorService.Ver(str),
+                    1.0f,//FeatureExtractorService.AoA_words(str),
+                    1.0f//FeatureExtractorService.Familiarity(str)
+                } ,
+                requires_grad: true
+            );
         }
 
         public class ReadabilityModel : nn.Module<Tensor, Tensor>
         {
             private nn.Module<Tensor, Tensor> lin1 = nn.Linear(6, 10);
-            private nn.Module<Tensor, Tensor> lin2 = nn.Linear(10, 10);
-            private nn.Module<Tensor, Tensor> lin3 = nn.Linear(10, 1);
+            private nn.Module<Tensor, Tensor> lin2 = nn.Linear(10, 1);
 
             public ReadabilityModel() : base(nameof(ReadabilityModel))
             {
@@ -134,12 +142,8 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
 
             public override Tensor forward(Tensor input)
             {
-                input.print();
-                var output1 = nn.functional.relu(lin1.forward(input));
-                var output2 =lin2.forward(output1);
-                var output3 = lin3.forward(output2);
-                output3.print();
-                return output3;
+                using var x = lin1.forward(input);
+                return lin2.forward(x);
             }
         }
     }
