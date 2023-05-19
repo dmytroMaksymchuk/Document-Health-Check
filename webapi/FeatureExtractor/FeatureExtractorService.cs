@@ -192,7 +192,7 @@ public static class FeatureExtractorService
         {
             try
             {
-                var mrc2Entry = records[word];
+                var mrc2Entry = records[word.ToUpper()];
                 float fam = mrc2Entry.fam;
                 sum += fam;
                 count += (fam == 0) ? 0 : 1;
@@ -219,7 +219,7 @@ public static class FeatureExtractorService
         {
             try
             {
-                var mrc2Entry = records[word];
+                var mrc2Entry = records[word.ToUpper()];
                 float aoa = mrc2Entry.aoa;
                 sum += aoa;
                 count += (aoa == 0) ? 0 : 1;
