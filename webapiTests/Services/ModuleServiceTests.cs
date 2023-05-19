@@ -77,6 +77,13 @@ public class ModuleServiceTests
         Assert.AreEqual(actual[0].Item2, expected[0].Item2);
         Assert.IsTrue(actual.Count == 1);
     }
+    
+    [TestMethod()]
+    public void EmptyModuleWeights()
+    {
+        Dictionary<String, decimal> dict = new Dictionary<String, decimal>();
+        Assert.ThrowsException<EmptyModuleWeightsException>(() => _sut.SelectModules(dict));
+    }
 
     [TestMethod()]
     public void WeightTotalMoreThan100Test()
