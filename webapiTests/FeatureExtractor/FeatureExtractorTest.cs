@@ -96,10 +96,16 @@ public class FeatureExtractorTest
     public void FamiliarityTest(string text)
     {
         
-        var entityBrown = new Mrc2Model() { fam = 100, word="BROWN"  };
+        var entityBrown = new Mrc2Model() { fam = 100, word="BROWN" };
         var entityQuick = new Mrc2Model() { fam = 50, word="QUICK" };
-        
-        FeatureExtractorService.SetMrc2Records(new List<Mrc2Model>() {entityBrown, entityQuick});
+        var dictionary = new Dictionary<string, Mrc2Model>()
+        {
+            {"BROWN", entityBrown },
+            {"QUICK", entityQuick }
+        };
+
+
+        FeatureExtractorService.SetMrc2Map(dictionary);
         
         FeatureExtractorService.SetTokenizer(WhitespaceTokenizer.INSTANCE);
         float result = FeatureExtractorService.Familiarity(text);
@@ -114,7 +120,14 @@ public class FeatureExtractorTest
         var entityBrown = new Mrc2Model() { fam = 100, word="BROWN", aoa = 35};
         var entityQuick = new Mrc2Model() { fam = 50, word="QUICK", aoa = 25};
 
-        FeatureExtractorService.SetMrc2Records(new List<Mrc2Model>() {entityBrown, entityQuick});
+        var dictionary = new Dictionary<string, Mrc2Model>()
+        {
+            {"BROWN", entityBrown },
+            {"QUICK", entityQuick }
+        };
+
+
+        FeatureExtractorService.SetMrc2Map(dictionary);
 
         FeatureExtractorService.SetTokenizer(WhitespaceTokenizer.INSTANCE);
         float result = FeatureExtractorService.AoA_words(text);
