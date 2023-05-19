@@ -15,4 +15,12 @@ test:
   needs:
      - build
   script:
-    - 'dotnet test' #this might fail
+    - 'dotnet test --collect:"XPlat Code Coverage"'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: webapiTests/TestResults/*/coverage.cobertura.xml
+  coverage: /Total\s*\|\s*(\d+(?:\.\d+)?)/
+
+  

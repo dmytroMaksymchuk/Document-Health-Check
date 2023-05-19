@@ -27,7 +27,6 @@ class Program
             builder.Services.AddSingleton<DocumentService>();
             builder.Services.AddSingleton<ModuleService>();
             builder.Services.AddTransient<Mrc2Context>();
-            builder.Services.AddTransient<FeatureExtractorService>();
 
             builder.Services.AddDbContext<Mrc2Context>(options => options.UseSqlite(builder.Configuration.GetConnectionString("mrc2db")));
 
