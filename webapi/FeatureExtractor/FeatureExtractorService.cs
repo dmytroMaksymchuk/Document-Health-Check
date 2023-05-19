@@ -18,6 +18,7 @@ using DocumentFormat.OpenXml.Office2019.Drawing.Model3D;
 using java.nio.channels;
 using opennlp.tools.tokenize;
 using Console = java.io.Console;
+using java.util;
 
 namespace webapi.FeatureExtractors;
 
@@ -26,7 +27,7 @@ public static class FeatureExtractorService
 {
     private static string _mrc2File = "Data/mrc2.csv";
     private static CsvReader? _mrc2Reader;
-    private static List<Mrc2Model>? _records { get; set; }
+    private static Dictionary<string, Mrc2Model>? _records { get; set; }
     
     private static POSTaggerME? _tagger;
     private static Tokenizer? _tokenizer;
@@ -36,11 +37,11 @@ public static class FeatureExtractorService
     private static HashSet<string> _nonModalVerbs = new HashSet<string>(){"VB", "VBD", "VBG", "VBN", "VBP", "VBZ"};
 
 
-    public static void SetMrc2Records(List<Mrc2Model> records)
+    public static void SetMrc2Map(Dictionary<string, Mrc2Model> records)
     {
         _records = records;
     }
-    public static List<Mrc2Model> GetMrc2Records()
+    public static Dictionary<string, Mrc2Model> GetMrc2Map()
     {
         if (_records != null)
         {
@@ -53,10 +54,16 @@ public static class FeatureExtractorService
             List<Mrc2Model> records;
             using (var csvReader = new CsvReader(streamReader, config))
             {
-                _records = csvReader.GetRecords<Mrc2Model>().ToList();
+                records = csvReader.GetRecords<Mrc2Model>().ToList();
             }
 
-            return _records;
+            Dictionary<string, Mrc2Model> dictionary = new Dictionary<string, Mrc2Model>();
+            foreach (var record in records)
+            {
+                dictionary.Add(record.word, record);
+            }
+
+            return dictionary;
         }
         catch (Exception e)
         {
@@ -179,13 +186,13 @@ public static class FeatureExtractorService
         float sum = 0;
         float count = 0;
 
-        var records = GetMrc2Records();
+        var records = GetMrc2Map();
 
         foreach (var word in words)
         {
             try
             {
-                var mrc2Entry = records.First(x => x.word.Equals(word.ToUpper()));
+                var mrc2Entry = records[word.ToUpper()];
                 float fam = mrc2Entry.fam;
                 sum += fam;
                 count += (fam == 0) ? 0 : 1;
@@ -206,13 +213,13 @@ public static class FeatureExtractorService
         float sum = 0;
         float count = 0;
 
-        var records = GetMrc2Records();
+        var records = GetMrc2Map();
         
         foreach (var word in words)
         {
             try
             {
-                var mrc2Entry = records.First(x => x.word.Equals(word.ToUpper()));
+                var mrc2Entry = records[word.ToUpper()];
                 float aoa = mrc2Entry.aoa;
                 sum += aoa;
                 count += (aoa == 0) ? 0 : 1;
