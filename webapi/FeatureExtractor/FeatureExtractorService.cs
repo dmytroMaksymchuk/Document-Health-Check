@@ -19,6 +19,7 @@ using java.nio.channels;
 using opennlp.tools.tokenize;
 using Console = java.io.Console;
 using java.util;
+using static com.sun.tools.classfile.Dependencies;
 
 namespace webapi.FeatureExtractors;
 
@@ -27,7 +28,7 @@ public static class FeatureExtractorService
 {
     private static string _mrc2File = "Data/mrc2.csv";
     private static CsvReader? _mrc2Reader;
-    private static Dictionary<string, Mrc2Model>? _records { get; set; }
+    private static HashMap? _records { get; set; }
     
     private static POSTaggerME? _tagger;
     private static Tokenizer? _tokenizer;
@@ -37,11 +38,11 @@ public static class FeatureExtractorService
     private static HashSet<string> _nonModalVerbs = new HashSet<string>(){"VB", "VBD", "VBG", "VBN", "VBP", "VBZ"};
 
 
-    public static void SetMrc2Map(Dictionary<string, Mrc2Model> records)
+    public static void SetMrc2Map(HashMap records)
     {
         _records = records;
     }
-    public static Dictionary<string, Mrc2Model> GetMrc2Map()
+    public static HashMap GetMrc2Map()
     {
         if (_records != null)
         {
@@ -50,17 +51,17 @@ public static class FeatureExtractorService
         try
         {
             using var streamReader = new StreamReader(_mrc2File);
-            var config = new CsvConfiguration(CultureInfo.InvariantCulture) { Delimiter = ";", Mode=CsvMode.NoEscape};
+            var config = new CsvConfiguration(CultureInfo.InvariantCulture) { Delimiter = ";", Mode=CsvMode.NoEscape, MissingFieldFound = null };
             List<Mrc2Model> records;
             using (var csvReader = new CsvReader(streamReader, config))
             {
                 records = csvReader.GetRecords<Mrc2Model>().ToList();
             }
 
-            Dictionary<string, Mrc2Model> dictionary = new Dictionary<string, Mrc2Model>();
+            HashMap dictionary = new HashMap();
             foreach (var record in records)
             {
-                dictionary[record.word] = record;
+                dictionary.put(record.word, record);
             }
 
             return dictionary;
@@ -192,7 +193,7 @@ public static class FeatureExtractorService
         {
             try
             {
-                var mrc2Entry = records[word.ToUpper()];
+                var mrc2Entry = (Mrc2Model)records.getOrDefault(word.ToUpper(), new Mrc2Model());
                 float fam = mrc2Entry.fam;
                 sum += fam;
                 count += (fam == 0) ? 0 : 1;
@@ -219,7 +220,7 @@ public static class FeatureExtractorService
         {
             try
             {
-                var mrc2Entry = records[word.ToUpper()];
+                var mrc2Entry = (Mrc2Model)records.getOrDefault(word.ToUpper(), new Mrc2Model());
                 float aoa = mrc2Entry.aoa;
                 sum += aoa;
                 count += (aoa == 0) ? 0 : 1;
