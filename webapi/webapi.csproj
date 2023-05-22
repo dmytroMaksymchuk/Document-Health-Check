@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <Folder Include="Data\PyTorch\" />
+    <Folder Include="DocumentModule\Implementations\MLDotNet\" />
   </ItemGroup>
 
 </Project>

@@ -43,6 +43,8 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
         public override void Train()
         { 
             var config = new CsvConfiguration(CultureInfo.InvariantCulture) { Delimiter = ";", MissingFieldFound = null };
+            Func<Tensor, Tensor> normGradeLevel = (x) => (x - 100.0f) / (1900.0f - 100.0f);
+            Func<Tensor, Tensor> toGradeLevel = (x) => x * (1900.0f - 100.0f) + 100.0f;
 
             int N = 100;
             IEnumerable<CearModel> records;
@@ -55,7 +57,7 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
             }
 
             int index = 0;
-            Tensor X = torch.cat(records.Select(row =>
+            Tensor x = torch.cat(records.Select(row =>
             {
                 Console.WriteLine(index ++);
                 return Text2Tensor(row.Excerpt);
@@ -80,47 +82,50 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
 
                             return avg /= 2.0f;
                         }
-                    }).ToArray()).reshape(N, 1);
+                    })
+                    .ToArray()).reshape(N, 1);
 
-            var x = X - X.min(0).values;
-            x = x / x.max(0).values;
-
-            var b = Y.min();
-            var a = (Y - b).max();
-            Y = (Y - b) / a;
+            //var x = X - X.min(0).values;
+            //x = x / x.max(0).values;
+            //var x = X;
+           
+            var y = normGradeLevel(Y);
             
-            var learning_rate = 0.001f;
+            var learning_rate = 0.01f;
             _model = new ReadabilityModel();
+            PrintWeights();
 
             var loss = nn.MSELoss();
 
-            for (int i = 0; i < 10; i++)
+            var optimizer = torch.optim.Adam(_model.parameters(), learning_rate);
+            var lr_scheduler = torch.optim.lr_scheduler.StepLR(optimizer, 10, 0.9);
+            for (int i = 0; i < 100; i++)
             {
-                var output = loss.forward(_model.forward(x), Y);
                 // Clear the gradients before doing the back-propagation
                 _model.zero_grad();
+                // Compute the loss
+                using var output = loss.forward(_model.forward(x), y);
+                
+                //output.print();
 
+                //PrintWeights();
                 // Do back-progatation, which computes all the gradients.
                 output.backward();
 
-                // Adjust the weights using the gradients.
-                using (torch.no_grad())
-                {
-                    foreach (var param in _model.parameters())
-                    {
-                        var grad = param.grad();
-                        if (grad is not null)
-                        {
-                            var update = grad.mul(learning_rate);
-                            param.sub_(update);
-                        }
-                    }
-                }
+
+                optimizer.step();
+                lr_scheduler.step();
+                //PrintWeights();
             }
 
-            (_model.forward(x) * a + b).print();
-            (Y * a + b).print();
-            var final_loss = loss.forward(_model.forward(x), Y).item<float>();
+
+            //toGradeLevel(_model.forward(x)).print();
+            //toGradeLevel(y).print();
+            PrintWeights();
+            _model.forward(x).print();
+            y.print();
+            var final_loss = loss.forward(_model.forward(x), y).item<float>();
+            Console.WriteLine("----------------");
             Console.WriteLine(final_loss);
 
             this.Save();
@@ -136,7 +141,7 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
                     FeatureExtractorService.Ver(str),
                     //FeatureExtractorService.AoA_words(str),
                     //FeatureExtractorService.Familiarity(str)
-                }
+                }, requires_grad: true
             );
         }
 
@@ -152,9 +157,20 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
             public override Tensor forward(Tensor input)
             {
                 
-                //using var norm = nn.functional.batch_norm(input, torch.zeros(4), torch.ones(4));
+                //using var norm = nn.functional.batch_norm(input, torch.zeros(4), torch.ones(4
                 return nn.functional.Sigmoid(lin1.forward(input));
             }
+
+        }
+
+        public void PrintWeights()
+        {
+            Console.WriteLine("------------------\n Module Weights");
+            foreach (var p in this._model.parameters())
+            {
+                p.print();
+            }
+            Console.WriteLine("------------------");
         }
     }
 
