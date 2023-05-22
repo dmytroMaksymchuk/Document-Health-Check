@@ -121,7 +121,11 @@ public static class FeatureExtractorService
         if (vowels.Contains(word[0])) {
             syllable_count++;
         }
-        
+
+        if (wordLength == 1 && vowels.Contains(word[0]))
+        {
+            return 1;
+        }
         for (int i = 1; i < word.Length; i++)
         {
             if (vowels.Contains(word[i]) &&
