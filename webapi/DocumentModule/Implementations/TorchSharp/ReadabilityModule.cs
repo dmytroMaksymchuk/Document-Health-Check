@@ -1,13 +1,16 @@
 ﻿using CsvHelper;
 using CsvHelper.Configuration;
+using System.Data;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using TorchSharp;
+using TorchSharp.Modules;
 using webapi.Data;
 using webapi.Data.Entities;
 using webapi.DocumentModule.Abstract.TorchSharp;
 using webapi.FeatureExtractors;
 using static TorchSharp.torch;
+using TorchSharp.Data;
 
 namespace webapi.DocumentModule.Implementations.TorchSharp
 {
@@ -43,10 +46,8 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
         public override void Train()
         { 
             var config = new CsvConfiguration(CultureInfo.InvariantCulture) { Delimiter = ";", MissingFieldFound = null };
-            Func<Tensor, Tensor> normGradeLevel = (x) => (x - 100.0f) / (1900.0f - 100.0f);
-            Func<Tensor, Tensor> toGradeLevel = (x) => x * (1900.0f - 100.0f) + 100.0f;
 
-            int N = 100;
+            int N = 1000;
             IEnumerable<CearModel> records;
             using (var streamReader = new StreamReader("./Data/cear.csv"))
             {
@@ -57,13 +58,13 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
             }
 
             int index = 0;
-            Tensor x = torch.cat(records.Select(row =>
+            Tensor[] X = records.Select(row =>
             {
-                Console.WriteLine(index ++);
+                Console.WriteLine(index++);
                 return Text2Tensor(row.Excerpt);
-            }).ToList()).reshape(N, 4);
-            Tensor Y = tensor(
-                records.Select(
+            }).ToArray();
+            Tensor[] Y = records
+                .Select(
                     row =>
                     {
                         if (float.TryParse(row.LexileBand, out float number))
@@ -83,50 +84,52 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
                             return avg /= 2.0f;
                         }
                     })
-                    .ToArray()).reshape(N, 1);
-
-            //var x = X - X.min(0).values;
-            //x = x / x.max(0).values;
-            //var x = X;
+                .Select(label =>
+                {
+                    int index = (int)(((label / 100) - 1) / 2);
+                    var arr = new float[10];
+                    arr[index] = 1.0f;
+                    return tensor(arr);
+                })
+                .ToArray();
            
-            var y = normGradeLevel(Y);
-            
-            var learning_rate = 0.01f;
+            var learning_rate = 0.0015f;
             _model = new ReadabilityModel();
-            PrintWeights();
-
-            var loss = nn.MSELoss();
-
+            var loss = nn.CrossEntropyLoss();
             var optimizer = torch.optim.Adam(_model.parameters(), learning_rate);
-            var lr_scheduler = torch.optim.lr_scheduler.StepLR(optimizer, 10, 0.9);
-            for (int i = 0; i < 100; i++)
+
+            int train_size = (int)(0.8f * N);
+            var indices = Enumerable.Range(0, N).ToList();
+
+            
+
+            var train_indices = indices.Take(train_size);
+            var test_indices = indices.Skip(train_size);
+
+            var x_train = torch.vstack(train_indices.Select(i => X[i]).ToList());
+            var y_train = torch.vstack(train_indices.Select(i => Y[i]).ToList());
+            var x_test = torch.vstack(test_indices.Select(i => X[i]).ToList());
+            var y_test = torch.vstack(test_indices.Select(i => Y[i]).ToList());
+
+            for (int i = 0; i < 1000; i++)
             {
-                // Clear the gradients before doing the back-propagation
-                _model.zero_grad();
-                // Compute the loss
-                using var output = loss.forward(_model.forward(x), y);
-                
-                //output.print();
-
-                //PrintWeights();
-                // Do back-progatation, which computes all the gradients.
+                using var output = loss.forward(_model.forward(x_train), y_train);
                 output.backward();
-
-
                 optimizer.step();
-                lr_scheduler.step();
-                //PrintWeights();
+                optimizer.zero_grad();
             }
 
+            float acc = 0;
+            foreach(int idx in indices)
+            {
+                var predicted_class = _model.forward(X[idx]).argmax().item<Int64>();
+                var true_class = Y[idx].argmax().item<Int64>();
+                Console.WriteLine(predicted_class + " vs " + true_class);
+                acc += (predicted_class == true_class) ? 1 : 0;
+            }
 
-            //toGradeLevel(_model.forward(x)).print();
-            //toGradeLevel(y).print();
-            PrintWeights();
-            _model.forward(x).print();
-            y.print();
-            var final_loss = loss.forward(_model.forward(x), y).item<float>();
             Console.WriteLine("----------------");
-            Console.WriteLine(final_loss);
+            Console.WriteLine("Accuracy overall: " + (acc / indices.Count()));
 
             this.Save();
             
@@ -134,6 +137,7 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
 
         private Tensor Text2Tensor(string str)
         {
+           
             return tensor(new float[] {
                     FeatureExtractorService.FleschKincaid(str),
                     FeatureExtractorService.GunningFog(str),
@@ -145,9 +149,10 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
             );
         }
 
+
         public class ReadabilityModel : nn.Module<Tensor, Tensor>
         {
-            private nn.Module<Tensor, Tensor> lin1 = nn.Linear(4, 1);
+            private nn.Module<Tensor, Tensor> lin1 = nn.Linear(4, 10);
 
             public ReadabilityModel() : base(nameof(ReadabilityModel))
             {
@@ -156,9 +161,7 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
 
             public override Tensor forward(Tensor input)
             {
-                
-                //using var norm = nn.functional.batch_norm(input, torch.zeros(4), torch.ones(4
-                return nn.functional.Sigmoid(lin1.forward(input));
+                return lin1.forward(input);
             }
 
         }
