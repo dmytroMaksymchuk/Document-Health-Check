@@ -1,5 +1,5 @@
 ﻿using TorchSharp;
-using webapi.Data;
+using webapi.Data.DTO;
 using webapi.FeatureExtractors;
 using static TorchSharp.torch;
 

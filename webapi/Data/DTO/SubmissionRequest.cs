@@ -1,25 +1,25 @@
-﻿namespace webapi.NewFolder;
+﻿namespace webapi.Data.DTO;
 
 public class SubmissionRequest
 {
     private readonly IFormFile File;
 
-    private readonly Dictionary<String, decimal> ModuleWeights;
+    private readonly Dictionary<string, decimal> ModuleWeights;
 
-    public SubmissionRequest(IFormFile file, Dictionary<String, decimal> moduleWeights)
+    public SubmissionRequest(IFormFile file, Dictionary<string, decimal> moduleWeights)
     {
-        File  = file;
+        File = file;
         ModuleWeights = moduleWeights;
     }
 
     public IFormFile GetFile()
     {
-        return this.File;
+        return File;
     }
 
-    public Dictionary<String, decimal> GetModuleWeights()
+    public Dictionary<string, decimal> GetModuleWeights()
     {
-        return this.ModuleWeights;
+        return ModuleWeights;
     }
 
     public override bool Equals(object? obj)
@@ -29,8 +29,8 @@ public class SubmissionRequest
             return false;
         }
 
-        return this.File.FileName == other.File.FileName &&
-               this.ModuleWeights.Intersect(other.ModuleWeights).Count() == 
-               this.ModuleWeights.Union(other.ModuleWeights).Count();
+        return File.FileName == other.File.FileName &&
+               ModuleWeights.Intersect(other.ModuleWeights).Count() ==
+               ModuleWeights.Union(other.ModuleWeights).Count();
     }
 }

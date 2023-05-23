@@ -4,13 +4,11 @@ using System.Data;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using TorchSharp;
-using TorchSharp.Modules;
-using webapi.Data;
 using webapi.Data.Entities;
 using webapi.DocumentModule.Abstract.TorchSharp;
 using webapi.FeatureExtractors;
 using static TorchSharp.torch;
-using TorchSharp.Data;
+using webapi.Data.DTO;
 
 namespace webapi.DocumentModule.Implementations.TorchSharp
 {
@@ -25,17 +23,21 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
         public override ModuleResponse Evaluate(DocumentParser parser)
         {
             float readability = 0.0f;
-            for (int i = 0; i < 5; i++)
+            int total_length = 0;
+            var paragraphs = parser.JustText().Where(p => !p.Key.StartsWith("heading")).Select(p => p.Value);
+            foreach (var par in paragraphs)
             {
-                string par = parser.getListOfParagraphs().ElementAt(i);
                 Console.WriteLine(par);
+                Console.WriteLine("----------------");
                 Tensor input = Text2Tensor(par);
 
-                Tensor output = _model.forward(input);
-                readability += output.ToScalar().ToSingle();
+                Tensor output = _model.forward(input).argmax() + 1;
+                readability += output.ToScalar().ToSingle() * par.Count();
+                total_length += par.Count();
             }
 
-            return new ModuleResponse("readability", new decimal(readability));
+            //weighted readability w.r.t. paragraph lengths
+            return new ModuleResponse("readability", new decimal(readability / total_length)); 
         }
 
         public override nn.Module<Tensor, Tensor> GetModel()
