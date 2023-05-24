@@ -1,4 +1,4 @@
-﻿using java.lang;
+﻿using com.sun.tools.@internal.ws.processor.model;
 using webapi.Data;
 using webapi.DocumentModule;
 using webapi.Exceptions;
@@ -39,6 +39,11 @@ public class ModuleService
 
     private static void CheckModuleWeights(Dictionary<string, decimal> moduleWeights)
     {
+        if (moduleWeights.Count == 0)
+        {
+            throw new EmptyModuleWeightsException("No modules to evaluate were given");
+        }
+
         decimal total = 0;
         foreach (decimal weight in moduleWeights.Values)
         {
@@ -57,7 +62,6 @@ public class ModuleService
 
     public List<(IModule, decimal)> SelectModules(Dictionary<String, decimal> moduleWeights)
     {
-        if (moduleWeights.Count == 0) throw new EmptyModuleWeightsException("No module weights were given");
         CheckModuleWeights(moduleWeights);
 
         List<(IModule, decimal)> res = new List<(IModule, decimal)>();
@@ -67,6 +71,17 @@ public class ModuleService
             {
                 res.Add((module, moduleWeights.GetValueOrDefault(module.Name)));
             }
+        }
+
+        if (res.Count != moduleWeights.Count)
+        {
+            IEnumerable<string> notFoundModules = moduleWeights.Keys.Except(res.Select(x => x.Item1.Name));
+            List<String> notFoundNames = notFoundModules.ToList();
+            if (notFoundNames.Count() == 1)
+            {
+                throw new ModuleNotFoundException("Module with name: '" + notFoundNames[0] + "' was not found");
+            }
+            throw new ModuleNotFoundException("Modules with names: [" + string.Join(", ", notFoundNames) + "] were not found");
         }
 
         return res;
