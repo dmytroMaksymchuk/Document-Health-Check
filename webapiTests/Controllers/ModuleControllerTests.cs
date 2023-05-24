@@ -26,7 +26,7 @@ namespace webapiTests.Controllers
         public void GetModulesTest()
         {
             HashSet<IModule> list = new ()
-                { new DummyTorchSharpModule() };
+                { new ReadabilityModule() };
 
             _mockModuleService.Setup(x => x.AvailableModules).Returns(list);
 

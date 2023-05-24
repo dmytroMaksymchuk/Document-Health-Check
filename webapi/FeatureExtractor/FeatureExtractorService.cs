@@ -28,7 +28,7 @@ public static class FeatureExtractorService
 {
     private static string _mrc2File = "Data/mrc2.csv";
     private static CsvReader? _mrc2Reader;
-    private static HashMap? _records { get; set; }
+    private static Dictionary<string, Mrc2Model>? _records { get; set; }
     
     private static POSTaggerME? _tagger;
     private static Tokenizer? _tokenizer;
@@ -38,11 +38,11 @@ public static class FeatureExtractorService
     private static HashSet<string> _nonModalVerbs = new HashSet<string>(){"VB", "VBD", "VBG", "VBN", "VBP", "VBZ"};
 
 
-    public static void SetMrc2Map(HashMap records)
+    public static void SetMrc2Map(Dictionary<String, Mrc2Model> records)
     {
         _records = records;
     }
-    public static HashMap GetMrc2Map()
+    public static Dictionary<String, Mrc2Model> GetMrc2Map()
     {
         if (_records != null)
         {
@@ -58,10 +58,10 @@ public static class FeatureExtractorService
                 records = csvReader.GetRecords<Mrc2Model>().ToList();
             }
 
-            HashMap dictionary = new HashMap();
+            Dictionary<String, Mrc2Model> dictionary = new Dictionary<String, Mrc2Model>();
             foreach (var record in records)
             {
-                dictionary.put(record.word, record);
+                dictionary.Add(record.word, record);
             }
 
             return dictionary;
@@ -201,7 +201,7 @@ public static class FeatureExtractorService
         {
             try
             {
-                var mrc2Entry = (Mrc2Model)records.getOrDefault(word.ToUpper(), new Mrc2Model());
+                var mrc2Entry = (Mrc2Model)records.GetValueOrDefault(word.ToUpper(), new Mrc2Model());
                 float fam = mrc2Entry.fam;
                 sum += fam;
                 count += (fam == 0) ? 0 : 1;
@@ -229,7 +229,7 @@ public static class FeatureExtractorService
         {
             try
             {
-                var mrc2Entry = (Mrc2Model)records.getOrDefault(word.ToUpper(), new Mrc2Model());
+                var mrc2Entry = (Mrc2Model)records.GetValueOrDefault(word.ToUpper(), new Mrc2Model());
                 float aoa = mrc2Entry.aoa;
                 sum += aoa;
                 count += (aoa == 0) ? 0 : 1;

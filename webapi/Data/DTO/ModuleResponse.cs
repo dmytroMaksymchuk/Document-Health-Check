@@ -1,4 +1,4 @@
-﻿namespace webapi.Data
+﻿namespace webapi.Data.DTO
 {
     public class ModuleResponse
     {
@@ -6,18 +6,18 @@
         public decimal Score { get; set; }
         public List<ModuleResponse> SubModules { get; set; }
 
-        public ModuleResponse(String name, decimal score)
+        public ModuleResponse(string name, decimal score)
         {
-            this.Name = name;
-            this.Score = score;
-            this.SubModules = new List<ModuleResponse>();
+            Name = name;
+            Score = score;
+            SubModules = new List<ModuleResponse>();
         }
 
-        public ModuleResponse(String name, decimal score, List<ModuleResponse> subModules)
+        public ModuleResponse(string name, decimal score, List<ModuleResponse> subModules)
         {
-            this.Name = name;
-            this.Score = score;
-            this.SubModules = subModules;
+            Name = name;
+            Score = score;
+            SubModules = subModules;
         }
 
         public void AddSubModule(ModuleResponse module)
@@ -47,18 +47,18 @@
                 return false;
             }
 
-            return this.Name.Equals(other.Name) &&
-                   this.Score.Equals(other.Score) &&
-                   this.SubModules.SequenceEqual(other.SubModules);
+            return Name.Equals(other.Name) &&
+                   Score.Equals(other.Score) &&
+                   SubModules.SequenceEqual(other.SubModules);
         }
 
         public override string ToString()
         {
             StringWriter result = new StringWriter();
             result.Write("{\nname: \"");
-            result.Write(this.Name);
+            result.Write(Name);
             result.Write("\",\nscore: ");
-            result.Write(this.Score);
+            result.Write(Score);
             result.Write(",\nsubModules: [");
 
             int i = 1;
