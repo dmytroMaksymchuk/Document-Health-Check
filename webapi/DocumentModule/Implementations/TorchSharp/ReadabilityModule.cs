@@ -49,7 +49,7 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
         { 
             var config = new CsvConfiguration(CultureInfo.InvariantCulture) { Delimiter = ";", MissingFieldFound = null };
 
-            int N = 1000;
+            int N = 200;
             IEnumerable<CearModel> records;
             using (var streamReader = new StreamReader("./Data/cear.csv"))
             {
@@ -145,8 +145,8 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
                     FeatureExtractorService.GunningFog(str),
                     FeatureExtractorService.Modvar(str),
                     FeatureExtractorService.Ver(str),
-                    //FeatureExtractorService.AoA_words(str),
-                    //FeatureExtractorService.Familiarity(str)
+                    FeatureExtractorService.AoA_words(str),
+                    FeatureExtractorService.Familiarity(str)
                 }, requires_grad: true
             );
         }
@@ -154,7 +154,7 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
 
         public class ReadabilityModel : nn.Module<Tensor, Tensor>
         {
-            private nn.Module<Tensor, Tensor> lin1 = nn.Linear(4, 10);
+            private nn.Module<Tensor, Tensor> lin1 = nn.Linear(6, 10);
 
             public ReadabilityModel() : base(nameof(ReadabilityModel))
             {

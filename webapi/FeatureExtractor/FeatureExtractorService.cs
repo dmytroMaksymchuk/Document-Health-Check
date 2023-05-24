@@ -61,7 +61,7 @@ public static class FeatureExtractorService
             Dictionary<String, Mrc2Model> dictionary = new Dictionary<String, Mrc2Model>();
             foreach (var record in records)
             {
-                dictionary.Add(record.word, record);
+                dictionary.TryAdd(record.word, record);
             }
 
             return dictionary;
@@ -229,7 +229,7 @@ public static class FeatureExtractorService
         {
             try
             {
-                var mrc2Entry = (Mrc2Model)records.GetValueOrDefault(word.ToUpper(), new Mrc2Model());
+                var mrc2Entry = records.GetValueOrDefault(word.ToUpper(), new Mrc2Model());
                 float aoa = mrc2Entry.aoa;
                 sum += aoa;
                 count += (aoa == 0) ? 0 : 1;
