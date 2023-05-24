@@ -1,109 +1,77 @@
-﻿using System.Globalization;
-
-namespace webapi.Data
+﻿namespace webapi.Data
 {
     public class ModuleResponse
     {
-        private Dictionary<String, float> keyValuePairs;
-        public ModuleResponse()
+        public string Name { get; set; }
+        public decimal Score { get; set; }
+        public List<ModuleResponse> SubModules { get; set; }
+
+        public ModuleResponse(String name, decimal score)
         {
-            keyValuePairs = new Dictionary<string, float>();
+            this.Name = name;
+            this.Score = score;
+            this.SubModules = new List<ModuleResponse>();
         }
 
-        public void Add(string key, float result)
+        public ModuleResponse(String name, decimal score, List<ModuleResponse> subModules)
         {
-            keyValuePairs[key] = result;
+            this.Name = name;
+            this.Score = score;
+            this.SubModules = subModules;
         }
 
-        public float Get(string key)
+        public void AddSubModule(ModuleResponse module)
         {
-            if (!keyValuePairs.ContainsKey(key))
-                throw new ArgumentException();
-
-            return keyValuePairs[key];
+            SubModules.Add(module);
         }
 
-        /*
-         * returns the union of the key, value pairs from a and b
-         */
-        public static ModuleResponse operator +(ModuleResponse a, ModuleResponse b)
+        public void AddSubModulesList(List<ModuleResponse> list)
         {
-            ModuleResponse c = new ModuleResponse();
-            foreach(var key in  a.keyValuePairs.Keys)
-            {
-                c.Add(key, a.Get(key));
-            }
-
-            foreach (var key in b.keyValuePairs.Keys)
-            {
-                if (c.keyValuePairs.ContainsKey(key))
-                {
-                    throw new ArgumentException("Can't choose a key if it's present in both lhs and rhs");
-                }
-
-                c.Add(key, b.Get(key));
-            }
-
-            return c;
+            SubModules.AddRange(list);
         }
 
-        public override bool Equals(object? other)
+        public bool RemoveSubModule(ModuleResponse module)
         {
-            if (other is null)
+            return SubModules.Remove(module);
+        }
+
+        public int RemoveSubModuleList(List<ModuleResponse> list)
+        {
+            return SubModules.RemoveAll(x => list.Contains(x));
+        }
+
+        public override bool Equals(object? obj)
+        {
+            if (obj is not ModuleResponse other)
             {
                 return false;
             }
 
-            // Optimization for a common success case.
-            if (Object.ReferenceEquals(this, other))
-            {
-                return true;
-            }
-
-            // If run-time types are not exactly the same, return false.
-            if (this.GetType() != other.GetType())
-            {
-                return false;
-            }
-
-            ModuleResponse that = (ModuleResponse) other;
-
-            var p = that.keyValuePairs.Count > this.keyValuePairs.Count() ? that.keyValuePairs : this.keyValuePairs;
-            var o = that.keyValuePairs.Count <= this.keyValuePairs.Count() ? that.keyValuePairs : this.keyValuePairs;
-            foreach (var key in p.Keys) 
-            {
-                if (!o.ContainsKey(key))
-                {
-                    return false;
-                }
-
-                if (!p[key].Equals(o[key]))
-                {
-                    return false;
-                }
-            }
-
-            return true;
+            return this.Name.Equals(other.Name) &&
+                   this.Score.Equals(other.Score) &&
+                   this.SubModules.SequenceEqual(other.SubModules);
         }
 
-        public override String ToString()
+        public override string ToString()
         {
-            NumberFormatInfo nfi = new System.Globalization.NumberFormatInfo();
-            nfi.NumberDecimalSeparator = ".";
-            int count = 0;
-            string res = "{\n";
-            foreach (var key in keyValuePairs.Keys)
-            {
-                res += string.Format(nfi, "'{0}': {1}", key, this.keyValuePairs[key]);
-                count++;
-                if (count != keyValuePairs.Count)
-                {
-                    res += ",\n";
-                }
-            }
-            res += "\n}";
+            StringWriter result = new StringWriter();
+            result.Write("{\nname: \"");
+            result.Write(this.Name);
+            result.Write("\",\nscore: ");
+            result.Write(this.Score);
+            result.Write(",\nsubModules: [");
 
-            return res;
+            int i = 1;
+            foreach (ModuleResponse module in SubModules)
+            {
+                result.Write("\n");
+                result.Write(module);
+                result.Write(i != SubModules.Count ? "," : "\n");
+                i++;
+            }
+            result.Write("]\n}");
+
+            return result.ToString();
         }
     }
 }

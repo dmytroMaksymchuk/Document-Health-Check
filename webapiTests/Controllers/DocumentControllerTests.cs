@@ -3,9 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Moq;
 using webapi.Controllers;
 using webapi.Data;
-using webapi.DocumentModule;
 using webapi.Exceptions;
-using webapi.NewFolder;
 using webapi.Services;
 
 namespace webapiTests.Controllers
@@ -36,11 +34,11 @@ namespace webapiTests.Controllers
                 { "name", new decimal(0.0001) }
             };
 
-            ModuleResponse res = new ModuleResponse();
+            ModuleResponse res = new ModuleResponse("res1", new decimal(100.0));
 
             _mockDocumentService.Setup(p => p.ProcessFile(file, dict)).Returns(res);
 
-            ObjectResult response = (ObjectResult)_sut.Submit(new SubmissionRequest(file, dict));
+            ObjectResult response = (ObjectResult)_sut.Submit(dict, file);
             Assert.IsNotNull(response);
             Assert.AreEqual(response.StatusCode, 200);
             Assert.AreEqual(response.Value, res);
@@ -60,7 +58,7 @@ namespace webapiTests.Controllers
 
             _mockDocumentService.Setup(x => x.ProcessFile(file, dict)).Throws(new InvalidFileTypeException("Expected: .docx, received: vnd.openxmlformats-officedocument.incorrect.processingml.document"));
 
-            ObjectResult response = (ObjectResult)_sut.Submit(new SubmissionRequest(file, dict));
+            ObjectResult response = (ObjectResult)_sut.Submit(dict, file);
             Assert.IsNotNull(response);
             Assert.AreEqual(response.StatusCode, 400);
             Assert.AreEqual(response.Value, "Expected: .docx, received: vnd.openxmlformats-officedocument.incorrect.processingml.document");
