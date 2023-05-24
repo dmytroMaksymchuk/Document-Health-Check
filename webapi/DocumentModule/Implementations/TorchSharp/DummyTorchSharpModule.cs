@@ -8,7 +8,7 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
 {
     public class DummyTorchSharpModule : AbstractTorchSharpModule
     {
-        public override string Name { get; } = "DummyPySharpModule";
+        public override string Name { get; } = "DummyTorchSharpModule";
 
         public DummyTorchSharpModule() : base()
         {
@@ -16,7 +16,7 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
 
         public override ModuleResponse Evaluate(DocumentParser parser)
         {
-            return new ModuleResponse("total", new decimal(70.0));
+            return new ModuleResponse("ML-model", new decimal(70.0));
         }
 
         public override void Train()
