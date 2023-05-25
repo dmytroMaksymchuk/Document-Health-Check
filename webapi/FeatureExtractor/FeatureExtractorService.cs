@@ -1,8 +1,4 @@
-using DocumentFormat.OpenXml.ExtendedProperties;
-using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 using java.io;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.Sqlite;
 using opennlp.tools.postag;
 using System.Collections;
 using System.Data;

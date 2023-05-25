@@ -61,7 +61,7 @@ namespace webapi.Services.Tests
                 _sut.ProcessFile(file, dict);
             });
 
-            Assert.AreEqual(ex.Message, "Expected: .docx, received: noDocument");
+            Assert.AreEqual(ex.Message, "Filetype not supported. Recieved: application/noDocument");
         }
 
         [TestMethod()]

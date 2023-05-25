@@ -25,7 +25,8 @@ class Program
             var builder = WebApplication.CreateBuilder(args);
 
             // Add beans
-            builder.Services.AddTransient<DocumentService>();
+            builder.Services.AddSingleton<DocumentService>();
+            builder.Services.AddSingleton<ModuleService>();
             builder.Services.AddTransient<Mrc2Context>();
 
             builder.Services.AddDbContext<Mrc2Context>(options => options.UseSqlite(builder.Configuration.GetConnectionString("mrc2db")));

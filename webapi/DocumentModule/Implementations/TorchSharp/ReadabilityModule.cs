@@ -18,6 +18,8 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
 
         public override string ModelPath { get; } = "./Data/PyTorch/Readability.model.bin";
 
+        private static readonly float _correctReadability = 6.5f; 
+
         public ReadabilityModule() : base() { }
 
         public override ModuleResponse Evaluate(DocumentParser parser)
@@ -36,8 +38,15 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
                 total_length += par.Count();
             }
 
+            double offset = Math.Abs((readability / total_length) - _correctReadability) * 10.0;
+            double score = 100.0 - Math.Pow(offset, 1.35);
+            if (score < 0)
+            {
+                score = 0;
+            }
+
             //weighted readability w.r.t. paragraph lengths
-            return new ModuleResponse("readability", new decimal(readability / total_length)); 
+            return new ModuleResponse("readability", new decimal(score)); 
         }
 
         public override nn.Module<Tensor, Tensor> GetModel()
@@ -49,7 +58,7 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
         { 
             var config = new CsvConfiguration(CultureInfo.InvariantCulture) { Delimiter = ";", MissingFieldFound = null };
 
-            int N = 200;
+            int N = 4000;
             IEnumerable<CearModel> records;
             using (var streamReader = new StreamReader("./Data/cear.csv"))
             {
@@ -113,7 +122,7 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
             var x_test = torch.vstack(test_indices.Select(i => X[i]).ToList());
             var y_test = torch.vstack(test_indices.Select(i => Y[i]).ToList());
 
-            for (int i = 0; i < 1000; i++)
+            for (int i = 0; i < 2000; i++)
             {
                 using var output = loss.forward(_model.forward(x_train), y_train);
                 output.backward();
