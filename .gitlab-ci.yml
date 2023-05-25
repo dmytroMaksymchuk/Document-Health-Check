@@ -5,6 +5,9 @@ stages:
 
 before_script:
   - 'dotnet restore webapi'
+  - 'export DOTNET_CLI_TELEMETRY_OPTOUT=1'
+  - 'export PATH=$PATH:$HOME/.dotnet/tools'
+  - 'dotnet tool install dotnet-reportgenerator-globaltool --global || echo "DRG already installed."'
 build:
  stage: build
  script:
@@ -12,15 +15,22 @@ build:
 
 test:
   stage: test
-  needs:
-     - build
+  needs: 
+    - build
+  coverage: '/TOTAL_COVERAGE=(\d+.\d+)/'
   script:
-    - 'dotnet test --collect:"XPlat Code Coverage"'
+    - dotnet test --collect:"XPlat Code Coverage"
+    - reportgenerator -reports:"**/coverage.cobertura.xml" -targetdir:"." -reporttypes:"cobertura"
+    - COVERAGE_VALUE=$(grep -oPm 1 'line-rate="\K([0-9.]+)' "./Cobertura.xml")
+    - MULT=100.0
+    - COVERAGE=$(echo "$COVERAGE_VALUE $MULT" | awk '{print $1 * $2}')
+    - 'echo "TOTAL_COVERAGE=$COVERAGE%"'
   artifacts:
+    when: always
+    expire_in: 1 day
+    paths:
+      - ./Cobertura.xml
     reports:
       coverage_report:
         coverage_format: cobertura
-        path: webapiTests/TestResults/*/coverage.cobertura.xml
-  coverage: /Total\s*\|\s*(\d+(?:\.\d+)?)/
-
-  
+        path: ./Cobertura.xml

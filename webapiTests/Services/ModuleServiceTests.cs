@@ -3,7 +3,7 @@ using Moq;
 using webapi.Data;
 using webapi.DocumentModule;
 using webapi.DocumentParsers;
-using webapi.FeatureExtractors;
+using webapi.Exceptions;
 using webapi.Services;
 
 namespace webapiTests.Services;
@@ -77,7 +77,77 @@ public class ModuleServiceTests
         Assert.AreEqual(actual[0].Item2, expected[0].Item2);
         Assert.IsTrue(actual.Count == 1);
     }
+    
+    [TestMethod()]
+    public void EmptyModuleWeights()
+    {
+        Dictionary<String, decimal> dict = new Dictionary<String, decimal>();
+        Assert.ThrowsException<EmptyModuleWeightsException>(() => _sut.SelectModules(dict));
+    }
 
+    [TestMethod()]
+    public void WeightTotalMoreThan100Test()
+    {
+        Dictionary<String, decimal> dict = new()
+        {
+            { "m2", new decimal(34.0) },
+            { "m1", new decimal(70.0) }
+        };
+
+        var ex = Assert.ThrowsException<IncorrectWeightTotalException>(() =>
+        {
+            _sut.SelectModules(dict);
+        });
+        Assert.AreEqual(ex.Message, "Weights of all modules do not add up to 100, total was: 104");
+    }
+
+    [TestMethod()]
+    public void WeightTotalLessThan100Test()
+    {
+        Dictionary<String, decimal> dict = new()
+        {
+            { "m2", new decimal(9.0) },
+            { "m1", new decimal(70.0) }
+        };
+
+        var ex = Assert.ThrowsException<IncorrectWeightTotalException>(() =>
+        {
+            _sut.SelectModules(dict);
+        });
+        Assert.AreEqual(ex.Message, "Weights of all modules do not add up to 100, total was: 79");
+    }
+
+    [TestMethod()]
+    public void InvalidSubZeroWeightTest()
+    {
+        Dictionary<String, decimal> dict = new()
+        {
+            { "m2", new decimal(-9.0) },
+            { "m1", new decimal(70.0) }
+        };
+
+        var ex = Assert.ThrowsException<IllegalWeightException>(() =>
+        {
+            _sut.SelectModules(dict);
+        });
+        Assert.AreEqual(ex.Message, "Given weight is not allowed: -9");
+    }
+
+    [TestMethod()]
+    public void InvalidAbove100WeightTest()
+    {
+        Dictionary<String, decimal> dict = new()
+        {
+            { "m2", new decimal(120.0) },
+            { "m1", new decimal(70.0) }
+        };
+
+        var ex = Assert.ThrowsException<IllegalWeightException>(() =>
+        {
+            _sut.SelectModules(dict);
+        });
+        Assert.AreEqual(ex.Message, "Given weight is not allowed: 120");
+    }
 
     [TestMethod()]
     public void EvaluateDocumentWithAllModulesTest()
@@ -96,10 +166,17 @@ public class ModuleServiceTests
             { "m2", new decimal(20.0) }
         };
 
-        ModuleResponse res = _sut.EvaluateDocument(parser, dict);
+        ModuleResponse res = new ModuleResponse("res", new decimal(50));
+        _module1Mock.Setup(x => x.Evaluate(parser)).Returns(res);
+        _module2Mock.Setup(x => x.Evaluate(parser)).Returns(res);
+
+        res = _sut.EvaluateDocument(parser, dict);
 
         Assert.IsNotNull(res);
         Assert.IsInstanceOfType(res, typeof(ModuleResponse));
+        Assert.AreEqual(res.Name, "Total");
+        Assert.AreEqual(res.Score, new decimal(50));
+
         _module1Mock.Verify(x => x.Evaluate(parser), Times.Once);
         _module2Mock.Verify(x => x.Evaluate(parser), Times.Once);
     }

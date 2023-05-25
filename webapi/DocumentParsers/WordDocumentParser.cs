@@ -8,7 +8,7 @@ public class WordDocumentParser : DocumentParser
 {
     private readonly WordprocessingDocument _file;
     
-    public WordDocumentParser(IFormFile file) : base(file)
+    public WordDocumentParser(IFormFile file) : base(file) 
     {
         if (System.IO.Path.GetExtension(file.FileName) != ".docx")
         {
@@ -17,7 +17,13 @@ public class WordDocumentParser : DocumentParser
         }
         
         using var stream = file.OpenReadStream();
-        _file = WordprocessingDocument.Open(stream, false);
+        try
+        {
+            _file = WordprocessingDocument.Open(stream, false);
+        } catch (Exception ex)
+        {
+            throw new CorruptedFileException("Parser could not open the file - " + file.FileName + ", it is most likely corrupted.");
+        }
     }
 
     public override IEnumerable<string> getListOfParagraphs()

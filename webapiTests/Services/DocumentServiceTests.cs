@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Http;
 using Moq;
 using webapi.Data;
-using webapi.DocumentModule;
 using webapi.Exceptions;
 using webapi.FeatureExtractors;
 
@@ -33,16 +32,16 @@ namespace webapi.Services.Tests
             {
                 { "nope", new decimal(002.34) }
             };
-            ModuleResponse res = new ModuleResponse();
+            ModuleResponse res = new ModuleResponse("res", new decimal(100.0));
 
             _mockModuleService.Setup(x => x.EvaluateDocument(null, dict)).Returns(res);
 
-            var ex = Assert.ThrowsException<TargetInvocationException>(() =>
+            var ex = Assert.ThrowsException<Exception>(() =>
             {
                 _sut.ProcessFile(file, dict);
             });
 
-            Assert.AreEqual(ex.Message, "Exception has been thrown by the target of an invocation.");
+            Assert.AreEqual(ex.Message, "Parser could not open the file - x.docx, it is most likely corrupted.");
         }
 
         [TestMethod()]
@@ -62,7 +61,7 @@ namespace webapi.Services.Tests
                 _sut.ProcessFile(file, dict);
             });
 
-            Assert.AreEqual(ex.Message, "Expected: .docx, received: noDocument");
+            Assert.AreEqual(ex.Message, "Filetype not supported. Recieved: application/noDocument");
         }
 
         [TestMethod()]
@@ -79,7 +78,7 @@ namespace webapi.Services.Tests
             {
                 { "nope", new decimal(002.34) }
             };
-            ModuleResponse res = new ModuleResponse();
+            ModuleResponse res = new ModuleResponse("res", new decimal(100.0));
 
             _mockModuleService.Setup(x => x.EvaluateDocument(It.IsAny<DocumentParser>(), dict)).Returns(res);
 

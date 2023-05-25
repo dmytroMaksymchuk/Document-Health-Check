@@ -25,12 +25,19 @@ namespace webapi.Services
             if (!(AcceptedFileTypes.ContainsKey(file.ContentType)))
             {
                 // TODO more descriptive error messages
-                throw new InvalidFileTypeException("Expected: .docx, received: " + file.ContentType.Replace("application/", ""));
+                throw new InvalidFileTypeException("Filetype not supported. Recieved: " + file.ContentType);
             }
 
             Type parserType = AcceptedFileTypes.GetValueOrDefault(file.ContentType);
-            DocumentParser parser = (DocumentParser) Activator.CreateInstance(parserType, file);
-
+            DocumentParser parser;
+            try
+            {
+                parser = (DocumentParser) Activator.CreateInstance(parserType, file);
+            } catch (Exception ex)
+            {
+                throw new Exception(ex.InnerException.Message);
+            }
+            
             return _moduleService.EvaluateDocument(parser, moduleWeights);
         }
     }
