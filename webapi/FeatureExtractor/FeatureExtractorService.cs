@@ -15,6 +15,7 @@ using java.nio.channels;
 using opennlp.tools.tokenize;
 using Console = java.io.Console;
 using java.util;
+using static com.sun.tools.classfile.Dependencies;
 
 namespace webapi.FeatureExtractors;
 
@@ -33,11 +34,11 @@ public static class FeatureExtractorService
     private static HashSet<string> _nonModalVerbs = new HashSet<string>(){"VB", "VBD", "VBG", "VBN", "VBP", "VBZ"};
 
 
-    public static void SetMrc2Map(Dictionary<string, Mrc2Model> records)
+    public static void SetMrc2Map(Dictionary<String, Mrc2Model> records)
     {
         _records = records;
     }
-    public static Dictionary<string, Mrc2Model> GetMrc2Map()
+    public static Dictionary<String, Mrc2Model> GetMrc2Map()
     {
         if (_records != null)
         {
@@ -46,17 +47,17 @@ public static class FeatureExtractorService
         try
         {
             using var streamReader = new StreamReader(_mrc2File);
-            var config = new CsvConfiguration(CultureInfo.InvariantCulture) { Delimiter = ";", Mode=CsvMode.NoEscape};
+            var config = new CsvConfiguration(CultureInfo.InvariantCulture) { Delimiter = ";", Mode=CsvMode.NoEscape, MissingFieldFound = null };
             List<Mrc2Model> records;
             using (var csvReader = new CsvReader(streamReader, config))
             {
                 records = csvReader.GetRecords<Mrc2Model>().ToList();
             }
 
-            Dictionary<string, Mrc2Model> dictionary = new Dictionary<string, Mrc2Model>();
+            Dictionary<String, Mrc2Model> dictionary = new Dictionary<String, Mrc2Model>();
             foreach (var record in records)
             {
-                dictionary.Add(record.word, record);
+                dictionary.TryAdd(record.word, record);
             }
 
             return dictionary;
@@ -116,7 +117,11 @@ public static class FeatureExtractorService
         if (vowels.Contains(word[0])) {
             syllable_count++;
         }
-        
+
+        if (wordLength == 1 && vowels.Contains(word[0]))
+        {
+            return 1;
+        }
         for (int i = 1; i < word.Length; i++)
         {
             if (vowels.Contains(word[i]) &&
@@ -145,7 +150,8 @@ public static class FeatureExtractorService
 
     public static float FleschKincaid(string text)
     {
-        Regex regexSentences = new Regex(@"\\s+");
+        text = text.Replace("\n", "");
+        Regex regexSentences = new Regex(@"\.");
         string[] words = ToWords(text);
         float numSyllables = words.Select(GetNumberOfSyllables).Sum();
         float numWords = words.Length;
@@ -156,18 +162,20 @@ public static class FeatureExtractorService
 
     public static float Ver(string text)
     {
+        text = text.Replace("\n", "");
         var tokenizer = GetTokenizer();
         var tagger = GetTagger();
         string[] words = ToWords(text);
         float numWords = words.Length;
-
+        
         string[] tags = tagger.tag(tokenizer.tokenize(text));
         return tags.Where(x => _nonModalVerbs.Contains(x)).ToArray().Length / numWords;
     }
     
     public static float GunningFog(string text)
     {
-        Regex regexSentences = new Regex(@"\\s+");
+        text = text.Replace("\n", "");
+        Regex regexSentences = new Regex(@"\.");
         string[] words = ToWords(text);
         float numWords = words.Length;
         float numSentences = regexSentences.Split(text).Length;
@@ -178,6 +186,7 @@ public static class FeatureExtractorService
 
     public static float Familiarity(string text)
     {
+        text = text.Replace("\n", "");
         string[] words = ToWords(text);
         float sum = 0;
         float count = 0;
@@ -188,12 +197,12 @@ public static class FeatureExtractorService
         {
             try
             {
-                var mrc2Entry = records[word.ToUpper()];
+                var mrc2Entry = (Mrc2Model)records.GetValueOrDefault(word.ToUpper(), new Mrc2Model());
                 float fam = mrc2Entry.fam;
                 sum += fam;
                 count += (fam == 0) ? 0 : 1;
             }
-            catch (InvalidOperationException e)
+            catch (KeyNotFoundException e)
             {
                 // Word doesnt appear in database -> skip it entirely
                 continue;
@@ -205,6 +214,7 @@ public static class FeatureExtractorService
 
     public static float AoA_words(string text)
     {
+        text = text.Replace("\n", "");
         string[] words = ToWords(text);
         float sum = 0;
         float count = 0;
@@ -215,12 +225,12 @@ public static class FeatureExtractorService
         {
             try
             {
-                var mrc2Entry = records[word.ToUpper()];
+                var mrc2Entry = records.GetValueOrDefault(word.ToUpper(), new Mrc2Model());
                 float aoa = mrc2Entry.aoa;
                 sum += aoa;
                 count += (aoa == 0) ? 0 : 1;
             }
-            catch (InvalidOperationException e)
+            catch (KeyNotFoundException e)
             {
                 // Word doesnt appear in database -> skip it entirely
                 continue;
@@ -232,6 +242,7 @@ public static class FeatureExtractorService
 
     public static float Modvar(string text)
     {
+        text = text.Replace("\n", "");
         var tokenizer = GetTokenizer();
         var tagger = GetTagger();
         string[] tags = tagger.tag(tokenizer.tokenize(text));

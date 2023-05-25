@@ -8,8 +8,16 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="DocumentModule\Implementations\MLDotNet\**" />
+    <Content Remove="DocumentModule\Implementations\MLDotNet\**" />
+    <EmbeddedResource Remove="DocumentModule\Implementations\MLDotNet\**" />
+    <None Remove="DocumentModule\Implementations\MLDotNet\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="CsvHelper" Version="30.0.1" />
     <PackageReference Include="DocumentFormat.OpenXml" Version="3.0.0-ci0083" />
+    <PackageReference Include="libtorch-cpu-win-x64" Version="2.0.1.1" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="7.0.5" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="7.0.5" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="7.0.5" />
@@ -17,7 +25,11 @@
     <PackageReference Include="OpenNLP.NET" Version="1.9.4.1" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.4.0" />
-    <PackageReference Include="TorchSharp-cpu" Version="0.99.6" />
+    <PackageReference Include="TorchSharp" Version="0.100.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Data\PyTorch\" />
   </ItemGroup>
 
 </Project>
