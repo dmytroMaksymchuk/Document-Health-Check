@@ -77,12 +77,63 @@ public class ModuleServiceTests
         Assert.AreEqual(actual[0].Item2, expected[0].Item2);
         Assert.IsTrue(actual.Count == 1);
     }
-    
+
+    [TestMethod()]
+    public void SelectNotExistingModuleTest()
+    {
+        Dictionary<String, decimal> dict = new()
+        {
+            { "notFound", new decimal(100.0) }
+        };
+
+        var ex = Assert.ThrowsException<ModuleNotFoundException>(() =>
+        {
+            _sut.SelectModules(dict);
+        });
+        Assert.AreEqual(ex.Message, "Module with name: 'notFound' was not found");
+    }
+
+    [TestMethod()]
+    public void SelectMultipleNotExistingModulesTest()
+    {
+        Dictionary<String, decimal> dict = new()
+        {
+            { "notFound1", new decimal(50.0) },
+            { "notFound2", new decimal(50.0) }
+        };
+
+        var ex = Assert.ThrowsException<ModuleNotFoundException>(() =>
+        {
+            _sut.SelectModules(dict);
+        });
+        Assert.AreEqual(ex.Message, "Modules with names: [notFound1, notFound2] were not found");
+    }
+
+    [TestMethod()]
+    public void SelectExistingAndNotExistingModuleTest()
+    {
+        Dictionary<String, decimal> dict = new()
+        {
+            { "m1", new decimal(50.0) },
+            { "notFound", new decimal(50.0) }
+        };
+
+        var ex = Assert.ThrowsException<ModuleNotFoundException>(() =>
+        {
+            _sut.SelectModules(dict);
+        });
+        Assert.AreEqual(ex.Message, "Module with name: 'notFound' was not found");
+    }
+
     [TestMethod()]
     public void EmptyModuleWeights()
     {
         Dictionary<String, decimal> dict = new Dictionary<String, decimal>();
-        Assert.ThrowsException<EmptyModuleWeightsException>(() => _sut.SelectModules(dict));
+        var ex = Assert.ThrowsException<EmptyModuleWeightsException>(() =>
+        {
+            _sut.SelectModules(dict);
+        });
+        Assert.AreEqual(ex.Message, "No modules to evaluate were given");
     }
 
     [TestMethod()]
