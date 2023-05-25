@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using webapi.Data.DTO;
-using webapi.Data;
 using webapi.Data.Transferobjects;
 using webapi.Services;
 
