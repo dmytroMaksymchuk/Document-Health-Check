@@ -1,5 +1,6 @@
-﻿using java.lang;
+﻿using com.sun.tools.@internal.ws.processor.model;
 using webapi.Data;
+using webapi.Data.DTO;
 using webapi.DocumentModule;
 using webapi.Exceptions;
 using String = System.String;
@@ -10,9 +11,9 @@ public class ModuleService
 {
     public virtual HashSet<IModule> AvailableModules { get; set; }
 
-    private const String ModuleDirectory = "webapi.DocumentModule.Implementations";
+    public decimal Percentile = new decimal(0.01);
 
-    private static readonly decimal Percentile = new decimal(0.01);
+    private const String _moduleDirectory = "webapi.DocumentModule.Implementations";
 
     public ModuleService()
     {
@@ -25,7 +26,9 @@ public class ModuleService
         Type[] classNames = AppDomain.CurrentDomain.GetAssemblies()
             .SelectMany(t => t.GetTypes()
                 .Where(t => t.IsClass && t.Namespace != null &&
-                            t.Namespace.StartsWith(ModuleDirectory))).ToArray();
+                            t.Namespace.StartsWith(_moduleDirectory) &&
+                            t.Name.EndsWith("Module") 
+                )).ToArray();
 
         var listOfModules = classNames.Select(t => (IModule) Activator.CreateInstance(t));
         IEnumerable<String> moduleNames = listOfModules.Select(x => x.Name);
@@ -39,6 +42,11 @@ public class ModuleService
 
     private static void CheckModuleWeights(Dictionary<string, decimal> moduleWeights)
     {
+        if (moduleWeights.Count == 0)
+        {
+            throw new EmptyModuleWeightsException("No modules to evaluate were given");
+        }
+
         decimal total = 0;
         foreach (decimal weight in moduleWeights.Values)
         {
@@ -57,7 +65,6 @@ public class ModuleService
 
     public List<(IModule, decimal)> SelectModules(Dictionary<String, decimal> moduleWeights)
     {
-        if (moduleWeights.Count == 0) throw new EmptyModuleWeightsException("No module weights were given");
         CheckModuleWeights(moduleWeights);
 
         List<(IModule, decimal)> res = new List<(IModule, decimal)>();
@@ -67,6 +74,17 @@ public class ModuleService
             {
                 res.Add((module, moduleWeights.GetValueOrDefault(module.Name)));
             }
+        }
+
+        if (res.Count != moduleWeights.Count)
+        {
+            IEnumerable<string> notFoundModules = moduleWeights.Keys.Except(res.Select(x => x.Item1.Name));
+            List<String> notFoundNames = notFoundModules.ToList();
+            if (notFoundNames.Count() == 1)
+            {
+                throw new ModuleNotFoundException("Module with name: '" + notFoundNames[0] + "' was not found");
+            }
+            throw new ModuleNotFoundException("Modules with names: [" + string.Join(", ", notFoundNames) + "] were not found");
         }
 
         return res;

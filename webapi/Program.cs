@@ -1,8 +1,9 @@
 using webapi.Services;
 using webapi.Data;
 using Microsoft.EntityFrameworkCore;
-using webapi.FeatureExtractors;
-
+using DocumentFormat.OpenXml.EMMA;
+using Microsoft.Extensions.DependencyInjection;
+using System.Reflection;
 
 class Program
 {
@@ -33,7 +34,21 @@ class Program
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
+            builder.Services.AddSwaggerGen((c) =>
+            {
+                c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+                {
+                    Title = "Document health check",
+                    Version = "v1"
+                });
+                var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+                var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+                c.IncludeXmlComments(xmlPath);
+            });
+            
+            // Add beans
+            builder.Services.AddTransient<DocumentService>();
+            builder.Services.AddTransient<ModuleService>();
 
             var app = builder.Build();
 

@@ -1,5 +1,5 @@
 using DocumentFormat.OpenXml.Packaging;
-using Microsoft.VisualBasic.CompilerServices;
+using DocumentFormat.OpenXml.Wordprocessing;
 using webapi.Exceptions;
 
 namespace webapi.DocumentParsers;
@@ -26,24 +26,81 @@ public class WordDocumentParser : DocumentParser
         }
     }
 
-    public override IEnumerable<string> getListOfParagraphs()
+    public override IEnumerable<string> GetParagraphs()
     {
-        // get a list of paragraphs from the word document
-        var paragraphs = _file.MainDocumentPart.Document.Body.Elements<DocumentFormat.OpenXml.Wordprocessing.Paragraph>();
-        return paragraphs.Select(paragraph => paragraph.InnerText);
+        return JustText().Where(e => e.Key.Equals("paragraph")).Select(e => e.Value);
+    }
+    public override IEnumerable<string> GetHeadings()
+    {
+        return JustText().Where(e => e.Key.StartsWith("heading")).Select(e => e.Value);
     }
 
-    public override IEnumerable<string> getListOfHeadings()
+    public override IEnumerable<string> GetFirstTableFirstRow()
     {
-        throw new NotImplementedException();
-    }
-
-    public override IEnumerable<string> getFirstTableFirstRow()
-    {
-        var tables = _file.MainDocumentPart.Document.Body.Elements<DocumentFormat.OpenXml.Wordprocessing.Table>();
+        var tables = _file.MainDocumentPart.Document.Body.Elements<Table>();
         // get a first column of the first table
         var table = tables.First();
-        var rows = table.Elements<DocumentFormat.OpenXml.Wordprocessing.TableRow>();
+        var rows = table.Elements<TableRow>();
         return rows.Select(row => row.InnerText);
     }
+
+    public override IEnumerable<KeyValuePair<string, string>> JustText()
+    {
+        var parsedText = new List<KeyValuePair<string, string>>();
+        var paragraphs = _file.MainDocumentPart.Document.Body.Elements<Paragraph>();
+
+        foreach (Paragraph p in paragraphs)
+        {
+            var entry = GetHeadingFromParagraph(p) ?? GetListItemFromParagraph(p) ?? GetPlainParagraph(p);
+            if (entry != null)
+                parsedText.Add(entry.Value); //this gets the vallue from the nullable wrapper. it's not Value from the pair 
+        }
+
+        return parsedText;
+    }
+
+    public KeyValuePair<string, string>? GetPlainParagraph(Paragraph p)
+    {
+        string text = p.InnerText;
+        if (p.InnerText.Length > 0)
+            return new KeyValuePair<string, string>("paragraph", text);
+        return null;
+    }
+
+    public KeyValuePair<string, string>? GetHeadingFromParagraph(Paragraph p)
+    {
+        if (p.ParagraphProperties != null && p.ParagraphProperties.ParagraphStyleId != null)
+        {
+            string styleId = p.ParagraphProperties.ParagraphStyleId.Val;
+            if (styleId.StartsWith("Heading"))
+            {
+                int level = int.Parse(styleId.Substring("Heading".Length));
+                string text = p.InnerText;
+
+                if (p.InnerText.Length > 0)
+                    return new KeyValuePair<string, string>("heading" + level, text);
+            }
+        }
+        return null;
+    }
+
+    public KeyValuePair<string, string>? GetListItemFromParagraph(Paragraph p)
+    {
+        var parsedList = new List<KeyValuePair<string, string>>();
+        if (p.ParagraphProperties != null && p.ParagraphProperties.ParagraphStyleId != null && p.ParagraphProperties.NumberingProperties != null)
+        {
+            var listLevelProperties = p.ParagraphProperties.NumberingProperties.GetFirstChild<NumberingLevelReference>();
+            if (listLevelProperties != null)
+            {
+                int level = int.Parse(listLevelProperties.Val);
+
+                string text = p.InnerText;
+                if (p.InnerText.Length > 0)
+                    return new KeyValuePair<string, string>("list" + level, text);
+            }
+        }
+
+        return null;
+    }
+
 }
