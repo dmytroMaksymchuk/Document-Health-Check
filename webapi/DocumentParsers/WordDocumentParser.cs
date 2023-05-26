@@ -1,10 +1,5 @@
-using com.sun.org.apache.bcel.@internal.generic;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
-using Microsoft.VisualBasic.CompilerServices;
-using System.Linq;
-using System.Xml;
-using System.Xml.Linq;
 using webapi.Exceptions;
 
 namespace webapi.DocumentParsers;
@@ -31,16 +26,16 @@ public class WordDocumentParser : DocumentParser
         }
     }
 
-    public override IEnumerable<string> getListOfParagraphs()
+    public override IEnumerable<string> GetParagraphs()
     {
         return JustText().Where(e => e.Key.Equals("paragraph")).Select(e => e.Value);
     }
-    public override IEnumerable<string> getListOfHeadings()
+    public override IEnumerable<string> GetHeadings()
     {
         return JustText().Where(e => e.Key.StartsWith("heading")).Select(e => e.Value);
     }
 
-    public override IEnumerable<string> getFirstTableFirstRow()
+    public override IEnumerable<string> GetFirstTableFirstRow()
     {
         var tables = _file.MainDocumentPart.Document.Body.Elements<Table>();
         // get a first column of the first table
@@ -56,7 +51,7 @@ public class WordDocumentParser : DocumentParser
 
         foreach (Paragraph p in paragraphs)
         {
-            var entry = GetHeading(p) ?? GetListItem(p) ?? GetPlainParagraph(p);
+            var entry = GetHeadingFromParagraph(p) ?? GetListItemFromParagraph(p) ?? GetPlainParagraph(p);
             if (entry != null)
                 parsedText.Add(entry.Value); //this gets the vallue from the nullable wrapper. it's not Value from the pair 
         }
@@ -72,7 +67,7 @@ public class WordDocumentParser : DocumentParser
         return null;
     }
 
-    public KeyValuePair<string, string>? GetHeading(Paragraph p)
+    public KeyValuePair<string, string>? GetHeadingFromParagraph(Paragraph p)
     {
         if (p.ParagraphProperties != null && p.ParagraphProperties.ParagraphStyleId != null)
         {
@@ -89,7 +84,7 @@ public class WordDocumentParser : DocumentParser
         return null;
     }
 
-    public KeyValuePair<string, string>? GetListItem(Paragraph p)
+    public KeyValuePair<string, string>? GetListItemFromParagraph(Paragraph p)
     {
         var parsedList = new List<KeyValuePair<string, string>>();
         if (p.ParagraphProperties != null && p.ParagraphProperties.ParagraphStyleId != null && p.ParagraphProperties.NumberingProperties != null)

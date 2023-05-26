@@ -11,9 +11,9 @@ public abstract class DocumentParser
             this._file = file;
         }
 
-    public abstract IEnumerable<string> getListOfParagraphs();
-    public abstract IEnumerable<string> getListOfHeadings();
-    public abstract IEnumerable<string> getFirstTableFirstRow();
+    public abstract IEnumerable<string> GetParagraphs();
+    public abstract IEnumerable<string> GetHeadings();
+    public abstract IEnumerable<string> GetFirstTableFirstRow();
     public abstract IEnumerable<KeyValuePair<string, string>> JustText();
     
     //TODO: add more methods here
