@@ -1,4 +1,4 @@
-﻿using webapi.Data;
+﻿using webapi.Data.DTO;
 using webapi.FeatureExtractors;
 
 namespace webapi.DocumentModule

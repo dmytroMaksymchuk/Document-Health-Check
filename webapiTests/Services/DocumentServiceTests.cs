@@ -1,7 +1,7 @@
 ﻿using System.Reflection;
 using Microsoft.AspNetCore.Http;
 using Moq;
-using webapi.Data;
+using webapi.Data.DTO;
 using webapi.Exceptions;
 using webapi.FeatureExtractors;
 

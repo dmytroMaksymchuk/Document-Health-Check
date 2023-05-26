@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using webapi.Controllers;
-using webapi.Data;
+using webapi.Data.DTO;
 using webapi.Exceptions;
 using webapi.Services;
 
