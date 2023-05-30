@@ -44,7 +44,7 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
-      "commandLineArgs": "train Readability"
+      "commandLineArgs": "train Consistency"
     }
   }
 }
