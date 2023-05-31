@@ -62,6 +62,8 @@ def read_documents():
     data = []
     for filename in os.listdir(path):
         f = os.path.join(path, filename)
+        if not f.endswith(".docx"):
+            continue
         doc = docx.Document(f)
         for para in doc.paragraphs:
             data.append(para.text)

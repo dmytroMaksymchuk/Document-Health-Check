@@ -17,8 +17,11 @@ loss = {"train": [], "val": []}
 
 def train():
     # Make directory to store the model 
-    os.makedirs("weights/model")
-
+    try:
+        os.makedirs("weights/model")
+        print("created weights folder")
+    except OSError as error:
+         print("found weights folder")
     train_dataloader, vocab = get_dataloader_and_vocab()
     val_dataloader, _ = get_dataloader_and_vocab(vocab=vocab)
 
