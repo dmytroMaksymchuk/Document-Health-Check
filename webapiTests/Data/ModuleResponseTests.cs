@@ -18,6 +18,8 @@ namespace webapiTests.Data
 
             Assert.AreEqual(m1, m1);
             Assert.AreEqual(m1, m2);
+            Assert.AreNotEqual(m1, null);
+            Assert.AreNotEqual(m1, new object());
             Assert.AreNotEqual(m1, m3);
         }
 
