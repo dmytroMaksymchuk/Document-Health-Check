@@ -1,6 +1,6 @@
 ﻿using webapi.Data.Entities;
 
-namespace webapiTests.Data
+namespace webapiTests.Data.Entities
 {
     [TestClass]
     public class CearModelTests
