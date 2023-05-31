@@ -1,19 +1,22 @@
-﻿using DocumentFormat.OpenXml.ExtendedProperties;
-using Microsoft.EntityFrameworkCore;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Data;
-using System.Runtime.Intrinsics.X86;
+﻿namespace webapi.Data.Entities;
 
-namespace webapi.Data
+/// <summary>
+/// Data transfer object for the parse mrc2 csv file
+/// </summary>
+public class Mrc2Model
 {
-    public class Mrc2Model
-    {
-        public int fam { get; set; }
+    /// <summary>
+    /// Data from the "fam" column in the mrc2.csv file
+    /// </summary>
+    public int Fam { get; set; }
 
-        public int aoa { get; set; }
+    /// <summary>
+    /// Data from the "aoa" column in the mrc2.csv file
+    /// </summary>
+    public int Aoa { get; set; }
 
-        public string word { get; set; }
-
-    }
+    /// <summary>
+    /// Data from the "word" column in the mrc2.csv file
+    /// </summary>
+    public string Word { get; set; }
 }
