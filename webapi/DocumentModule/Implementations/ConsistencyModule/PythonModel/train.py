@@ -62,11 +62,11 @@ def train_epoch(model, train_dataloader, device, optimizer, criterion):
 
             optimizer.zero_grad()
             outputs = model(inputs)
-            loss = criterion(outputs, labels)
-            loss.backward()
+            losss = criterion(outputs, labels)
+            losss.backward()
             optimizer.step()
 
-            running_loss.append(loss.item())
+            running_loss.append(losss.item())
 
         epoch_loss = np.mean(running_loss)
         loss["train"].append(epoch_loss)
@@ -81,9 +81,9 @@ def validate_epoch(model, val_dataloader, device, optimizer, criterion):
                 labels = batch_data[1].to(device)
 
                 outputs = model(inputs)
-                loss = criterion(outputs, labels)
+                losss = criterion(outputs, labels)
 
-                running_loss.append(loss.item())
+                running_loss.append(losss.item())
 
         epoch_loss = np.mean(running_loss)
         loss["val"].append(epoch_loss)
