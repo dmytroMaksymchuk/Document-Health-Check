@@ -8,15 +8,15 @@ public class Mrc2Model
     /// <summary>
     /// Data from the "fam" column in the mrc2.csv file
     /// </summary>
-    public int Fam { get; set; }
+    public int fam { get; set; }
 
     /// <summary>
     /// Data from the "aoa" column in the mrc2.csv file
     /// </summary>
-    public int Aoa { get; set; }
+    public int aoa { get; set; }
 
     /// <summary>
     /// Data from the "word" column in the mrc2.csv file
     /// </summary>
-    public string Word { get; set; }
+    public string word { get; set; }
 }
