@@ -1,32 +1,11 @@
 ﻿using Newtonsoft.Json.Linq;
-using Newtonsoft.Json;
 using System.Diagnostics;
-using com.sun.tools.javac.util;
-using com.sun.xml.@internal.fastinfoset.vocab;
-using DocumentFormat.OpenXml.ExtendedProperties;
-using java.lang;
-using javax.management.loading;
-using Newtonsoft.Json;
-using opennlp.tools.tokenize;
-using Python.Runtime;
-using sun.security.krb5.@internal.tools;
-using System.Diagnostics;
-using System.Diagnostics.Metrics;
-using System.Text.RegularExpressions;
-using TorchSharp;
-using TorchSharp.Modules;
-using webapi.Data.DTO;
-using webapi.DocumentModule.Abstract.TorchSharp;
-using static TorchSharp.torch;
-using static TorchSharp.torch.nn;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
-using DocumentFormat.OpenXml.Math;
 
-namespace webapi.DocumentModule.Implementations.ConsistencyModule
+namespace webapi.Services
 {
-    public class Pyscript
+    public class PythonScriptService
     {
+
         private string pythonOutput = ""; // Variable to store the output from the Python script
 
         public string PythonOutput
@@ -34,10 +13,10 @@ namespace webapi.DocumentModule.Implementations.ConsistencyModule
             get { return pythonOutput; }
         }
 
-        public void InvokePythonPreprocessing(string path)
+        public void InvokePythonScript(string scriptPath, params string[] arguments)
         {
             string pythonPath = "py";
-            string scriptPath = path;
+            scriptPath = arguments.Aggregate(scriptPath, (acc, cur) => acc + " " + cur);
 
             ProcessStartInfo startInfo = new ProcessStartInfo()
             {
@@ -51,6 +30,7 @@ namespace webapi.DocumentModule.Implementations.ConsistencyModule
 
             using (System.Diagnostics.Process process = new System.Diagnostics.Process())
             {
+                this.pythonOutput = "";
                 process.StartInfo = startInfo;
                 process.OutputDataReceived += (sender, e) => HandlePythonOutput(e.Data);
                 process.ErrorDataReceived += (sender, e) => HandlePythonError(e.Data);
@@ -64,6 +44,14 @@ namespace webapi.DocumentModule.Implementations.ConsistencyModule
 
         }
 
+        public T? GetFromOutput<T>()
+        {
+            if (string.IsNullOrEmpty(this.pythonOutput))
+                throw new ArgumentException("Cannot convert empty output to Object");
+
+            return JObject.Parse(this.pythonOutput).ToObject<T>();
+        }
+
         private void HandlePythonOutput(string output)
         {
             if (!string.IsNullOrEmpty(output))
@@ -74,8 +62,10 @@ namespace webapi.DocumentModule.Implementations.ConsistencyModule
 
         private void HandlePythonError(string error)
         {
-            // Handle any errors from the Python script if needed
+            if (!string.IsNullOrEmpty(error))      
+                throw new Exception(error);
         }
 
     }
 }
+

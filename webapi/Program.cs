@@ -27,6 +27,7 @@ class Program
             // Add beans
             builder.Services.AddSingleton<DocumentService>();
             builder.Services.AddSingleton<ModuleService>();
+            builder.Services.AddSingleton<PythonScriptService>();
             builder.Services.AddTransient<Mrc2Context>();
 
             builder.Services.AddDbContext<Mrc2Context>(options => options.UseSqlite(builder.Configuration.GetConnectionString("mrc2db")));

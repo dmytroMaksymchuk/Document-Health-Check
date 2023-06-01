@@ -1,6 +1,5 @@
 import json
 
-
 def get_vocabulary():
     vocabulary = {
         "word1": 10,
@@ -9,6 +8,5 @@ def get_vocabulary():
     }
     return json.dumps(vocabulary)
 
-
 output = {"vocab": get_vocabulary(), "batchX": 1, "batchY": 2}
-print(output)
+print(get_vocabulary())
