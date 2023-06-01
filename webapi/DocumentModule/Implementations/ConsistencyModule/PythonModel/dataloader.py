@@ -31,7 +31,8 @@ def get_dataloader_and_vocab(vocab=None):
         data_iter,
         batch_size=BATCH_SIZE,
         shuffle=True,
-        collate_fn=partial(collate_fn, text_pipeline=text_pipeline)
+        collate_fn=partial(collate_fn, text_pipeline=text_pipeline),
+        num_workers=16
     )
     return dataloader, vocab
 
