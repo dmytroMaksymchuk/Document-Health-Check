@@ -19,7 +19,7 @@ namespace webapi.DocumentModule.Implementations.TorchSharp;
 /// The farther the difficulty level is off from the recommended level, the
 /// lower the final score gets 
 /// </summary>
-public class ReadabilityModule : AbstractTorchSharpModule
+public partial class ReadabilityModule : AbstractTorchSharpModule
 {
     /// <summary>
     /// Name of the Readability module
@@ -59,12 +59,15 @@ public class ReadabilityModule : AbstractTorchSharpModule
         var paragraphs = parser.JustText().Where(p => !p.Key.StartsWith("heading")).Select(p => p.Value);
         foreach (var par in paragraphs)
         {
+            Console.WriteLine(par);
+            Console.WriteLine("----------------");
             Tensor input = TextToTensor(par);
 
             Tensor output = Model.forward(input).argmax() + 1;
             readability += output.ToScalar().ToSingle() * par.Count();
             totalLength += par.Count();
         }
+
 
         //weighted readability w.r.t. paragraph lengths
         double offset = Math.Abs((readability / totalLength) - CorrectReadability) * 10.0;
@@ -187,7 +190,7 @@ public class ReadabilityModule : AbstractTorchSharpModule
     /// <returns>The created tensor</returns>
     public virtual Tensor TextToTensor(string str)
     {
-        return tensor(new float[] {
+        return tensor(new[] {
                 FeatureExtractorService.FleschKincaid(str),
                 FeatureExtractorService.GunningFog(str),
                 FeatureExtractorService.Modvar(str),
@@ -210,4 +213,5 @@ public class ReadabilityModule : AbstractTorchSharpModule
         }
         Console.WriteLine("------------------");
     }
+
 }

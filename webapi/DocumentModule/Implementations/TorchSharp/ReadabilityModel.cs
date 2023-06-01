@@ -1,17 +1,18 @@
 ﻿using TorchSharp;
+using static TorchSharp.torch;
 
 namespace webapi.DocumentModule.Implementations.TorchSharp;
 
 /// <summary>
 /// TorchSharp machine learning model for the readability module
 /// </summary>
-public class ReadabilityModel : torch.nn.Module<torch.Tensor, torch.Tensor>
+public class ReadabilityModel : nn.Module<Tensor, Tensor>
 {
 
     /// <summary>
     /// The machine learning model itself
     /// </summary>
-    private readonly torch.nn.Module<torch.Tensor, torch.Tensor> _lin1 = torch.nn.Linear(6, 10);
+    private nn.Module<Tensor, Tensor> lin1 = nn.Linear(6, 10);
 
     /// <summary>
     /// Constructor for the readability machine learning model
@@ -26,9 +27,9 @@ public class ReadabilityModel : torch.nn.Module<torch.Tensor, torch.Tensor>
     /// </summary>
     /// <param name="input">The input for the model</param>
     /// <returns>The output after propagating the input through the model</returns>
-    public override torch.Tensor forward(torch.Tensor input)
+    public override Tensor forward(Tensor input)
     {
-        return _lin1.forward(input);
+        return lin1.forward(input);
     }
 
 }
