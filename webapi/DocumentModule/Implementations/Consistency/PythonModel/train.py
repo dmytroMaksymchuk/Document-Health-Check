@@ -3,10 +3,10 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 from torch.optim.lr_scheduler import LambdaLR
-from model import CBOW_Model
+from model import SkipGram_Model
 from dataloader import get_dataloader_and_vocab
 import numpy as np
-
+from dataloader import SkipGrams
 epochs = 5
 lr = 0.025
 
@@ -26,7 +26,8 @@ def train():
     vocab_size = len(vocab.get_stoi())
     print(f"Vocabulary size: {vocab_size}")
 
-    model = CBOW_Model(vocab_size)
+    model = SkipGram_Model(vocab_size)
+
     criterion = nn.CrossEntropyLoss()
     optimizer = optim.Adam(model.parameters(), lr=lr)
 

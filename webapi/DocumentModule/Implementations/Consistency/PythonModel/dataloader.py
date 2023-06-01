@@ -9,42 +9,112 @@ from torch.utils.data import *
 import torch.utils.data
 import os
 import docx
+import random 
+import numpy as np
+from torchtext.vocab import Vocab
+from collections import Counter
 
-MIN_WORD_FREQUENCY = 1
+v = None
+
+MIN_WORD_FREQUENCY = 50
 BATCH_SIZE = 96
-CBOW_N_WORDS = 4
+SKIPGRAM_N_WORDS = 4
 MAX_SEQUENCE_LENGTH = 256
 
+class SkipGrams:
+    def __init__(self, vocab: Vocab, tokenizer, freq):
+        self.vocab = vocab
+        self.tokenizer = tokenizer
+        self.freq = freq
+        self.t = self._t()
+        self.discard_probs = self._create_discard_dict()
+
+    def _create_discard_dict(self):
+        discard_dict = {}
+        for word, freq in self.freq.items():
+            dicard_prob = 1-np.sqrt(
+                self.t / (freq/len(self.freq) + self.t))
+            discard_dict[word] = dicard_prob
+        return discard_dict
+    
+    def _t(self):
+        freq_list = []
+        for word, freq in self.freq.items():
+            freq_list.append(freq/len(self.freq))
+        return np.percentile(freq_list, 85)
+    
+    def collate_skipgram(self, batch, text_pipeline):
+        batch_input, batch_output  = [], []
+        for text in batch:
+            text_tokens = text_pipeline(text)
+
+            if len(text_tokens) < SKIPGRAM_N_WORDS * 2 + 1:
+                continue
+
+            for idx in range(len(text_tokens) - SKIPGRAM_N_WORDS*2
+                ):
+                token_id_sequence = text_tokens[
+                    idx : (idx + SKIPGRAM_N_WORDS * 2 + 1)
+                    ]
+                input_ = token_id_sequence.pop(SKIPGRAM_N_WORDS)
+                outputs = token_id_sequence
+
+                itos = self.vocab.get_itos()
+                prb = random.random()
+                del_pair = self.discard_probs.get(itos[input_])
+                if input_ == 0 or del_pair >= prb:
+                    continue
+                else:
+                    for output in outputs:
+                        prb = random.random()
+                        del_pair = self.discard_probs.get(itos[output])
+                        if output == 0 or del_pair >= prb:
+                            continue
+                        else:
+                            batch_input.append(input_)
+                            batch_output.append(output)
+
+        batch_input = torch.tensor(batch_input, dtype=torch.long)
+        batch_output = torch.tensor(batch_output, dtype=torch.long)
+        
+        return batch_input, batch_output
 
 def get_dataloader_and_vocab(vocab=None):
     data_iter = get_data_iterator()
     tokenizer = get_tokenizer("basic_english", language="en")
 
-    if not vocab:
-        vocab = build_vocab(data_iter, tokenizer)
-
+    vocab, freq = build_vocab(data_iter, tokenizer)
+    
     text_pipeline = lambda x: vocab(tokenizer(x))
+    skipgram = SkipGrams(vocab=vocab, tokenizer=tokenizer, freq=freq)
 
-    collate_fn = collate_cbow
+    collate_fn = skipgram.collate_skipgram
 
     dataloader = DataLoader(
         data_iter,
         batch_size=BATCH_SIZE,
         shuffle=True,
         collate_fn=partial(collate_fn, text_pipeline=text_pipeline),
-        num_workers=16
+        num_workers=0
     )
     return dataloader, vocab
 
 
 def build_vocab(data_iter, tokenizer):
+    tokenized = map(tokenizer, data_iter)
     vocab = build_vocab_from_iterator(
-        map(tokenizer, data_iter),
+        tokenized,
         specials=["<unk>"],
         min_freq=MIN_WORD_FREQUENCY,
     )
     vocab.set_default_index(vocab["<unk>"])
-    return vocab
+
+    counter = Counter()
+    for tokens in map(tokenizer, data_iter):
+        counter.update(tokens)
+
+    freq_dict = {str(key): int(value) for key, value in counter.items()}
+    return vocab, freq_dict
 
 def get_data_iterator():
     # Get wiki DS
@@ -69,38 +139,3 @@ def read_documents():
         for para in doc.paragraphs:
             data.append(para.text)
     return data
-
-def collate_cbow(batch, text_pipeline):
-    """
-    Collate_fn for CBOW model to be used with Dataloader.
-    `batch` is expected to be list of text paragrahs.
-    
-    Context is represented as N=CBOW_N_WORDS past words 
-    and N=CBOW_N_WORDS future words.
-    
-    Long paragraphs will be truncated to contain
-    no more that MAX_SEQUENCE_LENGTH tokens.
-    
-    Each element in `batch_input` is N=CBOW_N_WORDS*2 context words.
-    Each element in `batch_output` is a middle word.
-    """
-    batch_input, batch_output = [], []
-    for text in batch:
-        text_tokens_ids = text_pipeline(text)
-
-        if len(text_tokens_ids) < CBOW_N_WORDS * 2 + 1:
-            continue
-
-        if MAX_SEQUENCE_LENGTH:
-            text_tokens_ids = text_tokens_ids[:MAX_SEQUENCE_LENGTH]
-
-        for idx in range(len(text_tokens_ids) - CBOW_N_WORDS * 2):
-            token_id_sequence = text_tokens_ids[idx : (idx + CBOW_N_WORDS * 2 + 1)]
-            output = token_id_sequence.pop(CBOW_N_WORDS)
-            input_ = token_id_sequence
-            batch_input.append(input_)
-            batch_output.append(output)
-
-    batch_input = torch.tensor(batch_input, dtype=torch.long)
-    batch_output = torch.tensor(batch_output, dtype=torch.long)
-    return batch_input, batch_output
