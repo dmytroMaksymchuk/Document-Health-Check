@@ -44,7 +44,32 @@ namespace webapi.DocumentModule.Implementations.ConsistencyModule
 
         public override ModuleResponse Evaluate(DocumentParser parser)
         {
-            return null;
+            var paragraphs = parser.JustText().Where(p => !p.Key.StartsWith("heading")).Select(p => p.Value);
+            string path = "./DocumentModule/Implementations/ConsistencyModule/PythonModel/evaluate.py";
+            double score = 0.0;
+
+            for (int i = 0; i < paragraphs.Count(); i++)
+            {
+                for (int j = i + 1; j < paragraphs.Count(); j++)
+                {
+                    var par1 = paragraphs.ElementAt(i);
+                    var par2 = paragraphs.ElementAt(j);
+
+                    //script.InvokePythonPreprocessing(path + "string_to_vec" + par1 + JsonConvert.SerializeObject(embeddings) + JsonConvert.SerializeObject(vocab));
+                    var output = script.PythonOutput;
+                    var a = JObject.Parse(output).ToObject<Array>();
+
+                    //script.InvokePythonPreprocessing(path + "string_to_vec" + par2 + JsonConvert.SerializeObject(embeddings) + JsonConvert.SerializeObject(vocab));
+                    output = script.PythonOutput;
+                    var b = JObject.Parse(output).ToObject<Array>();
+
+                    script.InvokePythonPreprocessing(path + "cosine_similarity" + JsonConvert.SerializeObject(a) + JsonConvert.SerializeObject(b));
+                    output = script.PythonOutput;
+                    score += JObject.Parse(output).ToObject<double>();
+                }
+            }
+
+            return new ModuleResponse("consistency", new decimal(score));
         }
 
         public override Module<Tensor, Tensor> GetModel()
