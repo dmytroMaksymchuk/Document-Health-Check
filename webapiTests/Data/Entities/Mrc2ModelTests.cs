@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using webapi.Data;
-using webapi.Data.Entities;
+﻿using webapi.Data.Entities;
 
 namespace webapiTests.Data.Entities
 {

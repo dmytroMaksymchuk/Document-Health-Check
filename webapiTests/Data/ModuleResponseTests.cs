@@ -114,7 +114,7 @@ namespace webapiTests.Data
 
             ModuleResponse parent = new ModuleResponse("parent", new decimal(22.0), list);
 
-            String result = parent.ToString();
+            string result = parent.ToString();
 
             Assert.IsTrue(result.Contains(m1.ToString()));
             Assert.IsTrue(result.Contains(m2.ToString()));
