@@ -1,5 +1,3 @@
-import argparse
-import yaml
 import os
 import torch
 import torch.nn as nn
@@ -19,9 +17,9 @@ def train():
     # Make directory to store the model 
     try:
         os.makedirs("weights/model")
-        print("created weights folder")
+        print("Created weights folder to output model")
     except OSError as error:
-         print("found weights folder")
+         print("found weights folder to output model")
     train_dataloader, vocab = get_dataloader_and_vocab()
     val_dataloader, _ = get_dataloader_and_vocab(vocab=vocab)
 
@@ -60,7 +58,7 @@ def train_epoch(model, train_dataloader, device, optimizer, criterion):
             inputs = batch_data[0].to(device)
             labels = batch_data[1].to(device)
 
-            optimizer.zero_grad()
+            optimizer.zero_grad(set_to_none= True)
             outputs = model(inputs)
             losss = criterion(outputs, labels)
             losss.backward()
