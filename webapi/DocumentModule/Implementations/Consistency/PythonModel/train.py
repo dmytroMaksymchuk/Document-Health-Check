@@ -7,7 +7,9 @@ from model import SkipGram_Model
 from dataloader import get_dataloader_and_vocab
 import numpy as np
 from dataloader import SkipGrams
-epochs = 5
+import time
+
+epochs = 30
 lr = 0.025
 
 
@@ -19,25 +21,30 @@ def train():
         os.makedirs("weights/model")
         print("Created weights folder to output model")
     except OSError as error:
-         print("found weights folder to output model")
+         print("Found weights folder to output model")
     train_dataloader, vocab = get_dataloader_and_vocab()
     val_dataloader, _ = get_dataloader_and_vocab(vocab=vocab)
 
     vocab_size = len(vocab.get_stoi())
     print(f"Vocabulary size: {vocab_size}")
 
-    model = SkipGram_Model(vocab_size)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    model = SkipGram_Model(vocab_size).to(device)
 
     criterion = nn.CrossEntropyLoss()
     optimizer = optim.Adam(model.parameters(), lr=lr)
 
     lr_lambda = lambda epoch: (epochs - epoch) / epochs
     lr_scheduler = LambdaLR(optimizer, lr_lambda=lr_lambda)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    
+
+    print(f"Using {device}\nGPU Available: {torch.cuda.is_available()}")
+
     for epoch in range(epochs):
+        start = time.time()
         train_epoch(model, train_dataloader, device, optimizer, criterion)
         validate_epoch(model, val_dataloader, device, optimizer, criterion)
+        print(f"Epoch took: {time.time() - start} seconds")
         print(
             "Epoch: {}/{}, Train Loss={:.5f}, Val Loss={:.5f}".format(
                 epoch + 1,
@@ -87,4 +94,6 @@ def validate_epoch(model, val_dataloader, device, optimizer, criterion):
         epoch_loss = np.mean(running_loss)
         loss["val"].append(epoch_loss)
 
+
+#os.environ['CUDA_LAUNCH_BLOCKING'] = "1"
 train()

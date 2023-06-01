@@ -14,10 +14,9 @@ import numpy as np
 from torchtext.vocab import Vocab
 from collections import Counter
 
-v = None
 
 MIN_WORD_FREQUENCY = 50
-BATCH_SIZE = 96
+BATCH_SIZE = 128
 SKIPGRAM_N_WORDS = 4
 MAX_SEQUENCE_LENGTH = 256
 
@@ -33,7 +32,7 @@ class SkipGrams:
         discard_dict = {}
         for word, freq in self.freq.items():
             dicard_prob = 1-np.sqrt(
-                self.t / (freq/len(self.freq) + self.t))
+                self.t / (freq/(len(self.freq) + self.t)))
             discard_dict[word] = dicard_prob
         return discard_dict
     
@@ -46,28 +45,24 @@ class SkipGrams:
     def collate_skipgram(self, batch, text_pipeline):
         batch_input, batch_output  = [], []
         for text in batch:
-            text_tokens = text_pipeline(text)
+            text_tokens_ids = text_pipeline(text)
 
-            if len(text_tokens) < SKIPGRAM_N_WORDS * 2 + 1:
+            if len(text_tokens_ids) < SKIPGRAM_N_WORDS * 2 + 1:
                 continue
 
-            for idx in range(len(text_tokens) - SKIPGRAM_N_WORDS*2
-                ):
-                token_id_sequence = text_tokens[
-                    idx : (idx + SKIPGRAM_N_WORDS * 2 + 1)
-                    ]
+            for idx in range(len(text_tokens_ids) - SKIPGRAM_N_WORDS * 2):
+                token_id_sequence = text_tokens_ids[idx : (idx + SKIPGRAM_N_WORDS * 2 + 1)]
                 input_ = token_id_sequence.pop(SKIPGRAM_N_WORDS)
                 outputs = token_id_sequence
 
-                itos = self.vocab.get_itos()
                 prb = random.random()
-                del_pair = self.discard_probs.get(itos[input_])
+                del_pair = self.discard_probs[input_]
                 if input_ == 0 or del_pair >= prb:
                     continue
                 else:
                     for output in outputs:
                         prb = random.random()
-                        del_pair = self.discard_probs.get(itos[output])
+                        del_pair = self.discard_probs[output]
                         if output == 0 or del_pair >= prb:
                             continue
                         else:
@@ -112,8 +107,11 @@ def build_vocab(data_iter, tokenizer):
     counter = Counter()
     for tokens in map(tokenizer, data_iter):
         counter.update(tokens)
-
-    freq_dict = {str(key): int(value) for key, value in counter.items()}
+    
+    indices = vocab.lookup_indices(list(counter.keys()))
+    counts = list(counter.values())
+    freq_dict = {indices[i] : counts[i] for i in range(len(indices))}
+    #freq_dict = {stoi[key] : int(value) for key, value in counter.items()}
     return vocab, freq_dict
 
 def get_data_iterator():
