@@ -17,7 +17,7 @@ def formalize(sentence):
 
 def map_wer_to_grade(score):
     # logarithmic function
-    score = (1 - math.log(1 + (score * 2), 2)) * 10
+    score = (1 - math.log(1 + (score * 2), 2)) * 10 + 1
     score = max(min(10, score), 0)
     return score
 

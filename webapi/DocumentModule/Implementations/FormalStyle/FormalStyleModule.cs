@@ -47,7 +47,7 @@ namespace webapi.DocumentModule.Implementations.FormalStyle
                 }
                 
             }
-            var finalScore = score / paragraphs.Count();
+            var finalScore = (score / paragraphs.Count()) * 10;
             return new ModuleResponse("formal style", new decimal(finalScore));
         }
 
