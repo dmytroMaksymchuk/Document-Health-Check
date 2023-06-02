@@ -27,7 +27,7 @@ public static class FeatureExtractorService
     private static Dictionary<string, WordStatistics>? Records { get; set; }
     
     /// <summary>
-    /// 
+    /// Tagger for classifying the type of a word
     /// </summary>
     private static POSTaggerME? _tagger;
 
