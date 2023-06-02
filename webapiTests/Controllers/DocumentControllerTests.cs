@@ -29,7 +29,7 @@ namespace webapiTests.Controllers
             file.Headers = new HeaderDictionary();
             file.ContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
-            Dictionary<String, decimal> dict = new()
+            Dictionary<string, decimal> dict = new()
             {
                 { "name", new decimal(0.0001) }
             };
@@ -51,12 +51,12 @@ namespace webapiTests.Controllers
             file.Headers = new HeaderDictionary();
             file.ContentType = "application/vnd.openxmlformats-officedocument.incorrect.processingml.document";
 
-            Dictionary<String, decimal> dict = new()
+            Dictionary<string, decimal> dict = new()
             {
                 { "name", new decimal(0.0001) }
             };
 
-            _mockDocumentService.Setup(x => x.ProcessFile(file, dict)).Throws(new InvalidFileTypeException("Expected: .docx, received: vnd.openxmlformats-officedocument.incorrect.processingml.document"));
+            _mockDocumentService.Setup(x => x.ProcessFile(file, dict)).Throws(new UnsupportedFileTypeException("Expected: .docx, received: vnd.openxmlformats-officedocument.incorrect.processingml.document"));
 
             ObjectResult response = (ObjectResult)_sut.Submit(dict, file);
             Assert.IsNotNull(response);
