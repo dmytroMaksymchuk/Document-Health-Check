@@ -99,12 +99,12 @@ public partial class ReadabilityModule : AbstractTorchSharpModule
         var config = new CsvConfiguration(CultureInfo.InvariantCulture) { Delimiter = ";", MissingFieldFound = null };
 
         int n = 4000;
-        IEnumerable<CearModel> records;
+        IEnumerable<ReadabilityStatistics> records;
         using (var streamReader = new StreamReader(TrainingData))
         {
             using (var csvReader = new CsvReader(streamReader, config))
             {
-                records = csvReader.GetRecords<CearModel>().ToList().Take(n);
+                records = csvReader.GetRecords<ReadabilityStatistics>().ToList().Take(n);
             }
         }
 

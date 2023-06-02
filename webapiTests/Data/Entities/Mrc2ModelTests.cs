@@ -10,7 +10,7 @@ namespace webapiTests.Data.Entities
         [TestMethod]
         public void Mrc2ModelTest()
         {
-            var model = new Mrc2Model
+            var model = new WordStatistics
             {
                 aoa = 1,
                 fam = 2,

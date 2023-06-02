@@ -9,7 +9,7 @@ namespace webapiTests.Data.Entities
         [TestMethod]
         public void CearModelTest()
         {
-            var model = new CearModel
+            var model = new ReadabilityStatistics
             {
                 Excerpt = "wow",
                 LexileBand = "band"

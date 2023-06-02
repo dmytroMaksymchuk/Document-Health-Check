@@ -1,5 +1,4 @@
-﻿using TorchSharp;
-using static TorchSharp.torch;
+﻿using static TorchSharp.torch;
 
 namespace webapi.DocumentModule.Implementations.TorchSharp;
 
@@ -12,6 +11,7 @@ public class ReadabilityModel : nn.Module<Tensor, Tensor>
     /// <summary>
     /// The machine learning model itself
     /// </summary>
+    /// <warning>Do not change this variable name, it breaks the model</warning>
     private nn.Module<Tensor, Tensor> lin1 = nn.Linear(6, 10);
 
     /// <summary>
