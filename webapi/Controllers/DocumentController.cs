@@ -5,13 +5,23 @@ using webapi.Services;
 
 namespace webapi.Controllers;
 
-
+/// <summary>
+/// Controller for all api endpoints that have something to do with handling documents
+/// </summary>
 [ApiController]
 [Route("api/[Controller]")]
 public class DocumentController : ControllerBase
 {
+
+    /// <summary>
+    /// Service which handles all of the business logic behind the api endpoints of this controller
+    /// </summary>
     private readonly DocumentService _documentService;
 
+    /// <summary>
+    /// Constructor for the Controller
+    /// </summary>
+    /// <param name="documentService">The documentService for handling the business logic</param>
     public DocumentController(DocumentService documentService) 
     {
         _documentService = documentService;
