@@ -48,23 +48,53 @@ The application now exposes the following [endpoints](#endpoints):
 
 
 ## Endpoints
-Communication with the application is done through the following RESTful API endpoints. 
+Communication with the application is
+ done through the following RESTful API endpoints. 
+
+---
 ### submit
+
 This endpoint is used to submit a document for evaluation. This endpoint takes 2 body parameters:
 - A File, specifically any file type as supported by the concrete DocumentParser implementations
 - A mapping of (ModuleName -> Weight): This mapping is used to select which modules to score the given file on, and with what weights.  
 
 Some important constraints to keep in mind is that the weights of all the selected modules should add up to 1.
 
+---
+
 ### getModules
 The getModules endpoint is used to query the system for which modules are currently loaded and can be used for evaluating documents.
 
 This endpoint takes no parameters.
 
+---
 Further detailed reading on the RESTful API endpoints can be done [here](www.google.nl)
-## Modules
 
-## How to add modules
+## Modules
+Out-of-the-box the following 4 modules are included:
+- Readability
+- Consiceness
+- Consistancy
+- Completeness
+
+### Readability
+This module uses a [multinomial logistic regression](https://en.wikipedia.org/wiki/Multinomial_logistic_regression) model to assign a grade level to  an arbitrary piece of English text. This grade is mapped to a score between 0 and 10 based on emperical model performance on Netcompany documents.  
+This model is trained on the [CLEAR](https://github.com/scrosseye/CLEAR-Corpus) dataset.
+
+### Consiceness
+There are two machine learning models, that together, determine the consiceness score of a document:
+- Duplication detection
+- Writing style assessment
+
+#### Duplication detection
+To detect semantic duplication within a document we trained a [SkipGram](https://towardsdatascience.com/skip-gram-nlp-context-words-prediction-algorithm-5bbf34f84e0c) [subsampling](https://en.wikipedia.org/wiki/Sampling_(statistics)) word2vec model.
+This model compares the semantic similarity between words by representing them as N-dimensional vectors (where N is a hyperparameter set at 300).
+Based on the amount of semantic duplication in a document a final scored is determined based on penelization.
+This model is trained on the [WikiText-103 dataset](https://paperswithcode.com/dataset/wikitext-103).
+
+#### Writing style assessment.
+
+## Adding custom modules
 
 ## Support
 Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
