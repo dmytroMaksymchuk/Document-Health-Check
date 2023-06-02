@@ -1,5 +1,6 @@
 ﻿using Newtonsoft.Json.Linq;
 using System.Diagnostics;
+using webapi.Exceptions;
 
 namespace webapi.Services
 {
@@ -7,6 +8,7 @@ namespace webapi.Services
     {
 
         private string pythonOutput = ""; // Variable to store the output from the Python script
+        private string errorBuffer = "";
 
         public string PythonOutput
         {
@@ -28,7 +30,7 @@ namespace webapi.Services
                 CreateNoWindow = true
             };
 
-            using (System.Diagnostics.Process process = new System.Diagnostics.Process())
+            using (Process process = new Process())
             {
                 this.pythonOutput = "";
                 process.StartInfo = startInfo;
@@ -40,6 +42,9 @@ namespace webapi.Services
                 process.BeginErrorReadLine();
 
                 process.WaitForExit();
+
+                if (!string.IsNullOrEmpty(errorBuffer))
+                    throw new PythonScriptException(errorBuffer);
             }
 
         }
@@ -62,8 +67,8 @@ namespace webapi.Services
 
         private void HandlePythonError(string error)
         {
-            if (!string.IsNullOrEmpty(error))      
-                throw new Exception(error);
+            if (!string.IsNullOrEmpty(error))
+                errorBuffer += error;
         }
 
     }

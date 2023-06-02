@@ -127,7 +127,8 @@ def get_data_iterator():
     return data_iter
 
 def read_documents():
-    path = os.path.join(os.curdir, "documents")
+    curdir = os.path.dirname(os.path.abspath(__file__))
+    path = os.path.join(curdir, "documents")
     data = []
     for filename in os.listdir(path):
         f = os.path.join(path, filename)
