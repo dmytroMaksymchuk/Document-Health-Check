@@ -1,11 +1,11 @@
-﻿using System.Reflection;
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 using Moq;
 using webapi.Data.DTO;
+using webapi.DocumentParsers;
 using webapi.Exceptions;
-using webapi.FeatureExtractors;
+using webapi.Services;
 
-namespace webapi.Services.Tests
+namespace webapiTests.Services
 {
     [TestClass()]
     public class DocumentServiceTests
@@ -28,7 +28,7 @@ namespace webapi.Services.Tests
             file.Headers = new HeaderDictionary();
             file.ContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
-            Dictionary<String, decimal> dict = new()
+            Dictionary<string, decimal> dict = new()
             {
                 { "nope", new decimal(002.34) }
             };
@@ -36,12 +36,13 @@ namespace webapi.Services.Tests
 
             _mockModuleService.Setup(x => x.EvaluateDocument(null, dict)).Returns(res);
 
-            var ex = Assert.ThrowsException<Exception>(() =>
+            var ex = Assert.ThrowsException<NotSupportedException>(() =>
             {
                 _sut.ProcessFile(file, dict);
             });
 
-            Assert.AreEqual(ex.Message, "Parser could not open the file - x.docx, it is most likely corrupted.");
+            Assert.AreEqual(ex.Message, "No compatible parser found");
+            Assert.AreEqual(ex.InnerException.Message, "Parser could not open the file - x.docx, it is most likely corrupted.");
         }
 
         [TestMethod()]
@@ -51,12 +52,12 @@ namespace webapi.Services.Tests
             file.Headers = new HeaderDictionary();
             file.ContentType = "application/noDocument";
 
-            Dictionary<String, decimal> dict = new()
+            Dictionary<string, decimal> dict = new()
             {
                 { "nope", new decimal(002.34) }
             };
 
-            var ex = Assert.ThrowsException<InvalidFileTypeException>(() =>
+            var ex = Assert.ThrowsException<UnsupportedFileTypeException>(() =>
             {
                 _sut.ProcessFile(file, dict);
             });
@@ -74,7 +75,7 @@ namespace webapi.Services.Tests
                 ContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             };
 
-            Dictionary<String, decimal> dict = new()
+            Dictionary<string, decimal> dict = new()
             {
                 { "nope", new decimal(002.34) }
             };
