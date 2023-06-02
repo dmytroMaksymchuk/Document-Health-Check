@@ -195,9 +195,9 @@ public partial class ReadabilityModule : AbstractTorchSharpModule
         return tensor(new[] {
                 FeatureExtractorService.FleschKincaid(str),
                 FeatureExtractorService.GunningFog(str),
-                FeatureExtractorService.Modvar(str),
-                FeatureExtractorService.Ver(str),
-                FeatureExtractorService.AoA_words(str),
+                FeatureExtractorService.ModifierVariety(str),
+                FeatureExtractorService.NonModalVerbsRatio(str),
+                FeatureExtractorService.AgeOfAcquisition(str),
                 FeatureExtractorService.Familiarity(str)
             }, requires_grad: true
         );

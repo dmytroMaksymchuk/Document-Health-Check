@@ -1,60 +1,87 @@
-using java.io;
-using opennlp.tools.postag;
-using System.Collections;
-using System.Data;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using CsvHelper;
 using CsvHelper.Configuration;
-using DocumentFormat.OpenXml.Math;
-using webapi.Data;
-using webapi.Exceptions;
-using opennlp.tools;
-using DocumentFormat.OpenXml.Office2019.Drawing.Model3D;
-using java.nio.channels;
+using java.io;
+using opennlp.tools.postag;
 using opennlp.tools.tokenize;
-using Console = java.io.Console;
-using java.util;
-using static com.sun.tools.classfile.Dependencies;
+using webapi.Data.Entities;
+using webapi.Exceptions;
 
-namespace webapi.FeatureExtractors;
+namespace webapi.FeatureExtractor;
 
+/// <summary>
+/// Service for extracting features out of document data that can be used to evaluate documents.
+/// </summary>
 public static class FeatureExtractorService
 
 {
-    private static string _mrc2File = "Data/mrc2.csv";
-    private static CsvReader? _mrc2Reader;
-    private static Dictionary<string, Mrc2Model>? _records { get; set; }
+    /// <summary>
+    /// Path to the Mrc2 data file holding statistics about words
+    /// </summary>
+    private const string Mrc2File = "Data/mrc2.csv";
+
+    /// <summary>
+    /// Dictionary holding mappings between a word and its features
+    /// </summary>
+    private static Dictionary<string, WordStatistics>? Records { get; set; }
     
+    /// <summary>
+    /// 
+    /// </summary>
     private static POSTaggerME? _tagger;
+
+    /// <summary>
+    /// Tokenizer for creating specific tokens out of words to classify them
+    /// </summary>
     private static Tokenizer? _tokenizer;
-    
-    private static HashSet<string> _adverbs = new HashSet<string>(){"RB", "RBR", "RBS", "WRB"};
-    private static HashSet<string> _adjectives = new HashSet<string>() {"JJ", "JJR", "JJS"};
-    private static HashSet<string> _nonModalVerbs = new HashSet<string>(){"VB", "VBD", "VBG", "VBN", "VBP", "VBZ"};
 
+    /// <summary>
+    /// Set of adverb tokens for the ModVar metric
+    /// </summary>
+    private static readonly HashSet<string> Adverbs = new() {"RB", "RBR", "RBS", "WRB"};
 
-    public static void SetMrc2Map(Dictionary<String, Mrc2Model> records)
+    /// <summary>
+    /// Set of adjective tokens for the ModVar metric
+    /// </summary>
+    private static readonly HashSet<string> Adjectives = new() {"JJ", "JJR", "JJS"};
+
+    /// <summary>
+    /// Set of non modal verb tokens fo he NonModalVerbsRatio metric
+    /// </summary>
+    private static readonly HashSet<string> NonModalVerbs = new() {"VB", "VBD", "VBG", "VBN", "VBP", "VBZ"};
+
+    /// <summary>
+    /// Setter for the records
+    /// </summary>
+    /// <param name="records"></param>
+    public static void SetRecords(Dictionary<string, WordStatistics> records)
     {
-        _records = records;
+        Records = records;
     }
-    public static Dictionary<String, Mrc2Model> GetMrc2Map()
+
+    /// <summary>
+    /// Getter for the records
+    /// </summary>
+    /// <returns>The records</returns>
+    /// <exception cref="ReadFeatureExtractionException">When the application was not able to read the records</exception>
+    public static Dictionary<string, WordStatistics> GetRecords()
     {
-        if (_records != null)
+        if (Records != null)
         {
-            return _records;
+            return Records;
         }
         try
         {
-            using var streamReader = new StreamReader(_mrc2File);
+            using var streamReader = new StreamReader(Mrc2File);
             var config = new CsvConfiguration(CultureInfo.InvariantCulture) { Delimiter = ";", Mode=CsvMode.NoEscape, MissingFieldFound = null };
-            List<Mrc2Model> records;
+            List<WordStatistics> records;
             using (var csvReader = new CsvReader(streamReader, config))
             {
-                records = csvReader.GetRecords<Mrc2Model>().ToList();
+                records = csvReader.GetRecords<WordStatistics>().ToList();
             }
 
-            Dictionary<String, Mrc2Model> dictionary = new Dictionary<String, Mrc2Model>();
+            Dictionary<string, WordStatistics> dictionary = new Dictionary<string, WordStatistics>();
             foreach (var record in records)
             {
                 dictionary.TryAdd(record.word, record);
@@ -64,19 +91,32 @@ public static class FeatureExtractorService
         }
         catch (Exception e)
         {
-            throw new ReadFeatureExtraction("Could not read the mrc2 dataset");
+            throw new ReadFeatureExtractionException("Could not read the mrc2 dataset", e);
         }
     }
     
+    /// <summary>
+    /// Setter fo the tagger
+    /// </summary>
+    /// <param name="tagger"></param>
     public static void SetTagger(POSTaggerME tagger)
     {
         _tagger = tagger;
     }
 
+    /// <summary>
+    /// Setter for the tokenizer
+    /// </summary>
+    /// <param name="tokenizer"></param>
     public static void SetTokenizer(Tokenizer tokenizer)
     {
         _tokenizer = tokenizer;
     }
+
+    /// <summary>
+    /// Getter for the tagger
+    /// </summary>
+    /// <returns>The tagger</returns>
     public static POSTaggerME GetTagger()
     {
         if (_tagger != null) {
@@ -89,6 +129,10 @@ public static class FeatureExtractorService
         return _tagger;
     }
 
+    /// <summary>
+    /// Getter for the tokenizer
+    /// </summary>
+    /// <returns>The tokenizer</returns>
     public static Tokenizer GetTokenizer()
     {
         if (_tokenizer != null)
@@ -102,20 +146,32 @@ public static class FeatureExtractorService
         return _tokenizer;
     }
 
+    /// <summary>
+    /// Creates an array of the words out of a piece of text
+    /// </summary>
+    /// <param name="text">The text to parse to individual words</param>
+    /// <returns>The array of words</returns>
     public static string[] ToWords(string text)
     {
         var tokenizer = GetTokenizer();
         Regex regexPunctuation = new Regex(@"\p{P}");
         return tokenizer.tokenize(regexPunctuation.Replace(text, ""));
     }
-    public static float GetNumberOfSyllables(string word)
+
+    /// <summary>
+    /// Finds the number of syllables in a word in the english language.
+    /// This method has a greater than 90% accuracy and is otherwise very close to the real amount
+    /// </summary>
+    /// <param name="word">The word to process</param>
+    /// <returns>The number of syllables in the given word</returns>
+    public static float GetNumberOfSyllablesEnglish(string word)
     {
         int wordLength = word.Length;
-        int syllable_count = 0;
-        ISet<Char> vowels = new HashSet<Char>() {'a', 'e', 'i', 'o', 'u', 'y'};
+        int syllableCount = 0;
+        ISet<char> vowels = new HashSet<char>() {'a', 'e', 'i', 'o', 'u', 'y'};
         
         if (vowels.Contains(word[0])) {
-            syllable_count++;
+            syllableCount++;
         }
 
         if (wordLength == 1 && vowels.Contains(word[0]))
@@ -126,41 +182,51 @@ public static class FeatureExtractorService
         {
             if (vowels.Contains(word[i]) &&
                 !(vowels.Contains(word[i - 1]))) {
-                syllable_count++;
+                syllableCount++;
             }
         }
 
         if (word[word.Length - 1] == 'e')
         {
-            syllable_count--;
+            syllableCount--;
         }
 
         if ((word[wordLength - 1] == 'e' && word[wordLength - 2] == 'l') &&
             wordLength > 2 && !(vowels.Contains(word[wordLength - 3]))) {
-            syllable_count++;
+            syllableCount++;
         }
 
-        if (syllable_count == 0)
+        if (syllableCount == 0)
         {
-            syllable_count++;
+            syllableCount++;
         }
 
-        return syllable_count;
+        return syllableCount;
     }
 
+    /// <summary>
+    /// Computes the FleschKincaid metric on a piece of text
+    /// </summary>
+    /// <param name="text">The text to process</param>
+    /// <returns>The FleschKincaid metric for the given text</returns>
     public static float FleschKincaid(string text)
     {
         text = text.Replace("\n", "");
         Regex regexSentences = new Regex(@"\.");
         string[] words = ToWords(text);
-        float numSyllables = words.Select(GetNumberOfSyllables).Sum();
+        float numSyllables = words.Select(GetNumberOfSyllablesEnglish).Sum();
         float numWords = words.Length;
         float numSentences = regexSentences.Split(text).Length;
 
         return 206.835f - 1.015f * (numWords / numSentences) - 84.6f * (numSyllables / numWords);
     }
 
-    public static float Ver(string text)
+    /// <summary>
+    /// Computes the non modal verbs ratio metric for a piece of text
+    /// </summary>
+    /// <param name="text">The text to process</param>
+    /// <returns>The non modal verbs ratio metric for the given text</returns>
+    public static float NonModalVerbsRatio(string text)
     {
         text = text.Replace("\n", "");
         var tokenizer = GetTokenizer();
@@ -169,9 +235,14 @@ public static class FeatureExtractorService
         float numWords = words.Length;
         
         string[] tags = tagger.tag(tokenizer.tokenize(text));
-        return tags.Where(x => _nonModalVerbs.Contains(x)).ToArray().Length / numWords;
+        return tags.Where(x => NonModalVerbs.Contains(x)).ToArray().Length / numWords;
     }
     
+    /// <summary>
+    /// Computes the GunningFog metric on a piece of text
+    /// </summary>
+    /// <param name="text">The text to process</param>
+    /// <returns>The GunningFog metric for the given text</returns>
     public static float GunningFog(string text)
     {
         text = text.Replace("\n", "");
@@ -179,11 +250,16 @@ public static class FeatureExtractorService
         string[] words = ToWords(text);
         float numWords = words.Length;
         float numSentences = regexSentences.Split(text).Length;
-        float numComplexWords = words.Select(GetNumberOfSyllables).Count(x => x >= 3);
+        float numComplexWords = words.Select(GetNumberOfSyllablesEnglish).Count(x => x >= 3);
         
         return 0.4f * ((numWords / numSentences) + 100f * (numComplexWords / numWords));
     }
 
+    /// <summary>
+    /// Computes the familiarity metric on a piece of text
+    /// </summary>
+    /// <param name="text">The text to process</param>
+    /// <returns>The familiarity metric for the given text</returns>
     public static float Familiarity(string text)
     {
         text = text.Replace("\n", "");
@@ -191,20 +267,20 @@ public static class FeatureExtractorService
         float sum = 0;
         float count = 0;
 
-        var records = GetMrc2Map();
+        var records = GetRecords();
 
         foreach (var word in words)
         {
             try
             {
-                var mrc2Entry = (Mrc2Model)records.GetValueOrDefault(word.ToUpper(), new Mrc2Model());
+                var mrc2Entry = (WordStatistics)records.GetValueOrDefault(word.ToUpper(), new WordStatistics());
                 float fam = mrc2Entry.fam;
                 sum += fam;
                 count += (fam == 0) ? 0 : 1;
             }
             catch (KeyNotFoundException e)
             {
-                // Word doesnt appear in database -> skip it entirely
+                // word doesnt appear in database -> skip it entirely
                 continue;
             }
         }
@@ -212,35 +288,40 @@ public static class FeatureExtractorService
         return (count == 0) ? 0 : sum / count;
     }
 
-    public static float AoA_words(string text)
+    /// <summary>
+    /// Computes the age of acquisition for a piece of text
+    /// </summary>
+    /// <param name="text">The text to process</param>
+    /// <returns>The age of of acquisition metric for the given text</returns>
+    public static float AgeOfAcquisition(string text)
     {
         text = text.Replace("\n", "");
         string[] words = ToWords(text);
         float sum = 0;
         float count = 0;
 
-        var records = GetMrc2Map();
+        var records = GetRecords();
         
         foreach (var word in words)
         {
             try
             {
-                var mrc2Entry = records.GetValueOrDefault(word.ToUpper(), new Mrc2Model());
+                var mrc2Entry = records.GetValueOrDefault(word.ToUpper(), new WordStatistics());
                 float aoa = mrc2Entry.aoa;
                 sum += aoa;
                 count += (aoa == 0) ? 0 : 1;
             }
-            catch (KeyNotFoundException e)
-            {
-                // Word doesnt appear in database -> skip it entirely
-                continue;
-            }
+            catch (KeyNotFoundException){}
         }
         return (count == 0) ? 0 : sum / count;
     }
 
-
-    public static float Modvar(string text)
+    /// <summary>
+    /// Computes the ModifierVariety metric for a piece of text
+    /// </summary>
+    /// <param name="text">The text to process</param>
+    /// <returns>The ModifierVariety metric for the given text</returns>
+    public static float ModifierVariety(string text)
     {
         text = text.Replace("\n", "");
         var tokenizer = GetTokenizer();
@@ -250,7 +331,7 @@ public static class FeatureExtractorService
         float count = 0;
         foreach (var tag in tags)
         {
-            if (_adverbs.Contains(tag) || _adjectives.Contains(tag))
+            if (Adverbs.Contains(tag) || Adjectives.Contains(tag))
             {
                 count++;
             }

@@ -1,16 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 using java.io;
-using Microsoft.EntityFrameworkCore;
 using Moq;
 using opennlp.tools.postag;
 using opennlp.tools.tokenize;
-using webapi.Data;
-using webapi.FeatureExtractors;
+using webapi.Data.Entities;
+using webapi.FeatureExtractor;
+
+namespace webapiTests.FeatureExtractor;
 
 [TestClass]
 public class FeatureExtractorTest
@@ -25,15 +20,15 @@ public class FeatureExtractorTest
     [DataRow("tell", 1)]
     [DataRow("map", 1)]
     [DataRow("misapprehension", 5)]
-    public void SyllableNumberTest(String word, int numSyl)
+    public void SyllableNumberTest(string word, int numSyl)
     {
-        Assert.AreEqual(numSyl, FeatureExtractorService.GetNumberOfSyllables(word));
+        Assert.AreEqual(numSyl, FeatureExtractorService.GetNumberOfSyllablesEnglish(word));
     }
 
     [TestMethod]
     [DataRow("Why does everyone     get different.", 49.5d)]
     [DataRow("m awkdlawd mdkldamw rkmgklmg eklesfeslf", 66.4d)]
-    public void FleschKincaidTest(String word, double score)
+    public void FleschKincaidTest(string word, double score)
     {
         // Precondition: set non-file dependent tagger and tokenizer
         FeatureExtractorService.SetTokenizer(WhitespaceTokenizer.INSTANCE);
@@ -58,7 +53,7 @@ public class FeatureExtractorTest
         FeatureExtractorService.SetTokenizer(tokenizer);
         FeatureExtractorService.SetTagger(tagger.Object);
         
-        Assert.AreEqual(res, FeatureExtractorService.Ver(text));
+        Assert.AreEqual(res, FeatureExtractorService.NonModalVerbsRatio(text));
     }
     
     [TestMethod]
@@ -78,7 +73,7 @@ public class FeatureExtractorTest
     [DataRow("The quick brown fox", (1.0f / 2.0f), new string[] {"DT", "JJ", "JJ", "NN"})]
     [DataRow("Foxy the fox is foxing along happily ever foxing", (2.0f  / 9.0f), new string[] {"NNP", "DT", "NN", "VBZ", "VBG", "IN", "RB", "RB", "VBG"})]
     [DataRow("The computer is happy", (1.0f / 4.0f), new string[] {"DT", "NN", "VBZ", "JJ"})]
-    public void ModvarTest(string text, float ex, string[] tags)
+    public void ModifierVarietyTest(string text, float ex, string[] tags)
     {
         var tokenizer = WhitespaceTokenizer.INSTANCE;
         
@@ -88,7 +83,7 @@ public class FeatureExtractorTest
         FeatureExtractorService.SetTokenizer(tokenizer);
         FeatureExtractorService.SetTagger(tagger.Object);
         
-        Assert.AreEqual(ex, FeatureExtractorService.Modvar(text));
+        Assert.AreEqual(ex, FeatureExtractorService.ModifierVariety(text));
     }
 
     [TestMethod]
@@ -96,16 +91,16 @@ public class FeatureExtractorTest
     public void FamiliarityTest(string text)
     {
         
-        var entityBrown = new Mrc2Model() { fam = 100, word="BROWN" };
-        var entityQuick = new Mrc2Model() { fam = 50, word="QUICK" };
-        var dictionary = new Dictionary<string, Mrc2Model>()
+        var entityBrown = new WordStatistics() { fam = 100, word="BROWN" };
+        var entityQuick = new WordStatistics() { fam = 50, word="QUICK" };
+        var dictionary = new Dictionary<string, WordStatistics>()
         {
             {"BROWN", entityBrown },
             {"QUICK", entityQuick }
         };
 
 
-        FeatureExtractorService.SetMrc2Map(dictionary);
+        FeatureExtractorService.SetRecords(dictionary);
         
         FeatureExtractorService.SetTokenizer(WhitespaceTokenizer.INSTANCE);
         float result = FeatureExtractorService.Familiarity(text);
@@ -114,25 +109,24 @@ public class FeatureExtractorTest
     
     [TestMethod]
     [DataRow("Quick brown quick")]
-    public void AoATest(string text)
+    public void AgeOfAcquisitionTest(string text)
     {
         
-        var entityBrown = new Mrc2Model() { fam = 100, word="BROWN", aoa = 35};
-        var entityQuick = new Mrc2Model() { fam = 50, word="QUICK", aoa = 25};
+        var entityBrown = new WordStatistics() { fam = 100, word="BROWN", aoa = 35};
+        var entityQuick = new WordStatistics() { fam = 50, word="QUICK", aoa = 25};
 
-        var dictionary = new Dictionary<string, Mrc2Model>()
+        var dictionary = new Dictionary<string, WordStatistics>()
         {
             {"BROWN", entityBrown },
             {"QUICK", entityQuick }
         };
 
 
-        FeatureExtractorService.SetMrc2Map(dictionary);
+        FeatureExtractorService.SetRecords(dictionary);
 
         FeatureExtractorService.SetTokenizer(WhitespaceTokenizer.INSTANCE);
-        float result = FeatureExtractorService.AoA_words(text);
+        float result = FeatureExtractorService.AgeOfAcquisition(text);
         
         Assert.AreEqual((85.0f / 3.0f), result);
     }
 }
-
