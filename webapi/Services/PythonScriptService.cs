@@ -1,5 +1,6 @@
 ﻿using Newtonsoft.Json.Linq;
 using System.Diagnostics;
+using Newtonsoft.Json;
 
 namespace webapi.Services
 {
@@ -7,6 +8,7 @@ namespace webapi.Services
     {
 
         private string pythonOutput = ""; // Variable to store the output from the Python script
+        private string pythonError = ""; // Variable to store the error from the Python script
 
         public string PythonOutput
         {
@@ -16,7 +18,7 @@ namespace webapi.Services
         public void InvokePythonScript(string scriptPath, params string[] arguments)
         {
             string pythonPath = "py";
-            scriptPath = arguments.Aggregate(scriptPath, (acc, cur) => acc + " " + cur);
+            scriptPath = arguments.Aggregate(scriptPath, (acc, cur) => acc + " " + JsonConvert.SerializeObject(cur));
 
             ProcessStartInfo startInfo = new ProcessStartInfo()
             {
@@ -51,6 +53,13 @@ namespace webapi.Services
 
             return JObject.Parse(this.pythonOutput).ToObject<T>();
         }
+        
+        public string GetRawOutput()
+        {
+            
+            this.pythonOutput = this.pythonOutput.Replace('.', ',');
+            return this.pythonOutput;
+        }
 
         private void HandlePythonOutput(string output)
         {
@@ -62,8 +71,10 @@ namespace webapi.Services
 
         private void HandlePythonError(string error)
         {
-            if (!string.IsNullOrEmpty(error))      
-                throw new Exception(error);
+            if (!string.IsNullOrEmpty(error))
+            {
+                pythonError += error;
+            }
         }
 
     }

@@ -1,5 +1,6 @@
 import math
 import sys
+import json
 
 from torchmetrics.functional import word_error_rate
 from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
@@ -29,10 +30,12 @@ if __name__ == '__main__':
     text = args[0]
     sentences = text.split(".")
 
-    average_wer = 0
+    average_wer: float = 0
     for sentence in sentences[:-1]:
         sentence += "."
         # calculate word error rate
-        wer = word_error_rate(sentence, formalize(sentence))
+        wer = word_error_rate(sentence, formalize(sentence)).item()
         average_wer += wer
-    print(map_wer_to_grade(average_wer / len(sentences)))
+    score = map_wer_to_grade(average_wer / len(sentences))
+    scoreDict = {"score": score}
+    print(json.dumps(scoreDict))
