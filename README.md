@@ -46,6 +46,7 @@ The application now exposes the following [endpoints](#endpoints):
 - [submit](#submit)
 - [getModules](#getmodules)
 
+////WRITE ABOUT HOW to use the application + examples
 
 ## Endpoints
 Communication with the application is
