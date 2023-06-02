@@ -168,6 +168,8 @@ public partial class ReadabilityModule : AbstractTorchSharpModule
             optimizer.zero_grad();
         }
 
+        PrintWeights();
+
         float acc = 0;
         foreach(int idx in testIndices)
         {
