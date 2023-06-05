@@ -1,5 +1,8 @@
+import json
 import numpy as np
 import torch
+import sys
+import os
 from model import SkipGram_Model
 from torchtext import vocab
 from torchtext.data.utils import get_tokenizer
@@ -25,20 +28,20 @@ def string_to_vec(text: str, embeddings, vocab):
 
     return vec / len(text.split())
 
-
-model = torch.load("weights/model/model.pt")
-vocab = torch.load("weights/model/vocab.pt")
+python_folder = os.path.dirname(os.path.abspath(__file__))
+model = torch.load(os.path.join(python_folder, "model.pt"), map_location=torch.device('cpu'))
+vocab = torch.load(os.path.join(python_folder, "vocab.pt"), map_location=torch.device('cpu'))
 
 embeddings = list(model.parameters())[0]
 embeddings = embeddings.cpu().detach().numpy()
 
-s1 = """
-The bright sun warmed the tranquil beach, as the gentle waves softly lapped the shore.
-"""
-
-
-s2 = """
-The cheerful sun heated the serene coastline, as the calm waves gently brushed the sand.
-"""
-
-print(cosine_similarity(string_to_vec(s1, embeddings, vocab), string_to_vec(s2, embeddings, vocab)))
+if __name__ == '__main__':
+    args = sys.argv[1:]
+    if len(args) < 2:
+        print("Please provide 2 sentences to compute similarity.")
+        exit(0)
+    s1 = args[0]
+    s2 = args[1]
+    
+    result_obj = {"similarity": cosine_similarity(string_to_vec(s1, embeddings, vocab), string_to_vec(s2, embeddings, vocab)).item()}
+    print(json.dumps(result_obj))
