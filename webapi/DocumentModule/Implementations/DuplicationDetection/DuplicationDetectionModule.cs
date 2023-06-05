@@ -7,7 +7,7 @@ using static TorchSharp.torch.nn;
 
 namespace webapi.DocumentModule.Implementations.ConsistencyModule
 {
-    public class ConsistencyModule : IModule
+    public class DuplicationDetectionModule : IModule
     {
         private Dictionary<string, int> vocab;
         private PythonScriptService scriptService;
@@ -16,7 +16,7 @@ namespace webapi.DocumentModule.Implementations.ConsistencyModule
        
         public string Name { get; } = "Consistency";
 
-        public ConsistencyModule() : base() {
+        public DuplicationDetectionModule() : base() {
             this.vocab = new Dictionary<string, int>();
             this.scriptService = new PythonScriptService();
         }
