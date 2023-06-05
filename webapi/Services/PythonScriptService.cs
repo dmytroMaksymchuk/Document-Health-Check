@@ -1,5 +1,6 @@
 ﻿using Newtonsoft.Json.Linq;
 using System.Diagnostics;
+using Newtonsoft.Json;
 using webapi.Exceptions;
 
 namespace webapi.Services
@@ -18,7 +19,7 @@ namespace webapi.Services
         public void InvokePythonScript(string scriptPath, params string[] arguments)
         {
             string pythonPath = "py";
-            scriptPath = arguments.Aggregate(scriptPath, (acc, cur) => acc + " " + cur);
+            scriptPath = arguments.Aggregate(scriptPath, (acc, cur) => acc + " " + JsonConvert.SerializeObject(cur));
 
             ProcessStartInfo startInfo = new ProcessStartInfo()
             {
@@ -55,6 +56,13 @@ namespace webapi.Services
                 throw new ArgumentException("Cannot convert empty output to Object");
 
             return JObject.Parse(this.pythonOutput).ToObject<T>();
+        }
+        
+        public string GetRawOutput()
+        {
+            
+            this.pythonOutput = this.pythonOutput.Replace('.', ',');
+            return this.pythonOutput;
         }
 
         private void HandlePythonOutput(string output)
