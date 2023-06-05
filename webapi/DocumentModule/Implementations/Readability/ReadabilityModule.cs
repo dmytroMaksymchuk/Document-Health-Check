@@ -46,7 +46,7 @@ namespace webapi.DocumentModule.Implementations.TorchSharp
             }
 
             //weighted readability w.r.t. paragraph lengths
-            return new ModuleResponse("readability", new decimal(score)); 
+            return new ModuleResponse(this.Name, new decimal(score)); 
         }
 
         public override nn.Module<Tensor, Tensor> GetModel()

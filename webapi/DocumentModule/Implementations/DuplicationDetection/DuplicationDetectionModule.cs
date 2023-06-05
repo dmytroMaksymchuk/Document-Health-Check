@@ -45,7 +45,7 @@ namespace webapi.DocumentModule.Implementations.DuplicationDetectionModule
             var averageScore = score / (n * (n - 1) / 2);
             double mapScore = (1 - Math.Pow((averageScore + 1) / 2, Math.E)) * 100;
 
-            return new ModuleResponse("Duplication Detection", new decimal(mapScore));
+            return new ModuleResponse(this.Name, new decimal(mapScore));
         }
 
         public  void Train()
