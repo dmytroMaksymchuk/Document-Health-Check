@@ -13,17 +13,16 @@ using Exception = System.Exception;
 
 namespace webapi.DocumentModule.Implementations.FormalStyle
 {
-    public class FormalStyleModule : AbstractTorchSharpModule
+    public class FormalStyleModule : IModule
     {
         private PythonScriptService scriptService;
-        public override string Name { get; } = "FormalStyle";
-        public override string ModelPath { get; }
+        public string Name { get; } = "FormalStyle";
 
         public FormalStyleModule() : base() {
             this.scriptService = new PythonScriptService();
         }
 
-        public override ModuleResponse Evaluate(DocumentParser parser)
+        public ModuleResponse Evaluate(DocumentParser parser)
         {
             float score = 0.0f;
             var paragraphs = parser.GetParagraphs();
@@ -56,15 +55,9 @@ namespace webapi.DocumentModule.Implementations.FormalStyle
             return new ModuleResponse("formal style", new decimal(finalScore));
         }
 
-        public override void Train()
+        public void Train()
         {
             // Fine tuning could be done here
-        }
-
-
-        public override Module<Tensor, Tensor> GetModel()
-        {
-            return null;
         }
     }
 }
