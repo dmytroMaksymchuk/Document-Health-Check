@@ -37,7 +37,7 @@ pip install -r Requirements.txt
 
 
 ## How to use
-To launc the backing containing the document processing logic run the following command in the {root}/webapi/ directory:
+To launch the application containing the document processing logic run the following command in the {root}/webapi/ directory:
 ```
 dotnet run
 ```
@@ -46,27 +46,44 @@ The application now exposes the following [endpoints](#endpoints):
 - [submit](#submit)
 - [getModules](#getmodules)
 
-////WRITE ABOUT HOW to use the application + examples
+### Control flow
+First a [get request](#getmodules-get-apimodule) is made to fetch the available modules. The response will be a JSON list of strings representing the names of the modules that are available for selection.  
+
+After this a document can be submitted and a subset of available modules should be selected.
+
+To do this we make a [post request](#submit-post-apidocument).
 
 ## Endpoints
 Communication with the application is
  done through the following RESTful API endpoints. 
 
 ---
-### submit
+### submit (POST /api/document)
 
 This endpoint is used to submit a document for evaluation. This endpoint takes 2 body parameters:
 - A File, specifically any file type as supported by the concrete DocumentParser implementations
 - A mapping of (ModuleName -> Weight): This mapping is used to select which modules to score the given file on, and with what weights.  
 
-Some important constraints to keep in mind is that the weights of all the selected modules should add up to 1.
+Example request body:
+
+![example-request-body](/resources/example-post-body.png)
+
+Example response body:  
+
+![example-response-body](/resources/example-post-response.png)  
+
+Some important constraints to keep in mind is that the weights of all the selected modules should add up to 1 and the names given in the "moduleWeights" section should exactly match those queried in the [get request](#getmodules-get-apimodule).
 
 ---
 
-### getModules
+### getModules (GET /api/module)
 The getModules endpoint is used to query the system for which modules are currently loaded and can be used for evaluating documents.
 
 This endpoint takes no parameters.
+
+Example response body:
+
+![example-response-body](/resources/example-get.png)
 
 ---
 Further detailed reading on the RESTful API endpoints can be done [here](www.google.nl)
