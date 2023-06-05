@@ -5,7 +5,7 @@ using webapi.Services;
 using static TorchSharp.torch;
 using static TorchSharp.torch.nn;
 
-namespace webapi.DocumentModule.Implementations.ConsistencyModule
+namespace webapi.DocumentModule.Implementations.DuplicationDetectionModule
 {
     public class DuplicationDetectionModule : IModule
     {
@@ -14,7 +14,7 @@ namespace webapi.DocumentModule.Implementations.ConsistencyModule
         private Tensor batchX;
         private Tensor batchY;
        
-        public string Name { get; } = "Consistency";
+        public string Name { get; } = "Duplication Detection";
 
         public DuplicationDetectionModule() : base() {
             this.vocab = new Dictionary<string, int>();
@@ -24,7 +24,7 @@ namespace webapi.DocumentModule.Implementations.ConsistencyModule
         public ModuleResponse Evaluate(DocumentParser parser)
         {
             var paragraphs = parser.GetParagraphs();
-            string path = "./DocumentModule/Implementations/Consistency/PythonModel/evaluate.py";
+            string path = "./DocumentModule/Implementations/DuplicationDetection/PythonModel/evaluate.py";
             double score = 0.0;
             int n = paragraphs.Count();
 
@@ -42,14 +42,15 @@ namespace webapi.DocumentModule.Implementations.ConsistencyModule
                 }
             }
 
-            score = score / (n * (n - 1) / 2);
+            var averageScore = score / (n * (n - 1) / 2);
+            double mapScore = (1 - Math.Pow((averageScore + 1) / 2, Math.E)) * 100;
 
-            return new ModuleResponse("consistency", new decimal(score));
+            return new ModuleResponse("Duplication Detection", new decimal(mapScore));
         }
 
         public  void Train()
         {
-            scriptService.InvokePythonScript("./DocumentModule/Implementations/Consistency/PythonModel/train.py");
+            scriptService.InvokePythonScript("./DocumentModule/Implementations/DuplicationDetection/PythonModel/train.py");
 
             Console.WriteLine("Trained Word2vec");
         }
