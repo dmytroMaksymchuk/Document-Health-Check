@@ -1,14 +1,13 @@
-using Microsoft.AspNetCore.Http;
-using webapi.Exceptions;
-using webapi.DocumentParsers;
 using DocumentFormat.OpenXml.Wordprocessing;
-using Moq;
+using Microsoft.AspNetCore.Http;
+using webapi.DocumentParsers;
+using webapi.Exceptions;
 using Path = System.IO.Path;
 
-namespace webapi.Tests
+namespace webapiTests.DocumentParsers
 {
     [TestClass]
-    public class WordFeatureExtractorTests
+    public class WordDocumentParserTests
     {
         
         private const string ValidDocxPath = "../../../DocumentParsers/TestFiles/valid.docx";
@@ -33,7 +32,7 @@ namespace webapi.Tests
         {
             using var stream = new FileStream(InvalidFileTypePath, FileMode.Open);
             var file = new FormFile(stream, 0, stream.Length, null, Path.GetFileName(InvalidFileTypePath));
-            Assert.ThrowsException<InvalidFileTypeException>(() => new WordDocumentParser(file));
+            Assert.ThrowsException<UnsupportedFileTypeException>(() => new WordDocumentParser(file));
         }
 
         [TestMethod]

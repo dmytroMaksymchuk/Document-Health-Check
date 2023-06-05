@@ -37,7 +37,7 @@ public class ModuleServiceTests
     [TestMethod()]
     public void SelectAllModulesTest()
     {
-        Dictionary<String, decimal> dict = new()
+        Dictionary<string, decimal> dict = new()
         {
             { "m1", new decimal(60.0) },
             { "m2", new decimal(40.0) }
@@ -61,7 +61,7 @@ public class ModuleServiceTests
     [TestMethod()]
     public void SelectSomeModulesTest()
     {
-        Dictionary<String, decimal> dict = new()
+        Dictionary<string, decimal> dict = new()
         {
             { "m1", new decimal(100.0) }
         };
@@ -81,7 +81,7 @@ public class ModuleServiceTests
     [TestMethod()]
     public void SelectNotExistingModuleTest()
     {
-        Dictionary<String, decimal> dict = new()
+        Dictionary<string, decimal> dict = new()
         {
             { "notFound", new decimal(100.0) }
         };
@@ -96,7 +96,7 @@ public class ModuleServiceTests
     [TestMethod()]
     public void SelectMultipleNotExistingModulesTest()
     {
-        Dictionary<String, decimal> dict = new()
+        Dictionary<string, decimal> dict = new()
         {
             { "notFound1", new decimal(50.0) },
             { "notFound2", new decimal(50.0) }
@@ -112,7 +112,7 @@ public class ModuleServiceTests
     [TestMethod()]
     public void SelectExistingAndNotExistingModuleTest()
     {
-        Dictionary<String, decimal> dict = new()
+        Dictionary<string, decimal> dict = new()
         {
             { "m1", new decimal(50.0) },
             { "notFound", new decimal(50.0) }
@@ -128,7 +128,7 @@ public class ModuleServiceTests
     [TestMethod()]
     public void EmptyModuleWeights()
     {
-        Dictionary<String, decimal> dict = new Dictionary<String, decimal>();
+        Dictionary<string, decimal> dict = new Dictionary<string, decimal>();
         var ex = Assert.ThrowsException<EmptyModuleWeightsException>(() =>
         {
             _sut.SelectModules(dict);
@@ -139,7 +139,7 @@ public class ModuleServiceTests
     [TestMethod()]
     public void WeightTotalMoreThan100Test()
     {
-        Dictionary<String, decimal> dict = new()
+        Dictionary<string, decimal> dict = new()
         {
             { "m2", new decimal(34.0) },
             { "m1", new decimal(70.0) }
@@ -155,7 +155,7 @@ public class ModuleServiceTests
     [TestMethod()]
     public void WeightTotalLessThan100Test()
     {
-        Dictionary<String, decimal> dict = new()
+        Dictionary<string, decimal> dict = new()
         {
             { "m2", new decimal(9.0) },
             { "m1", new decimal(70.0) }
@@ -171,7 +171,7 @@ public class ModuleServiceTests
     [TestMethod()]
     public void InvalidSubZeroWeightTest()
     {
-        Dictionary<String, decimal> dict = new()
+        Dictionary<string, decimal> dict = new()
         {
             { "m2", new decimal(-9.0) },
             { "m1", new decimal(70.0) }
@@ -187,7 +187,7 @@ public class ModuleServiceTests
     [TestMethod()]
     public void InvalidAbove100WeightTest()
     {
-        Dictionary<String, decimal> dict = new()
+        Dictionary<string, decimal> dict = new()
         {
             { "m2", new decimal(120.0) },
             { "m1", new decimal(70.0) }
@@ -211,7 +211,7 @@ public class ModuleServiceTests
         };
         DocumentParser parser = new WordDocumentParser(file);
 
-        Dictionary<String, decimal> dict = new()
+        Dictionary<string, decimal> dict = new()
         {
             { "m1", new decimal(80.0) },
             { "m2", new decimal(20.0) }
@@ -235,7 +235,7 @@ public class ModuleServiceTests
     [TestMethod()]
     public void TrainAllTest()
     {
-        List<String> input = new()
+        List<string> input = new()
         {
             "m1",
             "m2"
@@ -250,7 +250,7 @@ public class ModuleServiceTests
     [TestMethod()]
     public void TrainSomeTest()
     {
-        List<String> input = new()
+        List<string> input = new()
         {
             "m1"
         };
