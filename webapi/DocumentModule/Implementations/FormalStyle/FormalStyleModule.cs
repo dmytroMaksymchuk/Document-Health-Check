@@ -33,6 +33,11 @@ namespace webapi.DocumentModule.Implementations.FormalStyle
                 var a = 5;
             }
             
+            if(!paragraphs.Any())
+            {
+                return new ModuleResponse("formal style", new decimal(0.0));
+            }
+            
             for (int i = 0; i < paragraphs.Count(); i++)
             {
                 var par1 = paragraphs.ElementAt(i);
