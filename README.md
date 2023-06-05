@@ -8,7 +8,7 @@ Document Health Check is a proof-of-concept tool that aims to provide a way to a
 
 ## Installation
 To use this application there are a few prerequisits to keep in mind:
-- [.NET 7.0 or greater](#installing-net)
+- [.NET 7.0 or later](#installing-net)
 - [Python 3](#installing-python)
 
 When all these requirements are satisfied, information on running the project can be found at the [Usage section](#how-to-use)
@@ -46,12 +46,14 @@ The application now exposes the following [endpoints](#endpoints):
 - [submit](#submit)
 - [getModules](#getmodules)
 
-### Control flow
+### Usage control flow
 First a [get request](#getmodules-get-apimodule) is made to fetch the available modules. The response will be a JSON list of strings representing the names of the modules that are available for selection.  
 
 After this a document can be submitted and a subset of available modules should be selected.
 
 To do this we make a [post request](#submit-post-apidocument).
+
+This post request will inform you of the score your document received and how the weighted module components weighed into that final score.
 
 ## Endpoints
 Communication with the application is
@@ -99,6 +101,50 @@ Out-of-the-box the following 4 modules are included:
 This module uses a [multinomial logistic regression](https://en.wikipedia.org/wiki/Multinomial_logistic_regression) model to assign a grade level to  an arbitrary piece of English text. This grade is mapped to a score between 0 and 10 based on emperical model performance on Netcompany documents.  
 This model is trained on the [CLEAR](https://github.com/scrosseye/CLEAR-Corpus) dataset.
 
+### Additional training
+To train the readability module yourself small modifications might be necesarry depending on how you want to approacht this.
+
+One option would be to replace the cear.csv file located in ```webapi/Data``` and making sure your data has the same formatting as what is in there.
+
+A more customizable and hands-on approach is to create a DTO (like the cearModel.cs) conforming to a csv file with training text and corresonding label data and then in the train() method applying the following change.
+```
+using (var streamReader = new StreamReader("./Data/cear.csv"))
+...
+records = csvReader.GetRecords<CearModel>().ToList().Take(N);
+```
+To
+```
+using (var streamReader = new StreamReader("<Path to new CSV>"))
+...
+records = csvReader.GetRecords<YourModel>().ToList().Take(N);
+```
+
+And subsequently changing the following code to respect the naming convention of your DTO's fields.
+
+```
+Tensor[] X = records.Select(row =>
+{
+    Console.WriteLine(index++);
+    return Text2Tensor(row.Excerpt); 
+    // Change Excerpt to reflect naming of your DTO training text field.
+}).ToArray();
+```
+
+And 
+
+```
+// Change LexileBand to reflect naming of your DTO's label field
+if (float.TryParse(row.LexileBand, out float number))
+```
+
+After these changes are applied the training itself can be initiated by running the following:
+
+```
+dotnet run train Readability
+```
+
+The benefit of changing the model in this way is that our defined feature extraction methods in ```FeatureExtractorService.cs``` are reused.
+
 ### Consiceness
 There are two machine learning models, that together, determine the consiceness score of a document:
 - Duplication detection
@@ -110,9 +156,72 @@ This model compares the semantic similarity between words by representing them a
 Based on the amount of semantic duplication in a document a final scored is determined based on penelization.
 This model is trained on the [WikiText-103 dataset](https://paperswithcode.com/dataset/wikitext-103).
 
+### Additional training
+Since the duplication detection model is unsupervised one needs only add more data, no labeling is required.
+
+To train the duplication model on more data you only need to add more .docx documents inside of the ``webapi/DocumentModule/Implementations/DuplicationDetection/PythonModel/documents`` directory.
+
+Afterwards training can be started by running 
+```
+dotnet run train Consistency
+```
+
+
 #### Writing style assessment.
 
-## Adding custom modules
+
+## Adding new modules
+To add new modules a steps need to be followed.
+
+First make a class that will represent your new model, in this example lets call is ``ExampleModule.cs``.
+
+Now a few different paths can be taken depending on what exactly you want your model to do.
+Specifically:
+
+- [Machine learning model with TorchSharp](#machine-learning-model-torchshap)
+- Machine learning model with Python
+- Anything else
+
+### Machine learning model (TorchShap)
+If you want your model to use machine learning and you want to use TorchSharp you can make ``ExampleModule.cs`` implement the AbstractTorchSharpModule. 
+This interface makes you override the following: 
+- Name of the model (this is used to select a module when evaluating a document)
+- ModelPath (this is where your model will be serialized to and loaded from)
+- Evaluate(DocumentParser) (this is used to evaluate a document)
+- Train() (this is called to train the model)
+
+Extending from this TorchSharp module specifically will give you access to a class field called _model of type ``nn.Module<T,T>``, this is specifically used by TorchSharp to perform machine learning training and inference.
+
+Now to actually make the machine learning model one needs to make a class representing the model architecture, this class should extend from ``nn.Module<T,T>`` and be defined according to the [TorchSharp documentation](https://github.com/dotnet/TorchSharpExamples), altough often the more elaborate [Pytorch documenation](https://pytorch.org/docs/stable/index.html) can also be used.
+
+Given this class representing the model, the Evaluate and Train methods need to be overridden. 
+
+Firstly, the Train method. This method is responsible for taking your defined TorchSharp model, training it and serializing the final model and storing it at the location specified in the ModelPath field. This method can be represented as follows:
+
+```csharp
+public override void Train()
+{
+    this._model = new YourTorchSharpModel();
+
+    var X_train, Y_train = getYourData();
+    var optimizer = new SomeOptimizer(); // From TorchSharp
+
+    for (var epoch in epochs)
+    {
+        using var output = loss.forward(_model.forward(x_train), y_train);
+        output.backward();
+        optimizer.step();
+        optimizer.zero_grad();
+    }
+
+    this.Save() // This is important, and should be included, this makes the evaluate method be able to deserialize the model.
+}
+```
+It is important to note that this is a simplefied example and that depending on our type of machine learning model this might look wildly different, for example if you do unsupervised learning there is no Y_train. For more detail on your specific use case consult the [TorchSharp documentation](https://github.com/dotnet/TorchSharpExamples).
+
+
+Firstly, the Evaluate method. This method takes recieves a DocumentParser from the application which provides convenience methods to interact with the supplied files. The Evaluate method is responsible for generating a final score, this is done by extracting relevant textual features form the DocumentParser, wrapping these in a TorchSharp Tensor and passing them to your TorchSharp model with ``_model.forward(tensor)``
+
 
 ## Support
 Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
