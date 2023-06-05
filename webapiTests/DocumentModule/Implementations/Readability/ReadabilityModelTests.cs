@@ -1,7 +1,7 @@
-﻿using static TorchSharp.torch;
-using webapi.DocumentModule.Implementations.TorchSharp;
+﻿using webapi.DocumentModule.Implementations.Readability;
+using static TorchSharp.torch;
 
-namespace webapiTests.DocumentModule.Implementations.TorchSharp;
+namespace webapiTests.DocumentModule.Implementations.Readability;
 
 [TestClass()]
 public class ReadabilityModelTests

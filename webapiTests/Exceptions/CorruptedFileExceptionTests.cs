@@ -1,4 +1,6 @@
-﻿namespace webapi.Exceptions.Tests;
+﻿using webapi.Exceptions;
+
+namespace webapiTests.Exceptions;
 
 [TestClass()]
 public class CorruptedFileExceptionTests

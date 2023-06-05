@@ -2,43 +2,42 @@
 using Moq;
 using webapi.Controllers;
 using webapi.DocumentModule;
-using webapi.DocumentModule.Implementations.TorchSharp;
+using webapi.DocumentModule.Implementations.Readability;
 using webapi.Services;
 
-namespace webapiTests.Controllers
+namespace webapiTests.Controllers;
+
+[TestClass()]
+public class ModuleControllerTests
 {
-    [TestClass()]
-    public class ModuleControllerTests
+
+    private Mock<ModuleService> _mockModuleService;
+    private ModuleController _sut;
+
+    [TestInitialize()]
+    public void Before()
     {
-
-        private Mock<ModuleService> _mockModuleService;
-        private ModuleController _sut;
-
-        [TestInitialize()]
-        public void Before()
-        {
-            _mockModuleService = new Mock<ModuleService>();
-            _sut = new ModuleController(_mockModuleService.Object);
-        }
+        _mockModuleService = new Mock<ModuleService>();
+        _sut = new ModuleController(_mockModuleService.Object);
+    }
 
 
-        [TestMethod()]
-        public void GetModulesTest()
-        {
-            HashSet<IModule> list = new ()
-                { new ReadabilityModule() };
+    [TestMethod()]
+    public void GetModulesTest()
+    {
+        HashSet<IModule> list = new ()
+            { new ReadabilityModule() };
 
-            _mockModuleService.Setup(x => x.AvailableModules).Returns(list);
+        _mockModuleService.Setup(x => x.AvailableModules).Returns(list);
 
-            ObjectResult response = (ObjectResult) _sut.GetModules();
+        ObjectResult response = (ObjectResult) _sut.GetModules();
 
-            Assert.IsNotNull(response);
-            Assert.AreEqual(response.StatusCode, 200);
-            Assert.AreEqual(response.Value, list);
+        Assert.IsNotNull(response);
+        Assert.AreEqual(response.StatusCode, 200);
+        Assert.AreEqual(response.Value, list);
 
-            HashSet<IModule> set = (HashSet<IModule>) response.Value;
-            Assert.IsNotNull(set);
-            Assert.AreEqual(set.Count, 1);
-        }
+        HashSet<IModule> set = (HashSet<IModule>) response.Value;
+        Assert.IsNotNull(set);
+        Assert.AreEqual(set.Count, 1);
     }
 }

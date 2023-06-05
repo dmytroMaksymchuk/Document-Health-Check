@@ -1,6 +1,6 @@
 ﻿using static TorchSharp.torch;
 
-namespace webapi.DocumentModule.Implementations.TorchSharp;
+namespace webapi.DocumentModule.Implementations.Readability;
 
 /// <summary>
 /// TorchSharp machine learning model for the readability module
