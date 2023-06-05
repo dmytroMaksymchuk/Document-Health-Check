@@ -179,7 +179,7 @@ Now a few different paths can be taken depending on what exactly you want your m
 Specifically:
 
 - [Machine learning model with TorchSharp](#machine-learning-model-torchshap)
-- Machine learning model with Python
+- [Machine learning model with Python](#machine-learning-model-python)
 - Anything else
 
 ### Machine learning model (TorchShap)
@@ -220,9 +220,64 @@ public override void Train()
 It is important to note that this is a simplefied example and that depending on our type of machine learning model this might look wildly different, for example if you do unsupervised learning there is no Y_train. For more detail on your specific use case consult the [TorchSharp documentation](https://github.com/dotnet/TorchSharpExamples).
 
 
-Firstly, the Evaluate method. This method takes recieves a DocumentParser from the application which provides convenience methods to interact with the supplied files. The Evaluate method is responsible for generating a final score, this is done by extracting relevant textual features form the DocumentParser, wrapping these in a TorchSharp Tensor and passing them to your TorchSharp model with ``_model.forward(tensor)``
+Secondly, the Evaluate method. This method recieves a DocumentParser from the application which provides convenience methods to interact with the supplied files. The Evaluate method is responsible for generating a final score, this is done by extracting relevant textual features form the DocumentParser, wrapping these in a TorchSharp Tensor and passing them to your TorchSharp model with ``_model.forward(tensor)``.  
+The evaluate method can be roughly represented as follows:
+```csharp
+public override ModuleResponse Evaluate(DocumentParser parser)
+{
+    var inputTensor = new Tensor(
+        // Your relevant features extracted from the document via the parser
+    );
 
+    var outputTensor = _model.forwad(inputTensor); // Your model's output
 
+    var result; //The resulting score after (possible) post-processing of your outputTensor
+
+    return new ModuleResponse(this.Name, new decimal(result)) // Required by the interface
+}
+```
+Again, keep in mind that this structure might not be applicable to all types of ML models and you are free to discard this structure in favor of something more applicable, this serves only as a simple guide. The only applicable restraint is the return type being ModuleResponse.
+
+### Machine learning model (Python)
+Often time writing a machine learning model in Python is easier than doing it in C# because of type strictness or other convinience features Python might offer.
+For this we have created a way to integrate Python usage into our C# modules.
+
+To use this you first create a module and let it implement the IModule interface, for this interface you have to override the following:
+- Name of the model (this is used to select a module when evaluating a document)
+- Evaluate(DocumentParser) (this is used to evaluate a document)
+- Train() (this is called to train the model)
+
+Note that in some cases the Train() method might not be needed because you for example trained the model seperatly through Python itself, in this case you can make the train method just return instantly. 
+
+The module will look something like this:
+```csharp
+public class ExampleModule : IModule
+{
+    string Name = "Example";
+    private PythonScriptService scriptService;
+    
+    public ExampleModule() : base()
+    {
+        this.scriptService = new PythonScriptService();
+    }
+
+    public ModuleResponse Evaluate(DocumentParser parser)
+    {
+        string path = "python path";
+
+        var input; // input after (possible) pre-processing the parser
+
+        scriptService.InvokePythonScript(path, input...);
+
+        var result = scriptService.GetFromOutput<YourDTO>();
+
+        var output; // output after (possble) post-processing
+
+        return new ModuleResponse(this.Name, new Decimal(output))
+    } 
+} 
+```
+In the above a path to a Python script is defined
 ## Support
 Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
 
