@@ -55,4 +55,3 @@ public class DuplicationDetectionModule : IModule
         Console.WriteLine("Trained Word2vec");
     }
 }
-}
