@@ -4,15 +4,33 @@ using webapi.Exceptions;
 
 namespace webapi.DocumentParsers;
 
+/// <summary>
+/// Specific documentParser for Microsoft Word documents (.docx) 
+/// </summary>
 public class WordDocumentParser : DocumentParser
 {
+
+    /// <summary>
+    /// OpenXML representation of the to be parsed word file
+    /// </summary>
     private readonly WordprocessingDocument _file;
-    
+
+    /// <summary>
+    /// Content type of the FormFile for Microsoft Word documents
+    /// </summary>
+    public override string DocumentContentType { get; }= "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+    /// <summary>
+    /// Constructor for the parser for Microsoft word documents making the document able to be parsed by openXML
+    /// </summary>
+    /// <param name="file">The Word document to be parsed</param>
+    /// <exception cref="UnsupportedFileTypeException">When the given file is not a word document</exception>
+    /// <exception cref="CorruptedFileException">When the given file is corrupted</exception>
     public WordDocumentParser(IFormFile file) : base(file) 
     {
         if (System.IO.Path.GetExtension(file.FileName) != ".docx")
         {
-            throw new InvalidFileTypeException("Expected: .docx, received: " +
+            throw new UnsupportedFileTypeException("Expected: .docx, received: " +
                                                System.IO.Path.GetExtension(file.FileName));
         }
         
@@ -22,19 +40,33 @@ public class WordDocumentParser : DocumentParser
             _file = WordprocessingDocument.Open(stream, false);
         } catch (Exception ex)
         {
-            throw new CorruptedFileException("Parser could not open the file - " + file.FileName + ", it is most likely corrupted.");
+            throw new CorruptedFileException("Parser could not open the file - " + file.FileName +
+                                             ", it is most likely corrupted.");
         }
     }
 
+    /// <summary>
+    /// Get a list of all the paragraphs in a document
+    /// </summary>
+    /// <returns>The list of all paragraphs in the document</returns>
     public override IEnumerable<string> GetParagraphs()
     {
         return JustText().Where(e => e.Key.Equals("paragraph")).Select(e => e.Value);
     }
+
+    /// <summary>
+    /// Get a list of all the headings in a document
+    /// </summary>
+    /// <returns>The list of all headings in the document</returns>
     public override IEnumerable<string> GetHeadings()
     {
         return JustText().Where(e => e.Key.StartsWith("heading")).Select(e => e.Value);
     }
 
+    /// <summary>
+    /// Get The first row of the first table in the document
+    /// </summary>
+    /// <returns>The list of text in the first row in the first table of the document</returns>
     public override IEnumerable<string> GetFirstTableFirstRow()
     {
         var tables = _file.MainDocumentPart.Document.Body.Elements<Table>();
@@ -44,6 +76,10 @@ public class WordDocumentParser : DocumentParser
         return rows.Select(row => row.InnerText);
     }
 
+    /// <summary>
+    /// Get all text in the document as plain text with joined with their original type
+    /// </summary>
+    /// <returns>A list of keyValue pairs where all the text in a document is stored as plain text with its key being the original type</returns>
     public override IEnumerable<KeyValuePair<string, string>> JustText()
     {
         var parsedText = new List<KeyValuePair<string, string>>();
@@ -53,12 +89,18 @@ public class WordDocumentParser : DocumentParser
         {
             var entry = GetHeadingFromParagraph(p) ?? GetListItemFromParagraph(p) ?? GetPlainParagraph(p);
             if (entry != null)
-                parsedText.Add(entry.Value); //this gets the vallue from the nullable wrapper. it's not Value from the pair 
+                parsedText.Add(entry.Value); //this gets the value from the nullable wrapper. it's not Value from the pair 
         }
 
         return parsedText;
     }
 
+    /// <summary>
+    /// Gets the plain text from a paragraph
+    /// </summary>
+    /// <param name="p">The paragraph to parse</param>
+    /// <returns>A keyValue pair of the plain text in a paragraph with its key being the type of the text.
+    /// Returns null if it does not exist</returns>
     public KeyValuePair<string, string>? GetPlainParagraph(Paragraph p)
     {
         string text = p.InnerText;
@@ -67,6 +109,12 @@ public class WordDocumentParser : DocumentParser
         return null;
     }
 
+    /// <summary>
+    /// Gets the heading text form a paragraph
+    /// </summary>
+    /// <param name="p">The paragraph to parse</param>
+    /// <returns>A keyValue pair of the heading text in a paragraph with its key being the type of the text.
+    /// Returns null if it does not exist</returns>
     public KeyValuePair<string, string>? GetHeadingFromParagraph(Paragraph p)
     {
         if (p.ParagraphProperties != null && p.ParagraphProperties.ParagraphStyleId != null)
@@ -84,6 +132,12 @@ public class WordDocumentParser : DocumentParser
         return null;
     }
 
+    /// <summary>
+    /// Gets a list item out of a paragraph
+    /// </summary>
+    /// <param name="p">The paragraph to parse</param>
+    /// <returns>A keyValue pair of a list item in a paragraph with its key being the type of the text.
+    /// Returns null if it does not exist</returns>
     public KeyValuePair<string, string>? GetListItemFromParagraph(Paragraph p)
     {
         var parsedList = new List<KeyValuePair<string, string>>();

@@ -1,7 +1,7 @@
-﻿namespace webapi.DocumentModule.Implementations.Consistency
+﻿namespace webapi.DocumentModule.Implementations.DuplicationDetection;
+
+public class SimilarityDTO
 {
-    public class SimilarityDTO
-    {
-        public float similarity;
-    }
+    public float similarity;
+}
 }

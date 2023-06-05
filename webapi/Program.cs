@@ -1,9 +1,7 @@
-using webapi.Services;
-using webapi.Data;
-using Microsoft.EntityFrameworkCore;
-using DocumentFormat.OpenXml.EMMA;
-using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
+using webapi.Services;
+
+namespace webapi;
 
 class Program
 {
@@ -16,7 +14,7 @@ class Program
             var toBeTrained = args.Skip(1).ToList();
             moduleService.Train(toBeTrained);
             
-            //this field is accesible from anywhere in the application in case information about the context is needed.
+            //this field is accessible from anywhere in the application in case information about the context is needed.
             AppContext.SetData("train", true);
         }
         else 
@@ -28,9 +26,6 @@ class Program
             builder.Services.AddSingleton<DocumentService>();
             builder.Services.AddSingleton<ModuleService>();
             builder.Services.AddSingleton<PythonScriptService>();
-            builder.Services.AddTransient<Mrc2Context>();
-
-            builder.Services.AddDbContext<Mrc2Context>(options => options.UseSqlite(builder.Configuration.GetConnectionString("mrc2db")));
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

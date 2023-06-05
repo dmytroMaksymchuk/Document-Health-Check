@@ -1,192 +1,219 @@
-﻿using CsvHelper;
-using CsvHelper.Configuration;
-using System.Data;
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.RegularExpressions;
+using CsvHelper;
+using CsvHelper.Configuration;
 using TorchSharp;
-using webapi.Data.Entities;
-using webapi.DocumentModule.Abstract.TorchSharp;
-using webapi.FeatureExtractors;
-using static TorchSharp.torch;
 using webapi.Data.DTO;
+using webapi.Data.Entities;
+using webapi.DocumentModule.AbstractModules.TorchSharp;
+using webapi.DocumentParsers;
+using webapi.FeatureExtractor;
+using static TorchSharp.torch;
 
-namespace webapi.DocumentModule.Implementations.TorchSharp
+namespace webapi.DocumentModule.Implementations.Readability;
+
+/// <summary>
+/// Module for assessing the readability of a given document.
+/// This is done by feeding all the text of the document to a machine learning
+/// model that classifies the text to a certain difficulty level for the reader.
+/// The farther the difficulty level is off from the recommended level, the
+/// lower the final score gets 
+/// </summary>
+public partial class ReadabilityModule : AbstractTorchSharpModule
 {
-    public class ReadabilityModule : AbstractTorchSharpModule
+    /// <summary>
+    /// Name of the Readability module
+    /// </summary>
+    public override string Name { get; } = "Readability";
+
+    /// <summary>
+    /// Path to the machine learning model for assessing readability
+    /// </summary>
+    public override string ModelPath { get; set; } = "./Data/PyTorch/Readability.model.bin";
+
+    /// <summary>
+    /// Recommended Readability difficulty level
+    /// </summary>
+    private const float CorrectReadability = 6.5f;
+
+    /// <summary>
+    /// Path to the dataset on which the machine learning model is trained
+    /// </summary>
+    public string TrainingData { get; set; }= "./Data/cear.csv";
+
+    /// <summary>
+    /// Constructor of the readability module
+    /// Follows the same construction as the abstract parent
+    /// </summary>
+    public ReadabilityModule() : base() { }
+
+    /// <summary>
+    /// Evaluates the document on the criteria of the readability module
+    /// </summary>
+    /// <param name="parser">The parser that holds all the data and extraction methods of the document that will be evaluated</param>
+    /// <returns>A moduleResponse that holds the readability score of the document</returns>
+    public override ModuleResponse Evaluate(DocumentParser parser)
     {
-        public override string Name { get; } = "Readability";
-
-        public override string ModelPath { get; } = "./Data/PyTorch/Readability.model.bin";
-
-        private static readonly float _correctReadability = 6.5f; 
-
-        public ReadabilityModule() : base() { }
-
-        public override ModuleResponse Evaluate(DocumentParser parser)
+        float readability = 0.0f;
+        int totalLength = 0;
+        var paragraphs = parser.GetParagraphs();
+        foreach (var par in paragraphs)
         {
-            float readability = 0.0f;
-            int total_length = 0;
-            var paragraphs = parser.JustText().Where(p => !p.Key.StartsWith("heading")).Select(p => p.Value);
-            foreach (var par in paragraphs)
-            {
-                Console.WriteLine(par);
-                Console.WriteLine("----------------");
-                Tensor input = Text2Tensor(par);
-
-                Tensor output = _model.forward(input).argmax() + 1;
-                readability += output.ToScalar().ToSingle() * par.Count();
-                total_length += par.Count();
-            }
-
-            double offset = Math.Abs((readability / total_length) - _correctReadability) * 10.0;
-            double score = 100.0 - Math.Pow(offset, 1.35);
-            if (score < 0)
-            {
-                score = 0;
-            }
-
-            //weighted readability w.r.t. paragraph lengths
-            return new ModuleResponse(this.Name, new decimal(score)); 
-        }
-
-        public override nn.Module<Tensor, Tensor> GetModel()
-        {
-            return new ReadabilityModel();
-        }
-
-        public override void Train()
-        { 
-            var config = new CsvConfiguration(CultureInfo.InvariantCulture) { Delimiter = ";", MissingFieldFound = null };
-
-            int N = 4000;
-            IEnumerable<CearModel> records;
-            using (var streamReader = new StreamReader("./Data/cear.csv"))
-            {
-                using (var csvReader = new CsvReader(streamReader, config))
-                {
-                    records = csvReader.GetRecords<CearModel>().ToList().Take(N);
-                }
-            }
-
-            int index = 0;
-            Tensor[] X = records.Select(row =>
-            {
-                Console.WriteLine(index++);
-                return Text2Tensor(row.Excerpt);
-            }).ToArray();
-            Tensor[] Y = records
-                .Select(
-                    row =>
-                    {
-                        if (float.TryParse(row.LexileBand, out float number))
-                        {
-                            return number;
-                        }
-                        else
-                        {
-                            float avg = 0;
-                            var matches = Regex.Matches(row.LexileBand, @"\d+");
-                            ;
-                            foreach (string match in matches)
-                            {
-                                avg += float.Parse(match);
-                            }
-
-                            return avg /= 2.0f;
-                        }
-                    })
-                .Select(label =>
-                {
-                    int index = (int)(((label / 100) - 1) / 2);
-                    var arr = new float[10];
-                    arr[index] = 1.0f;
-                    return tensor(arr);
-                })
-                .ToArray();
-           
-            var learning_rate = 0.0015f;
-            _model = new ReadabilityModel();
-            var loss = nn.CrossEntropyLoss();
-            var optimizer = torch.optim.Adam(_model.parameters(), learning_rate);
-
-            int train_size = (int)(0.8f * N);
-            var indices = Enumerable.Range(0, N).ToList();
-
-            
-
-            var train_indices = indices.Take(train_size);
-            var test_indices = indices.Skip(train_size);
-
-            var x_train = torch.vstack(train_indices.Select(i => X[i]).ToList());
-            var y_train = torch.vstack(train_indices.Select(i => Y[i]).ToList());
-            var x_test = torch.vstack(test_indices.Select(i => X[i]).ToList());
-            var y_test = torch.vstack(test_indices.Select(i => Y[i]).ToList());
-
-            for (int i = 0; i < 2000; i++)
-            {
-                using var output = loss.forward(_model.forward(x_train), y_train);
-                output.backward();
-                optimizer.step();
-                optimizer.zero_grad();
-            }
-
-            float acc = 0;
-            foreach(int idx in indices)
-            {
-                var predicted_class = _model.forward(X[idx]).argmax().item<Int64>();
-                var true_class = Y[idx].argmax().item<Int64>();
-                Console.WriteLine(predicted_class + " vs " + true_class);
-                acc += (predicted_class == true_class) ? 1 : 0;
-            }
-
+            Console.WriteLine(par);
             Console.WriteLine("----------------");
-            Console.WriteLine("Accuracy overall: " + (acc / indices.Count()));
+            Tensor input = TextToTensor(par);
 
-            this.Save();
-            
+            Tensor output = Model.forward(input).argmax() + 1;
+            readability += output.ToScalar().ToSingle() * par.Count();
+            totalLength += par.Count();
         }
 
-        private Tensor Text2Tensor(string str)
+
+        //weighted readability w.r.t. paragraph lengths
+        double offset = Math.Abs((readability / totalLength) - CorrectReadability) * 10.0;
+        double score = 100.0 - Math.Pow(offset, 1.35);
+        if (score < 0)
         {
-           
-            return tensor(new float[] {
-                    FeatureExtractorService.FleschKincaid(str),
-                    FeatureExtractorService.GunningFog(str),
-                    FeatureExtractorService.Modvar(str),
-                    FeatureExtractorService.Ver(str),
-                    FeatureExtractorService.AoA_words(str),
-                    FeatureExtractorService.Familiarity(str)
-                }, requires_grad: true
-            );
+            score = 0;
         }
 
-
-        public class ReadabilityModel : nn.Module<Tensor, Tensor>
-        {
-            private nn.Module<Tensor, Tensor> lin1 = nn.Linear(6, 10);
-
-            public ReadabilityModel() : base(nameof(ReadabilityModel))
-            {
-                RegisterComponents();
-            }
-
-            public override Tensor forward(Tensor input)
-            {
-                return lin1.forward(input);
-            }
-
-        }
-
-        public void PrintWeights()
-        {
-            Console.WriteLine("------------------\n Module Weights");
-            foreach (var p in this._model.parameters())
-            {
-                p.print();
-            }
-            Console.WriteLine("------------------");
-        }
+        List<ModuleResponse> subModule = new List<ModuleResponse>() { new("Difficulty class 0~9", new decimal(readability / totalLength))};
+        return new ModuleResponse(Name, new decimal(score), subModule); 
     }
 
+    /// <summary>
+    /// Getter for the readability machine learning model
+    /// </summary>
+    /// <returns></returns>
+    public override nn.Module<Tensor, Tensor> GetModel()
+    {
+        return new ReadabilityModel();
+    }
+
+    /// <summary>
+    /// Trains the readability machine learning model with the dataset, print out
+    /// the accuracy and save the model at the already specified location
+    /// </summary>
+    public override void Train()
+    { 
+        var config = new CsvConfiguration(CultureInfo.InvariantCulture) { Delimiter = ";", MissingFieldFound = null };
+
+        int n = 4000;
+        IEnumerable<ReadabilityStatistics> records;
+        using (var streamReader = new StreamReader(TrainingData))
+        {
+            using (var csvReader = new CsvReader(streamReader, config))
+            {
+                records = csvReader.GetRecords<ReadabilityStatistics>().ToList().Take(n);
+            }
+        }
+
+        int index = 0;
+        Tensor[] x = records.Select(row =>
+        {
+            Console.WriteLine(index++);
+            return TextToTensor(row.Excerpt);
+        }).ToArray();
+        Tensor[] y = records
+            .Select(
+                row =>
+                {
+                    if (float.TryParse(row.LexileBand, out float number))
+                    {
+                        return number;
+                    }
+
+                    float avg = 0;
+                    var matches = Regex.Matches(row.LexileBand, @"\d+");
+                    ;
+                    foreach (string match in matches)
+                    {
+                        avg += float.Parse(match);
+                    }
+
+                    return avg /= 2.0f;
+                })
+            .Select(label =>
+            {
+                int index = (int)(((label / 100) - 1) / 2);
+                var arr = new float[10];
+                arr[index] = 1.0f;
+                return tensor(arr);
+            })
+            .ToArray();
+           
+        var learningRate = 0.0015f;
+        Model = new ReadabilityModel();
+        var loss = nn.CrossEntropyLoss();
+        var optimizer = torch.optim.Adam(Model.parameters(), learningRate);
+
+        int trainSize = (int)(0.8f * n);
+        var indices = Enumerable.Range(0, n).ToList();
+
+            
+
+        var trainIndices = indices.Take(trainSize);
+        var testIndices = indices.Skip(trainSize);
+
+        var xTrain = torch.vstack(trainIndices.Select(i => x[i]).ToList());
+        var yTrain = torch.vstack(trainIndices.Select(i => y[i]).ToList());
+        var xTest = torch.vstack(testIndices.Select(i => x[i]).ToList());
+        var yTest = torch.vstack(testIndices.Select(i => y[i]).ToList());
+
+        for (int i = 0; i < 2000; i++)
+        {
+            using var output = loss.forward(Model.forward(xTrain), yTrain);
+            output.backward();
+            optimizer.step();
+            optimizer.zero_grad();
+        }
+
+        PrintWeights();
+
+        float acc = 0;
+        foreach(int idx in testIndices)
+        {
+            var predictedClass = Model.forward(x[idx]).argmax().item<long>();
+            var trueClass = y[idx].argmax().item<long>();
+            Console.WriteLine(predictedClass + " vs " + trueClass);
+            acc += (predictedClass == trueClass) ? 1 : 0;
+        }
+
+        Console.WriteLine("----------------");
+        Console.WriteLine("Accuracy overall: " + (acc / testIndices.Count()));
+
+        this.Save();
+    }
+
+    /// <summary>
+    /// Changes text data from the dataset to a Tensor which the machine learning model can use
+    /// </summary>
+    /// <param name="str">The text which should be converted to a Tensor</param>
+    /// <returns>The created tensor</returns>
+    public virtual Tensor TextToTensor(string str)
+    {
+        return tensor(new[] {
+                FeatureExtractorService.FleschKincaid(str),
+                FeatureExtractorService.GunningFog(str),
+                FeatureExtractorService.ModifierVariety(str),
+                FeatureExtractorService.NonModalVerbsRatio(str),
+                FeatureExtractorService.AgeOfAcquisition(str),
+                FeatureExtractorService.Familiarity(str)
+            }, requires_grad: true
+        );
+    }
+
+    /// <summary>
+    /// Method for printing the weights to the console when training the machine learning model
+    /// </summary>
+    private void PrintWeights()
+    {
+        Console.WriteLine("------------------\n Module Weights");
+        foreach (var p in this.Model.parameters())
+        {
+            p.print();
+        }
+        Console.WriteLine("------------------");
+    }
 
 }
