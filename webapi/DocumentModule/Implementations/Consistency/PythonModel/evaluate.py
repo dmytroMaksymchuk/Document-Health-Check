@@ -22,15 +22,19 @@ def string_to_vec(text: str, embeddings, vocab):
     vec = np.zeros_like(embeddings[0])
     tokenizer = get_tokenizer("basic_english", language="en")
     input = tokenizer(text)
+    stoi = vocab.get_itos()
     for word in input:
-        if word in vocab.get_itos():
+        if word in stoi:
             vec += embeddings[vocab[word]]
 
+    if vec.all() == 0:
+        return np.ones_like(embeddings[0])
+    
     return vec / len(text.split())
 
 python_folder = os.path.dirname(os.path.abspath(__file__))
-model = torch.load(os.path.join(python_folder, "model.pt"), map_location=torch.device('cpu'))
-vocab = torch.load(os.path.join(python_folder, "vocab.pt"), map_location=torch.device('cpu'))
+model = torch.load(os.path.join(python_folder, "weights\\model\\model.pt"), map_location=torch.device('cpu'))
+vocab = torch.load(os.path.join(python_folder, "weights\\model\\vocab.pt"), map_location=torch.device('cpu'))
 
 embeddings = list(model.parameters())[0]
 embeddings = embeddings.cpu().detach().numpy()
