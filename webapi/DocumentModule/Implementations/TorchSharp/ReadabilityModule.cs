@@ -56,7 +56,7 @@ public partial class ReadabilityModule : AbstractTorchSharpModule
     {
         float readability = 0.0f;
         int totalLength = 0;
-        var paragraphs = parser.JustText().Where(p => !p.Key.StartsWith("heading")).Select(p => p.Value);
+        var paragraphs = parser.GetParagraphs();
         foreach (var par in paragraphs)
         {
             Console.WriteLine(par);

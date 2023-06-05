@@ -37,8 +37,8 @@ public class ReadabilityModuleTests
         Tensor t = tensor(new[] { 0.00001f, 0.00001f , 0.0002f, 000000.2f, 0.15865431f, 0.13213f});
         module.Setup(x => x.TextToTensor("This is a test")).Returns(t);
         module.Setup(x => x.GetModel()).Returns(model.Object);
-        IEnumerable<KeyValuePair<string, string>> text = new List<KeyValuePair<string, string>>(1) { new("header", "This is a test")};
-        parser.Setup(x => x.JustText()).Returns(text);
+        
+        parser.Setup(x => x.GetParagraphs()).Returns(new List<string>(1) { "This is a test" });
         model.Setup(x => x.forward(t)).Returns(t);
 
         ModuleResponse result = module.Object.Evaluate(parser.Object);
@@ -67,8 +67,7 @@ public class ReadabilityModuleTests
         Tensor t = tensor(new[] { 0.1f, 0.33f, 0.44f });
         module.Setup(x => x.TextToTensor("This is a test")).Returns(t);
         module.Setup(x => x.GetModel()).Returns(model.Object);
-        IEnumerable<KeyValuePair<string, string>> text = new List<KeyValuePair<string, string>>(1) { new("header", "This is a test") };
-        parser.Setup(x => x.JustText()).Returns(text);
+        parser.Setup(x => x.GetParagraphs()).Returns(new List<string>(1) { "This is a test" });
         model.Setup(x => x.forward(t)).Returns(t);
 
         ModuleResponse result = module.Object.Evaluate(parser.Object);
