@@ -1,0 +1,6 @@
+﻿torch
+torchtext
+numpy
+PyYAML 
+python-docx
+portalocker>=2.0.0
