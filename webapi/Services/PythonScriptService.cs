@@ -57,13 +57,6 @@ public class PythonScriptService
 
         return JObject.Parse(this.pythonOutput).ToObject<T>();
     }
-        
-    public string GetRawOutput()
-    {
-            
-        this.pythonOutput = this.pythonOutput.Replace('.', ',');
-        return this.pythonOutput;
-    }
 
     private void HandlePythonOutput(string output)
     {
