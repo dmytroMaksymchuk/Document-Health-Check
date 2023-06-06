@@ -35,7 +35,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="DocumentModule\" />
     <Folder Include="Services\TestFiles\" />
   </ItemGroup>
 

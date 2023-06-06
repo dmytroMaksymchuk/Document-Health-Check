@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Moq;
-using webapi.Data;
+using webapi.Data.DTO;
 using webapi.DocumentModule;
 using webapi.DocumentParsers;
 using webapi.Exceptions;
@@ -37,7 +37,7 @@ public class ModuleServiceTests
     [TestMethod()]
     public void SelectAllModulesTest()
     {
-        Dictionary<String, decimal> dict = new()
+        Dictionary<string, decimal> dict = new()
         {
             { "m1", new decimal(60.0) },
             { "m2", new decimal(40.0) }
@@ -61,7 +61,7 @@ public class ModuleServiceTests
     [TestMethod()]
     public void SelectSomeModulesTest()
     {
-        Dictionary<String, decimal> dict = new()
+        Dictionary<string, decimal> dict = new()
         {
             { "m1", new decimal(100.0) }
         };
@@ -77,18 +77,69 @@ public class ModuleServiceTests
         Assert.AreEqual(actual[0].Item2, expected[0].Item2);
         Assert.IsTrue(actual.Count == 1);
     }
-    
+
+    [TestMethod()]
+    public void SelectNotExistingModuleTest()
+    {
+        Dictionary<string, decimal> dict = new()
+        {
+            { "notFound", new decimal(100.0) }
+        };
+
+        var ex = Assert.ThrowsException<ModuleNotFoundException>(() =>
+        {
+            _sut.SelectModules(dict);
+        });
+        Assert.AreEqual(ex.Message, "Module with name: 'notFound' was not found");
+    }
+
+    [TestMethod()]
+    public void SelectMultipleNotExistingModulesTest()
+    {
+        Dictionary<string, decimal> dict = new()
+        {
+            { "notFound1", new decimal(50.0) },
+            { "notFound2", new decimal(50.0) }
+        };
+
+        var ex = Assert.ThrowsException<ModuleNotFoundException>(() =>
+        {
+            _sut.SelectModules(dict);
+        });
+        Assert.AreEqual(ex.Message, "Modules with names: [notFound1, notFound2] were not found");
+    }
+
+    [TestMethod()]
+    public void SelectExistingAndNotExistingModuleTest()
+    {
+        Dictionary<string, decimal> dict = new()
+        {
+            { "m1", new decimal(50.0) },
+            { "notFound", new decimal(50.0) }
+        };
+
+        var ex = Assert.ThrowsException<ModuleNotFoundException>(() =>
+        {
+            _sut.SelectModules(dict);
+        });
+        Assert.AreEqual(ex.Message, "Module with name: 'notFound' was not found");
+    }
+
     [TestMethod()]
     public void EmptyModuleWeights()
     {
-        Dictionary<String, decimal> dict = new Dictionary<String, decimal>();
-        Assert.ThrowsException<EmptyModuleWeightsException>(() => _sut.SelectModules(dict));
+        Dictionary<string, decimal> dict = new Dictionary<string, decimal>();
+        var ex = Assert.ThrowsException<EmptyModuleWeightsException>(() =>
+        {
+            _sut.SelectModules(dict);
+        });
+        Assert.AreEqual(ex.Message, "No modules to evaluate were given");
     }
 
     [TestMethod()]
     public void WeightTotalMoreThan100Test()
     {
-        Dictionary<String, decimal> dict = new()
+        Dictionary<string, decimal> dict = new()
         {
             { "m2", new decimal(34.0) },
             { "m1", new decimal(70.0) }
@@ -104,7 +155,7 @@ public class ModuleServiceTests
     [TestMethod()]
     public void WeightTotalLessThan100Test()
     {
-        Dictionary<String, decimal> dict = new()
+        Dictionary<string, decimal> dict = new()
         {
             { "m2", new decimal(9.0) },
             { "m1", new decimal(70.0) }
@@ -120,7 +171,7 @@ public class ModuleServiceTests
     [TestMethod()]
     public void InvalidSubZeroWeightTest()
     {
-        Dictionary<String, decimal> dict = new()
+        Dictionary<string, decimal> dict = new()
         {
             { "m2", new decimal(-9.0) },
             { "m1", new decimal(70.0) }
@@ -136,7 +187,7 @@ public class ModuleServiceTests
     [TestMethod()]
     public void InvalidAbove100WeightTest()
     {
-        Dictionary<String, decimal> dict = new()
+        Dictionary<string, decimal> dict = new()
         {
             { "m2", new decimal(120.0) },
             { "m1", new decimal(70.0) }
@@ -160,7 +211,7 @@ public class ModuleServiceTests
         };
         DocumentParser parser = new WordDocumentParser(file);
 
-        Dictionary<String, decimal> dict = new()
+        Dictionary<string, decimal> dict = new()
         {
             { "m1", new decimal(80.0) },
             { "m2", new decimal(20.0) }
@@ -184,7 +235,7 @@ public class ModuleServiceTests
     [TestMethod()]
     public void TrainAllTest()
     {
-        List<String> input = new()
+        List<string> input = new()
         {
             "m1",
             "m2"
@@ -199,7 +250,7 @@ public class ModuleServiceTests
     [TestMethod()]
     public void TrainSomeTest()
     {
-        List<String> input = new()
+        List<string> input = new()
         {
             "m1"
         };

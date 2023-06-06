@@ -1,8 +1,7 @@
+using System.Reflection;
 using webapi.Services;
-using webapi.Data;
-using Microsoft.EntityFrameworkCore;
-using webapi.FeatureExtractors;
 
+namespace webapi;
 
 class Program
 {
@@ -15,7 +14,7 @@ class Program
             var toBeTrained = args.Skip(1).ToList();
             moduleService.Train(toBeTrained);
             
-            //this field is accesible from anywhere in the application in case information about the context is needed.
+            //this field is accessible from anywhere in the application in case information about the context is needed.
             AppContext.SetData("train", true);
         }
         else 
@@ -26,14 +25,26 @@ class Program
             // Add beans
             builder.Services.AddSingleton<DocumentService>();
             builder.Services.AddSingleton<ModuleService>();
-            builder.Services.AddTransient<Mrc2Context>();
-
-            builder.Services.AddDbContext<Mrc2Context>(options => options.UseSqlite(builder.Configuration.GetConnectionString("mrc2db")));
+            builder.Services.AddSingleton<PythonScriptService>();
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
+            builder.Services.AddSwaggerGen((c) =>
+            {
+                c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+                {
+                    Title = "Document health check",
+                    Version = "v1"
+                });
+                var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+                var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+                c.IncludeXmlComments(xmlPath);
+            });
+            
+            // Add beans
+            builder.Services.AddTransient<DocumentService>();
+            builder.Services.AddTransient<ModuleService>();
 
             var app = builder.Build();
 
