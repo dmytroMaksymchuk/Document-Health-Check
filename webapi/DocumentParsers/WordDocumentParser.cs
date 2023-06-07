@@ -64,6 +64,15 @@ public class WordDocumentParser : DocumentParser
     }
 
     /// <summary>
+    /// Get a list of all headings with a specific level of indent
+    /// </summary>
+    /// <returns>The list of all headings in the document</returns>
+    public override IEnumerable<string> GetHeadingsWithLevel(int level)
+    {
+        return JustText().Where(e => e.Key.StartsWith("heading"+level)).Select(e => e.Value);
+    }
+
+    /// <summary>
     /// Get The first row of the first table in the document
     /// </summary>
     /// <returns>The list of text in the first row in the first table of the document</returns>

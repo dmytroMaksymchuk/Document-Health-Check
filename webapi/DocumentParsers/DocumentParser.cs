@@ -41,6 +41,13 @@ public abstract class DocumentParser
     public abstract IEnumerable<string> GetHeadings();
 
     /// <summary>
+    /// Get a list of all headings with a specific level of indent
+    /// </summary>
+    /// <param name="level"></param>
+    /// <returns></returns>
+    public abstract IEnumerable<string> GetHeadingsWithLevel(int level);
+
+    /// <summary>
     /// Get The first row of the first table in the document
     /// </summary>
     /// <returns>The list of text in the first row in the first table of the document</returns>

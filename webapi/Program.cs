@@ -1,4 +1,5 @@
 using System.Reflection;
+using webapi.Python;
 using webapi.Services;
 
 namespace webapi;
@@ -25,7 +26,6 @@ class Program
             // Add beans
             builder.Services.AddSingleton<DocumentService>();
             builder.Services.AddSingleton<ModuleService>();
-            builder.Services.AddSingleton<PythonScriptService>();
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

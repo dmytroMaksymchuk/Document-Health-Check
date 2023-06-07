@@ -1,7 +1,7 @@
 ﻿using Newtonsoft.Json;
 using webapi.Data.DTO;
 using webapi.DocumentParsers;
-using webapi.Services;
+using webapi.Python;
 using static TorchSharp.torch;
 using static TorchSharp.torch.nn;
 
@@ -10,17 +10,11 @@ namespace webapi.DocumentModule.Implementations.DuplicationDetection;
 public class DuplicationDetectionModule : IModule
 {
     private Dictionary<string, int> vocab;
-    private PythonScriptService scriptService;
         private Tensor batchX;
         private Tensor batchY;
 
     public string Name { get; } = "Duplication Detection";
-
-    public DuplicationDetectionModule() : base() {
-        this.vocab = new Dictionary<string, int>();
-        this.scriptService = new PythonScriptService();
-    }
-
+    
     public ModuleResponse Evaluate(DocumentParser parser)
     {
         var paragraphs = parser.GetParagraphs();
@@ -28,6 +22,8 @@ public class DuplicationDetectionModule : IModule
         double score = 0.0;
         int n = paragraphs.Count();
 
+        using PythonProcess process = PythonProcess.createProcess(path);
+        process.Start();
         for (int i = 0; i < n; i++)
         {
             for (int j = i + 1; j < n; j++)
@@ -35,9 +31,8 @@ public class DuplicationDetectionModule : IModule
                 var par1 = paragraphs.ElementAt(i);
                 var par2 = paragraphs.ElementAt(j);
 
-                scriptService.InvokePythonScript(path, par1, par2);
+                score += process.Interact<SimilarityDTO>(par1, par2).similarity;
 
-                score += scriptService.GetFromOutput<SimilarityDTO>().similarity;
                 Console.WriteLine(score);
             }
         }
@@ -48,10 +43,11 @@ public class DuplicationDetectionModule : IModule
         return new ModuleResponse(this.Name, new decimal(mapScore));
     }
 
-    public  void Train()
+    public void Train()
     {
-        scriptService.InvokePythonScript("./DocumentModule/Implementations/DuplicationDetection/PythonModel/train.py");
-
+        using PythonProcess process = PythonProcess.createProcess("./DocumentModule/Implementations/DuplicationDetection/PythonModel/train.py");
+        process.Start().Wait();
+        
         Console.WriteLine("Trained Word2vec");
     }
 }

@@ -1,19 +1,14 @@
 ﻿using webapi.Data.DTO;
 using webapi.DocumentModule.Implementations.FormalStyle.PythonModel;
 using webapi.DocumentParsers;
-using webapi.Services;
+using webapi.Python;
 using Exception = System.Exception;
 
 namespace webapi.DocumentModule.Implementations.FormalStyle;
 
 public class FormalStyleModule : IModule
 {
-    private PythonScriptService scriptService;
     public string Name { get; } = "FormalStyle";
-
-    public FormalStyleModule() : base() {
-        this.scriptService = new PythonScriptService();
-    }
 
     public ModuleResponse Evaluate(DocumentParser parser)
     {
@@ -36,8 +31,11 @@ public class FormalStyleModule : IModule
 
             try
             {
-                scriptService.InvokePythonScript(path, par1);
-                score += scriptService.GetFromOutput<Score>().score;
+                using PythonProcess p = PythonProcess.createProcess(path, par1);
+                p.Start().Wait();
+
+                Score s = p.Read<Score>().Result;
+                score += s.score;
             } catch (Exception e)
             {
                 Console.WriteLine(e.Message);
