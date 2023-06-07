@@ -15,17 +15,24 @@ public abstract class DocumentParser
     private readonly IFormFile _file;
 
     /// <summary>
-    /// The document content type which can be parsed with the parser
+    /// The type of the document in the parser
     /// </summary>
-    public abstract string DocumentContentType { get; }
+    private string DocumentType { get; }
+
+    /// <summary>
+    /// The file content type which can be parsed with the parser
+    /// </summary>
+    public abstract string FileContentType { get; }
 
     /// <summary>
     /// Constructor for parsers, where the file is already included for all specific parsers
     /// </summary>
     /// <param name="file">The file that will be parsed</param>
-    protected DocumentParser(IFormFile file) 
+    /// <param name="documentType">The string identifier of the type of the document</param>
+    protected DocumentParser(IFormFile file, string documentType) 
     {
         this._file = file;
+        this.DocumentType = documentType;
     }
 
     /// <summary>

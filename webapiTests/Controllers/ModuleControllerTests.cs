@@ -30,7 +30,7 @@ public class ModuleControllerTests
 
         _mockModuleService.Setup(x => x.AvailableModules).Returns(list);
 
-        ObjectResult response = (ObjectResult) _sut.GetModules();
+        ObjectResult response = (ObjectResult) _sut.GetAllModules();
 
         Assert.IsNotNull(response);
         Assert.AreEqual(response.StatusCode, 200);

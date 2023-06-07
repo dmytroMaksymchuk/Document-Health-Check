@@ -35,7 +35,7 @@ public class DuplicationDetectionModule : IModule
     public string Name { get; } = "Duplication Detection";
 
     /// <inheritdoc />
-    public List<string> AcceptedDocumentTypes { get; } = new List<string>();
+    public List<string> AcceptedDocumentTypes { get; } = new() {"ALL"};
 
     /// <summary>
     /// Constructor for the duplication module

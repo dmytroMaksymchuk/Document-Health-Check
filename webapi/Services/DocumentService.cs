@@ -1,4 +1,6 @@
-﻿using webapi.Data.DTO;
+﻿using System.Text.RegularExpressions;
+using webapi.Data.DTO;
+using webapi.DocumentModule;
 using webapi.DocumentParsers;
 using webapi.Exceptions;
 
@@ -52,12 +54,47 @@ public class DocumentService
         DocumentParser parser;
         try
         {
-            parser = (DocumentParser) Activator.CreateInstance(parserType, file);
+            string documentType = GetDocumentType(file);
+            parser = (DocumentParser) Activator.CreateInstance(parserType, file, documentType);
         } catch (Exception ex)
         {
             throw new NotSupportedException("No compatible parser found", ex.InnerException);
         }
             
         return _moduleService.EvaluateDocument(parser, moduleWeights);
+    }
+
+    /// <summary>
+    /// Finds all the available modules for the documentType of the given document
+    /// </summary>
+    /// <param name="file">The file with the documentType</param>
+    /// <returns>A list of the names of the modules that can evaluate the documentType
+    /// of the given file</returns>
+    public List<string> FindAvailableModules(IFormFile file)
+    {
+        string documentType = GetDocumentType(file);
+        HashSet<IModule> allModules = _moduleService.AvailableModules;
+
+        List<string> result = new List<string>();
+
+        foreach (IModule module in allModules)
+        {
+            if (module.AcceptedDocumentTypes[0] == "ALL"|| module.AcceptedDocumentTypes.Contains(documentType) )
+            {
+                result.Add(module.Name);
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Gets the type identifier of the given document
+    /// </summary>
+    /// <param name="file">The file to find the type of</param>
+    /// <returns>The document type in string format</returns>
+    private string GetDocumentType(IFormFile file)
+    {
+        return file.FileName.Split(' ')[0];
     }
 }

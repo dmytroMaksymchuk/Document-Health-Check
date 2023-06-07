@@ -27,7 +27,7 @@ public class FormalStyleModule : IModule
 
 
     /// <inheritdoc />
-    public List<string> AcceptedDocumentTypes { get; } = new List<string>();
+    public List<string> AcceptedDocumentTypes { get; } = new() {"ALL"};
 
     /// <summary>
     /// Constructor for the formalStyleModule

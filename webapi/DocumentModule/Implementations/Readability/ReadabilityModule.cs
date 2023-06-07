@@ -26,7 +26,7 @@ public class ReadabilityModule : AbstractTorchSharpModule
     public override string Name { get; } = "Readability";
 
     /// <inheritdoc />
-    public override List<string> AcceptedDocumentTypes { get; } = new List<string>();
+    public override List<string> AcceptedDocumentTypes { get; } = new() {"ALL"};
 
     /// <summary>
     /// Path to the machine learning model for assessing readability
