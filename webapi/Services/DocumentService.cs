@@ -70,7 +70,7 @@ public class DocumentService
     /// <param name="file">The file with the documentType</param>
     /// <returns>A list of the names of the modules that can evaluate the documentType
     /// of the given file</returns>
-    public List<string> FindAvailableModules(IFormFile file)
+    public virtual List<string> FindAvailableModules(IFormFile file)
     {
         string documentType = GetDocumentType(file);
         HashSet<IModule> allModules = _moduleService.AvailableModules;

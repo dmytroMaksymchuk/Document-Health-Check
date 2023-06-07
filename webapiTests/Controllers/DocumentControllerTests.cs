@@ -64,4 +64,22 @@ public class DocumentControllerTests
         Assert.AreEqual(response.Value, "Expected: .docx, received: vnd.openxmlformats-officedocument.incorrect.processingml.document");
     }
 
+    [TestMethod]
+    public void GetAvailableModulesTest()
+    {
+        FormFile file = new FormFile(Stream.Null, 0, 0, "x", "wow");
+        file.Headers = new HeaderDictionary();
+        file.ContentType = "application/vnd.openxmlformats-officedocument.incorrect.processingml.document";
+
+        List<string> result = new() { "module1, module2" };
+
+        _mockDocumentService.Setup(x => x.FindAvailableModules(file)).Returns(result);
+
+        ObjectResult response = (ObjectResult) _sut.GetAvailableModules(file);
+        Assert.IsNotNull(response);
+        Assert.AreEqual(response.StatusCode, 200);
+        Assert.AreEqual(response.Value, result);
+
+    }
+
 }
