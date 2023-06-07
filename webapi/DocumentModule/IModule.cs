@@ -17,6 +17,11 @@ public interface IModule
     string Name { get; }
 
     /// <summary>
+    /// List of all the accepted document types for the module
+    /// </summary>
+    List<string> AcceptedDocumentTypes { get; }
+
+    /// <summary>
     /// Evaluate a document on specific criteria with a standardized output
     /// </summary>
     /// <param name="doc">The parser holding he document that needs to be evaluated</param>

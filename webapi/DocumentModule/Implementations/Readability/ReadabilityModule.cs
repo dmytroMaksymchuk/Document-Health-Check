@@ -19,12 +19,14 @@ namespace webapi.DocumentModule.Implementations.Readability;
 /// The farther the difficulty level is off from the recommended level, the
 /// lower the final score gets 
 /// </summary>
-public partial class ReadabilityModule : AbstractTorchSharpModule
+public class ReadabilityModule : AbstractTorchSharpModule
 {
-    /// <summary>
-    /// Name of the Readability module
-    /// </summary>
+  
+    /// <inheritdoc />
     public override string Name { get; } = "Readability";
+
+    /// <inheritdoc />
+    public override List<string> AcceptedDocumentTypes { get; } = new List<string>();
 
     /// <summary>
     /// Path to the machine learning model for assessing readability
