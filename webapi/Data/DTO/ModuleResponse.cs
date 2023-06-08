@@ -18,6 +18,12 @@ public class ModuleResponse
     public decimal Score { get; set; }
 
     /// <summary>
+    /// String representing extra context to a moduleResponse.
+    /// This string can be HTML and be rendered on the front-end
+    /// </summary>
+    public string? Response { get; set; }
+    
+    /// <summary>
     /// The list of subModules of the moduleResponse
     /// </summary>
     public List<ModuleResponse> SubModules { get; set; }
@@ -40,10 +46,11 @@ public class ModuleResponse
     /// <param name="name">The name of the moduleResponse</param>
     /// <param name="score">The score of the parameter that the moduleResponse describes</param>
     /// <param name="subModules">The list of submodules</param>
-    public ModuleResponse(string name, decimal score, List<ModuleResponse> subModules)
+    public ModuleResponse(string name, decimal score, List<ModuleResponse> subModules, string response)
     {
         Name = name;
         Score = score;
+        Response = response;
         SubModules = subModules;
     }
 
