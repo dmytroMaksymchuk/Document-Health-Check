@@ -63,7 +63,7 @@ public class DocumentServiceTests
             _sut.ProcessFile(file, dict);
         });
 
-        Assert.AreEqual(ex.Message, "Filetype not supported. Recieved: application/noDocument");
+        Assert.AreEqual(ex.Message, "application/noDocument file type is not supported");
     }
 
     [TestMethod()]
