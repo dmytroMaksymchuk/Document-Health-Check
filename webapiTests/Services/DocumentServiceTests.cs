@@ -20,6 +20,7 @@ public class DocumentServiceTests
     {
         _mockModuleService = new Mock<ModuleService>();
         _sut = new DocumentService(_mockModuleService.Object);
+        _mockModuleService.Setup(x => x.FindAvailableModules()).Returns(new HashSet<IModule>());
     }
 
     [TestMethod()]

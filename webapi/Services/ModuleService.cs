@@ -1,4 +1,6 @@
-﻿using webapi.Data.DTO;
+﻿using System.Reflection;
+using webapi.Attributes;
+using webapi.Data.DTO;
 using webapi.DocumentModule;
 using webapi.DocumentParsers;
 using webapi.Exceptions;
@@ -21,11 +23,6 @@ public class ModuleService
     public static readonly decimal Percentile = new decimal(0.01);
 
     /// <summary>
-    /// Directory where all available module can be found
-    /// </summary>
-    private const string ModuleDirectory = "webapi.DocumentModule.Implementations";
-
-    /// <summary>
     /// Constructor for the moduleService
     /// Finds all available modules on startup of the service
     /// </summary>
@@ -36,26 +33,32 @@ public class ModuleService
 
     /// <summary>
     /// Finds all available modules in the directory via reflection.
+    /// A module is a class that implements the IModule interface and has the DocumentModule Attribute
     /// </summary>
     /// <returns>A set of the found modules</returns>
     /// <exception cref="DuplicateModuleException">When two or more modules are found with a duplicate name</exception>
-    public HashSet<IModule> FindAvailableModules()
+    public virtual HashSet<IModule> FindAvailableModules()
     {
-        Type[] classNames = AppDomain.CurrentDomain.GetAssemblies()
-            .SelectMany(t => t.GetTypes()
-                .Where(t => t.IsClass && t.Namespace != null &&
-                            t.Namespace.StartsWith(ModuleDirectory) &&
-                            t.Name.EndsWith("Module") 
-                )).ToArray();
+        HashSet<IModule> result = new HashSet<IModule>();
 
-        var listOfModules = classNames.Select(t => (IModule) Activator.CreateInstance(t));
-        IEnumerable<string> moduleNames = listOfModules.Select(x => x.Name);
-        if (moduleNames.Count() != moduleNames.ToHashSet().Count)
+        foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            foreach (Type type in assembly.GetTypes())
+            {
+                var attributes = (DocumentModuleAttribute[])type.GetCustomAttributes(typeof(DocumentModuleAttribute), false);
+                if (attributes != null && attributes.Length > 0)
+                {
+                    result.Add((IModule) Activator.CreateInstance(type));
+                }
+            }
+        }
+
+        if (result.Count != result.Select(x => x.Name).Distinct().Count())
         {
             throw new DuplicateModuleException("Found multiple modules with the same name");
         }
 
-        return listOfModules.ToHashSet();
+        return result;
     }
 
     /// <summary>

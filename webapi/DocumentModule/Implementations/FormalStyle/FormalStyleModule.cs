@@ -1,4 +1,5 @@
-﻿using webapi.Data.DTO;
+﻿using webapi.Attributes;
+using webapi.Data.DTO;
 using webapi.DocumentModule.Implementations.FormalStyle.PythonModel;
 using webapi.DocumentParsers;
 using webapi.Services;
@@ -14,6 +15,7 @@ namespace webapi.DocumentModule.Implementations.FormalStyle;
 /// the final score will be. Conversely the more changes were made (deletions, added
 /// words, changed sentence structures) the final lower the score becomes.
 /// </summary>
+[DocumentModule]
 public class FormalStyleModule : IModule
 {
     /// <summary>

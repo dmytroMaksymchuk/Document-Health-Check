@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using CsvHelper;
 using CsvHelper.Configuration;
 using TorchSharp;
+using webapi.Attributes;
 using webapi.Data.DTO;
 using webapi.Data.Entities;
 using webapi.DocumentModule.AbstractModules.TorchSharp;
@@ -19,6 +20,7 @@ namespace webapi.DocumentModule.Implementations.Readability;
 /// The farther the difficulty level is off from the recommended level, the
 /// lower the final score gets 
 /// </summary>
+[DocumentModule]
 public class ReadabilityModule : AbstractTorchSharpModule
 {
   

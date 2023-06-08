@@ -1,4 +1,5 @@
-﻿using webapi.Data.DTO;
+﻿using webapi.Attributes;
+using webapi.Data.DTO;
 using webapi.DocumentParsers;
 using webapi.Services;
 
@@ -13,6 +14,7 @@ namespace webapi.DocumentModule.Implementations.DuplicationDetection;
 /// written about earlier. The more duplication is found, the worse the
 /// score gets.
 /// </summary>
+[DocumentModule]
 public class DuplicationDetectionModule : IModule
 {
 
