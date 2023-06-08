@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import parse from 'html-react-parser'
+import DragDropFile from "./DragDropFile"
+
 const App = () => {
 
     const [modules, setModules] = useState([])
@@ -80,12 +82,14 @@ const App = () => {
                     <input type="file" name="file" required/>
                     <input type="text" name="module1" placeholder="Module name" required/>
                     <input type="number" name="weight1" placeholder="Module weight" required/>
-                    <button type="Submit">Send</button>
+                    <button type="Submit" className="btn btn-primary">Send</button>
                 </form>
             </div>
             <div>
                 {moduleResponse}
             </div>
+            <br/>
+            <DragDropFile/>
         </div>
     );
     
