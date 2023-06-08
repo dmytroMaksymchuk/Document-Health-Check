@@ -151,7 +151,7 @@ public class ModuleService
             total = 100;
         }
 
-        return new ModuleResponse("Total", total, moduleResponses);
+        return new ModuleResponse("Total", total, moduleResponses, null);
     }
 
     /// <summary>

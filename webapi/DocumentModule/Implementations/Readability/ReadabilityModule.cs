@@ -1,7 +1,9 @@
 ﻿using System.Globalization;
+using System.Text.Encodings.Web;
 using System.Text.RegularExpressions;
 using CsvHelper;
 using CsvHelper.Configuration;
+using Microsoft.AspNetCore.Html;
 using TorchSharp;
 using webapi.Data.DTO;
 using webapi.Data.Entities;
@@ -77,8 +79,14 @@ public partial class ReadabilityModule : AbstractTorchSharpModule
             score = 0;
         }
 
+
+        var htmlBuilder = new HtmlContentBuilder();
+        var stringWriter = new StringWriter();
+        htmlBuilder.AppendFormat("<h1>Try the following to improve:</h1><div>{0}</div>", "get good");
+        htmlBuilder.WriteTo(stringWriter, HtmlEncoder.Default);
+        
         List<ModuleResponse> subModule = new List<ModuleResponse>() { new("Difficulty class 0~9", new decimal(readability / totalLength))};
-        return new ModuleResponse(Name, new decimal(score), subModule); 
+        return new ModuleResponse(Name, new decimal(score), subModule, stringWriter.ToString()); 
     }
 
     /// <summary>
