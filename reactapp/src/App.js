@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import parse from 'html-react-parser'
 import DragDropFile from "./DragDropFile"
+import Progress from "./Progress"
 
 const App = () => {
 
@@ -89,7 +90,8 @@ const App = () => {
                 {moduleResponse}
             </div>
             <br/>
-            <DragDropFile/>
+            <DragDropFile />
+            
         </div>
     );
     
