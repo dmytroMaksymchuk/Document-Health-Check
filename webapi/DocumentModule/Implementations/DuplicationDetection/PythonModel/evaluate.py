@@ -40,8 +40,6 @@ embeddings = list(model.parameters())[0]
 embeddings = embeddings.cpu().detach().numpy()
 
 if __name__ == '__main__':
-    
-
     while True:
         input_data = sys.stdin.readline().strip().split('\" \"')
         s1 = input_data[0]
@@ -50,4 +48,4 @@ if __name__ == '__main__':
 
         s2 = input_data[1]
         result_obj = {"similarity": cosine_similarity(string_to_vec(s1, embeddings, vocab), string_to_vec(s2, embeddings, vocab)).item()}
-        print(json.dumps(result_obj))
+        print(json.dumps(result_obj), flush=True)

@@ -54,7 +54,6 @@ namespace webapi.Python
             process.Start();
             process.BeginOutputReadLine();
             process.BeginErrorReadLine();
-
             return process.WaitForExitAsync();
         }
 
@@ -95,11 +94,14 @@ namespace webapi.Python
             if (string.IsNullOrEmpty(outputBuffer))
                 throw new ArgumentException("Cannot convert empty output to Object");
 
-            return JObject.Parse(outputBuffer).ToObject<T>();
+            T? returnObj = JObject.Parse(outputBuffer).ToObject<T>();
+            outputBuffer = "";
+            return returnObj;
         }
 
         private void HandlePythonOutput(string output)
         {
+            Console.WriteLine("#" + output);
             if (!string.IsNullOrEmpty(output))
             { 
                 outputBuffer += output;
