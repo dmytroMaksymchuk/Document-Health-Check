@@ -46,7 +46,7 @@ namespace webapi.DocumentModule.Implementations.Completeness
             
             foreach (string feedback in forFeedback)
             {
-                Console.WriteLine(feedback);
+                //Console.WriteLine(feedback);
             }
             return new ModuleResponse("Completeness", new decimal(score));
         }

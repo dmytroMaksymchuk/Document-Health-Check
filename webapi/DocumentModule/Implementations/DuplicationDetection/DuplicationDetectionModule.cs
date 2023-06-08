@@ -33,7 +33,7 @@ public class DuplicationDetectionModule : IModule
 
                 score += process.Interact<SimilarityDTO>(par1, par2).similarity;
 
-                Console.WriteLine(score);
+                //Console.WriteLine(score);
             }
         }
 
@@ -48,6 +48,6 @@ public class DuplicationDetectionModule : IModule
         using PythonProcess process = PythonProcess.createProcess("./DocumentModule/Implementations/DuplicationDetection/PythonModel/train.py");
         process.Start().Wait();
         
-        Console.WriteLine("Trained Word2vec");
+        //Console.WriteLine("Trained Word2vec");
     }
 }

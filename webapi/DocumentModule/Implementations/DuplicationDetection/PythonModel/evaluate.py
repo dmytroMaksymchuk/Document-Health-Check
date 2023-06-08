@@ -42,10 +42,10 @@ embeddings = embeddings.cpu().detach().numpy()
 if __name__ == '__main__':
     while True:
         input_data = sys.stdin.readline().strip().split('\" \"')
-        s1 = input_data[0]
+        s1 = input_data[0].strip('\"|\'')
         if s1 == "quit":
             exit(0)
 
-        s2 = input_data[1]
+        s2 = input_data[1].strip('\"|\'')
         result_obj = {"similarity": cosine_similarity(string_to_vec(s1, embeddings, vocab), string_to_vec(s2, embeddings, vocab)).item()}
         print(json.dumps(result_obj), flush=True)

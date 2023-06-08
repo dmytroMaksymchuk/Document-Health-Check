@@ -1,4 +1,5 @@
-﻿using webapi.Data.DTO;
+﻿using com.sun.xml.@internal.ws.wsdl.writer.document;
+using webapi.Data.DTO;
 using webapi.DocumentModule.Implementations.FormalStyle.PythonModel;
 using webapi.DocumentParsers;
 using webapi.Python;
@@ -15,32 +16,20 @@ public class FormalStyleModule : IModule
         float score = 0.0f;
         var paragraphs = parser.GetParagraphs();
         string path = "./DocumentModule/Implementations/FormalStyle/PythonModel/formalize.py";
-        if (!Directory.Exists(path))
-        {
-            var a = 5;
-        }
-            
+    
         if(!paragraphs.Any())
         {
             return new ModuleResponse("formal style", new decimal(0.0));
         }
-            
+
+        using PythonProcess p = PythonProcess.createProcess(path);
+        p.Start();
         for (int i = 0; i < paragraphs.Count(); i++)
         {
             var par1 = paragraphs.ElementAt(i);
 
-            try
-            {
-                using PythonProcess p = PythonProcess.createProcess(path, par1);
-                p.Start().Wait();
-
-                Score s = p.Read<Score>().Result;
-                score += s.score;
-            } catch (Exception e)
-            {
-                Console.WriteLine(e.Message);
-            }
-                
+            Score s = p.Interact<Score>(par1);
+            score += s.score;
         }
         var finalScore = (score / paragraphs.Count()) * 10;
         return new ModuleResponse(this.Name, new decimal(finalScore));
