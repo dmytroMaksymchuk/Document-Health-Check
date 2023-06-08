@@ -26,7 +26,7 @@ public interface IModule
     /// </summary>
     /// <param name="doc">The parser holding he document that needs to be evaluated</param>
     /// <returns>A moduleResponse which holds the name of the module, the given score and submetrics</returns>
-    public ModuleResponse Evaluate(AbstractDocumentParser doc);
+    public ModuleResponse Evaluate(DocumentParser doc);
 
     /// <summary>
     /// Train a module in the case that it uses a machine learning model for evaluating

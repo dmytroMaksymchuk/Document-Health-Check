@@ -54,7 +54,7 @@ public class ReadabilityModule : AbstractTorchSharpModule
     /// </summary>
     /// <param name="parser">The parser that holds all the data and extraction methods of the document that will be evaluated</param>
     /// <returns>A moduleResponse that holds the readability score of the document</returns>
-    public override ModuleResponse Evaluate(AbstractDocumentParser parser)
+    public override ModuleResponse Evaluate(DocumentParser parser)
     {
         float readability = 0.0f;
         int totalLength = 0;

@@ -82,7 +82,7 @@ public class DocumentServiceTests
         };
         ModuleResponse res = new ModuleResponse("res", new decimal(100.0));
 
-        _mockModuleService.Setup(x => x.EvaluateDocument(It.IsAny<AbstractDocumentParser>(), dict)).Returns(res);
+        _mockModuleService.Setup(x => x.EvaluateDocument(It.IsAny<DocumentParser>(), dict)).Returns(res);
 
         Assert.AreEqual(_sut.ProcessFile(file, dict), res);
     }

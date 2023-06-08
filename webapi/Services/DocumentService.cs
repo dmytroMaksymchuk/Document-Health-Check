@@ -73,11 +73,11 @@ public class DocumentService
         }
 
         Type parserType = _acceptedFileTypes.GetValueOrDefault(file.ContentType);
-        AbstractDocumentParser parser;
+        DocumentParser parser;
         try
         {
             string documentType = GetDocumentType(file);
-            parser = (AbstractDocumentParser) Activator.CreateInstance(parserType, file, documentType);
+            parser = (DocumentParser) Activator.CreateInstance(parserType, file, documentType);
         } catch (Exception ex)
         {
             throw new NotSupportedException("No compatible parser found", ex.InnerException);

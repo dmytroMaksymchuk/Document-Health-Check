@@ -30,7 +30,7 @@ public class ReadabilityModuleTests
         Mock<ReadabilityModule> module = new Mock<ReadabilityModule>() { CallBase = true };
         Mock<ReadabilityModel> model = new Mock<ReadabilityModel>();
         Mock<IFormFile> file = new Mock<IFormFile>();
-        Mock<AbstractDocumentParser> parser = new Mock<AbstractDocumentParser>(file.Object, "");
+        Mock<DocumentParser> parser = new Mock<DocumentParser>(file.Object, "");
         module.Object.Model = model.Object;
 
         Tensor t = tensor(new[] { 0.00001f, 0.00001f , 0.0002f, 000000.2f, 0.15865431f, 0.13213f});
@@ -60,7 +60,7 @@ public class ReadabilityModuleTests
         Mock<ReadabilityModule> module = new Mock<ReadabilityModule>() { CallBase = true };
         Mock<ReadabilityModel> model = new Mock<ReadabilityModel>();
         Mock<IFormFile> file = new Mock<IFormFile>();
-        Mock<AbstractDocumentParser> parser = new Mock<AbstractDocumentParser>(file.Object, "");
+        Mock<DocumentParser> parser = new Mock<DocumentParser>(file.Object, "");
         module.Object.Model = model.Object;
 
         Tensor t = tensor(new[] { 0.1f, 0.33f, 0.44f });
