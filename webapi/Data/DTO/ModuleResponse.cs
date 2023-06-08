@@ -37,7 +37,22 @@ public class ModuleResponse
     {
         Name = name;
         Score = score;
+        Response = null;
         SubModules = new List<ModuleResponse>();
+    }
+
+    /// <summary>
+    /// Constructor for a moduleResponse with a given list of submodules
+    /// </summary>
+    /// <param name="name">The name of the moduleResponse</param>
+    /// <param name="score">The score of the parameter that the moduleResponse describes</param>
+    /// <param name="subModules">The list of submodules</param>
+    public ModuleResponse(string name, decimal score, List<ModuleResponse> subModules)
+    {
+        Name = name;
+        Score = score;
+        Response = null;
+        SubModules = subModules;
     }
 
     /// <summary>

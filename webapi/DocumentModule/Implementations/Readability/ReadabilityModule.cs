@@ -79,6 +79,7 @@ public partial class ReadabilityModule : AbstractTorchSharpModule
             score = 0;
         }
 
+
         var htmlBuilder = new HtmlContentBuilder();
         var stringWriter = new StringWriter();
         htmlBuilder.AppendFormat("<h1>Try the following to improve:</h1><div>{0}</div>", "get good");
