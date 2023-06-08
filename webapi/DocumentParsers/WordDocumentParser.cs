@@ -7,6 +7,7 @@ namespace webapi.DocumentParsers;
 /// <summary>
 /// Specific documentParser for Microsoft Word documents (.docx) 
 /// </summary>
+[Attributes.DocumentParser("application/vnd.openxmlformats-officedocument.wordprocessingml.document")]
 public class WordDocumentParser : DocumentParser
 {
 
@@ -14,11 +15,6 @@ public class WordDocumentParser : DocumentParser
     /// OpenXML representation of the to be parsed word file
     /// </summary>
     private readonly WordprocessingDocument _file;
-
-    /// <summary>
-    /// Content type of the FormFile for Microsoft Word documents
-    /// </summary>
-    public override string FileContentType { get; }= "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
     /// <summary>
     /// Constructor for the parser for Microsoft word documents making the document able to be parsed by openXML

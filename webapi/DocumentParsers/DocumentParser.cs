@@ -1,3 +1,6 @@
+using java.io;
+using webapi.Attributes;
+
 namespace webapi.DocumentParsers;
 
 /// <summary>
@@ -19,18 +22,22 @@ public abstract class DocumentParser
     /// </summary>
     private string DocumentType { get; }
 
-    /// <summary>
-    /// The file content type which can be parsed with the parser
-    /// </summary>
-    public abstract string FileContentType { get; }
 
     /// <summary>
-    /// Constructor for parsers, where the file is already included for all specific parsers
+    /// Constructor for parsers, where the file is already included for all specific parsers.
+    /// DocumentParsers need to implement a DocumentParser attribute, which is forced by this constructor
     /// </summary>
     /// <param name="file">The file that will be parsed</param>
     /// <param name="documentType">The string identifier of the type of the document</param>
-    protected DocumentParser(IFormFile file, string documentType) 
+    /// <exception cref="InvalidClassException">When a DocumentParser class does not implement the attribute</exception>
+    protected DocumentParser(IFormFile file, string documentType)
     {
+        Type type = GetType();
+        if (type.IsDefined(typeof(DocumentParserAttribute), false) == false)
+        {
+            throw new InvalidClassException(type.FullName + " Does not have the correct DocumentParser annotation");
+        }
+
         this._file = file;
         this.DocumentType = documentType;
     }

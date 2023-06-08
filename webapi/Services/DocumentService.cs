@@ -1,4 +1,6 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Reflection;
+using System.Text.RegularExpressions;
+using webapi.Attributes;
 using webapi.Data.DTO;
 using webapi.DocumentModule;
 using webapi.DocumentParsers;
@@ -20,10 +22,7 @@ public class DocumentService
     /// <summary>
     /// Dictionary holding all supported fileTypes and their parser
     /// </summary>
-    private static readonly Dictionary<string, Type> AcceptedFileTypes = new()
-    {
-        { "application/vnd.openxmlformats-officedocument.wordprocessingml.document", typeof(WordDocumentParser) } // .docx
-    };
+    private readonly Dictionary<string, Type> _acceptedFileTypes;
 
     /// <summary>
     /// Constructor for this service
@@ -32,6 +31,31 @@ public class DocumentService
     public DocumentService(ModuleService moduleService)
     {
         _moduleService = moduleService;
+        _acceptedFileTypes = GetParsers();
+    }
+
+    /// <summary>
+    /// Gets all the supported documentParsers on startup of the application and puts the
+    /// specific contentType and the the Type of the parser in a dictionary for fast access
+    /// </summary>
+    /// <returns>The dictionary of the contentType and and the Tpe of the associated parser class</returns>
+    private Dictionary<string, Type> GetParsers()
+    {
+        Dictionary<string, Type> result = new Dictionary<string, Type>();
+
+        foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            foreach (Type type in assembly.GetTypes())
+            {
+                var attributes = (DocumentParserAttribute[]) type.GetCustomAttributes(typeof(DocumentParserAttribute), false);
+                if (attributes != null && attributes.Length > 0)
+                {
+                    result.Add(attributes[0].FileContentType, type);
+                }
+            }
+        }
+
+        return result;
     }
 
     /// <summary>
@@ -44,13 +68,12 @@ public class DocumentService
     /// <exception cref="NotSupportedException">When no parser could be found for the given document type</exception>
     public virtual ModuleResponse ProcessFile(IFormFile file, Dictionary<string, decimal> moduleWeights)
     {
-        if (!(AcceptedFileTypes.ContainsKey(file.ContentType)))
+        if (!_acceptedFileTypes.ContainsKey(file.ContentType))
         {
-            // TODO more descriptive error messages
-            throw new UnsupportedFileTypeException("Filetype not supported. Recieved: " + file.ContentType);
+            throw new UnsupportedFileTypeException(file.ContentType + " file type is not supported");
         }
 
-        Type parserType = AcceptedFileTypes.GetValueOrDefault(file.ContentType);
+        Type parserType = _acceptedFileTypes.GetValueOrDefault(file.ContentType);
         DocumentParser parser;
         try
         {
