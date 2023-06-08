@@ -209,7 +209,7 @@ public class ModuleServiceTests
             Headers = new HeaderDictionary(),
             ContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         };
-        DocumentParser parser = new WordDocumentParser(file, "");
+        AbstractDocumentParser parser = new WordAbstractDocumentParser(file, "");
 
         Dictionary<string, decimal> dict = new()
         {

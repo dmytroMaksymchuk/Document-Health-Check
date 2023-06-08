@@ -42,7 +42,7 @@ public class FormalStyleModule : IModule
     /// <param name="parser">The parser holding the document</param>
     /// <returns>A moduleResponse specifying the score of the the formal style of the
     /// given document</returns>
-    public ModuleResponse Evaluate(DocumentParser parser)
+    public ModuleResponse Evaluate(AbstractDocumentParser parser)
     {
         float score = 0.0f;
         var paragraphs = parser.GetParagraphs();

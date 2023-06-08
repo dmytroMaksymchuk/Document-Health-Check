@@ -54,7 +54,7 @@ public abstract class AbstractTorchSharpModule : IModule
     /// </summary>
     /// <param name="parser">The document parser that holds all the possible types of input</param>
     /// <returns>A moduleResponse with the name of the metric and its score and other subMetrics</returns>
-    public abstract ModuleResponse Evaluate(DocumentParser parser);
+    public abstract ModuleResponse Evaluate(AbstractDocumentParser parser);
 
     /// <summary>
     /// Method for training the machine learning model

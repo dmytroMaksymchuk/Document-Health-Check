@@ -1,7 +1,7 @@
 ﻿namespace webapi.Attributes;
 
 /// <summary>
-/// Attribute for indicating that a class is a DocumentParser for a
+/// Attribute for indicating that a class is a AbstractDocumentParser for a
 /// specified contentType
 /// </summary>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct, Inherited = false)]

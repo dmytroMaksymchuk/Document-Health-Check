@@ -49,7 +49,7 @@ public class DuplicationDetectionModule : IModule
     /// </summary>
     /// <param name="parser">The parser that hold the to be evaluated document</param>
     /// <returns>A moduleResponse indicating how much duplication is present in the document</returns>
-    public ModuleResponse Evaluate(DocumentParser parser)
+    public ModuleResponse Evaluate(AbstractDocumentParser parser)
     {
         var paragraphs = parser.GetParagraphs();
         double score = 0.0;

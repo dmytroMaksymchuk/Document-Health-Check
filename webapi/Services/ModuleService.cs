@@ -128,7 +128,7 @@ public class ModuleService
     /// <param name="moduleWeights">The modules that need to be selected and their weights</param>
     /// <returns>A ModuleResponse holding the total score and the scores and metrics for
     /// all modules used for evaluating the document</returns>
-    public virtual ModuleResponse EvaluateDocument(DocumentParser parser, Dictionary<string, decimal> moduleWeights)
+    public virtual ModuleResponse EvaluateDocument(AbstractDocumentParser parser, Dictionary<string, decimal> moduleWeights)
     {
         List<(IModule, decimal)> modules = SelectModules(moduleWeights);
         IEnumerable<(ModuleResponse, decimal)> results = modules.Select(x => (x.Item1.Evaluate(parser), x.Item2));
