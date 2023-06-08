@@ -5,14 +5,28 @@ import App from './App';
 import SelectModules from './SelectModules';
 import reportWebVitals from './reportWebVitals';
 import { QueryClient, QueryClientProvider } from 'react-query';
+import ShowFeedback from './ShowFeedback';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 const queryClient = new QueryClient();
 
+const testArg = [
+  {
+    moduleName: "Readability",
+    score: 100,
+    feedback: "Feadback points ondddddddddddddddd readddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddabilityqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+  },
+  {
+    moduleName: "Duplication",
+    score: 12,
+    feedback: "<p><b>this is parsed HTML</b></p>"
+  }
+]
+
 root.render(
   <QueryClientProvider client={queryClient}>
   <React.StrictMode>
-    <App />
+    <ShowFeedback feedback={testArg} finalScore="100"/>
   </React.StrictMode>
   </QueryClientProvider>
 );
