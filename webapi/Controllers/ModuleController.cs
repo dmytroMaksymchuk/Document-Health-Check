@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using webapi.Exceptions.ExceptionFilters;
 using webapi.Services;
 
 namespace webapi.Controllers;
@@ -8,6 +9,7 @@ namespace webapi.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/[Controller]")]
+[UncaughtExceptionFilter]
 public class ModuleController : ControllerBase
 {
 
