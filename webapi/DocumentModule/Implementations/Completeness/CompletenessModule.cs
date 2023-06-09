@@ -1,6 +1,8 @@
 ﻿using DocumentFormat.OpenXml.Office2021.Drawing.Livefeed;
 using System.Linq;
+using System.Text.Encodings.Web;
 using java.awt;
+using Microsoft.AspNetCore.Html;
 using Microsoft.Identity.Json.Schema;
 using Microsoft.Identity.Json.Utilities;
 using webapi.Data.DTO;
@@ -61,23 +63,24 @@ namespace webapi.DocumentModule.Implementations.Completeness
         {
             var metaData = doc.GetTitlePageMetaData();
             var documentHistory = doc.GetDocumentHistoryTable();
+            string feedback = "";
             double score = 0;
             
             if(metaData.ElementAt(0).StartsWith("Version:") && metaData.ElementAt(1).StartsWith("Status:") &&
                metaData.ElementAt(2).StartsWith("Approver:") && metaData.ElementAt(3).StartsWith("Author:")) 
                 score += 10;
             else {
-                //TODO Feedback
+                feedback += "Title page data is not in the correct format. \n Should be: Version: x.x, Status: x, Approver: x, Author: x \n";
             }
 
-            score += CheckDocumentHistory(documentHistory);
+            score += CheckDocumentHistory(documentHistory, ref feedback);
             var latestVersion = GetLastVersionFromHistory(documentHistory);
 
             foreach (var data in metaData)
             {
                 if (data.StartsWith("Version:"))
                 {
-                    score += CheckVersion(data, latestVersion);
+                    score += CheckVersion(data, latestVersion, ref feedback);
 
                 }
                 else if (data.StartsWith("Status:"))
@@ -85,40 +88,53 @@ namespace webapi.DocumentModule.Implementations.Completeness
                     var status = data[7..];
                     if (status == null)
                     {
-                        //TODO feedback
+                        feedback += "Status is not set. \n";
                         continue;
                     }
                     score += 5;
 
-                    if (status == "Final") score += 15;
-                    //TODO check if status 
+                    switch (status)
+                    {
+                        case "Final":
+                            score += 15;
+                            break;
+                        case "Draft":
+                            score += 5;
+                            break;
+                        default:
+                            feedback += "Status is not set to Final or Draft. \n";
+                            break;
+                    } 
                 }
                 else if (data.StartsWith("Approver:"))
                 {
                     var approver = data[9..];
                     if (approver != null) score += 10;
-                    else //TODO feedback
-                        continue;
+                    else feedback += "Approver is not set. \n";
                 }
                 else if (data.StartsWith("Author"))
                 {
                     var author = data[7..];
                     if (author != null) score += 10;
-                    else //TODO feedback
-                        continue;
+                    else feedback += "Author is not set. \n";
                 }
             }
             
-            return new ModuleResponse("MetaData", new decimal(score)); 
+            var htmlBuilder = new HtmlContentBuilder();
+            var stringWriter = new StringWriter();
+            htmlBuilder.AppendFormat("<h1>Try the following to improve:</h1><div>{0}</div>", feedback);
+            htmlBuilder.WriteTo(stringWriter, HtmlEncoder.Default);
+            
+            return new ModuleResponse("MetaData", new decimal(score), null, stringWriter.ToString()); 
         }
 
-        private double CheckVersion(string data, double latestVersion)
+        private double CheckVersion(string data, double latestVersion, ref string feedback)
         {
             double score = 0;
             var version = data[8..];
             if (version == null)
             {
-                //TODO feedback
+                feedback += "Version is not set. \n";
                 return score;
             }
             score += 5;
@@ -132,24 +148,24 @@ namespace webapi.DocumentModule.Implementations.Completeness
             catch (Exception e)
             {
                 versionNumber = -1;
-                //TODO feedback
+                feedback += "Version is not a number. \n";
             }
 
             if (versionNumber >= 1) score += 5;
             else
             {
-                //TODO feedback
+               feedback += "Version is not greater than 1. \n";
             }
             if (versionNumber == latestVersion) score += 10;
             else
             {
-                //TODO feedback
+                feedback += "Version does not match the latest version in document history. \n";
             }
 
             return score;
         }
 
-        private double CheckDocumentHistory(List<IEnumerable<string>> table)
+        private double CheckDocumentHistory(List<IEnumerable<string>> table, ref string feedback)
         {
             double score = 0;
             if(table == null || table.Count == 0) return score;
@@ -158,18 +174,14 @@ namespace webapi.DocumentModule.Implementations.Completeness
                table[0].ElementAt(2).StartsWith("Author") && table[0].ElementAt(3).StartsWith("Status") &&
                table[0].ElementAt(4).StartsWith("Comment")) score += 15;
             else {
-                //TODO Feedback
+                feedback += "Document history table is not in the correct format. \n Should be: Version, Date, Author, Status, Comment \n";
             }
 
             for (int i = 1; i < table.Count; i++)
             {
-                if (table[i].ElementAt(4) == null)
-                {
-                    //TODO feedback
-                    return score;
-                }
-
-                
+                if (table[i].ElementAt(4) != null) continue;
+                feedback += "Comment is not set in line" + i + "\n";
+                return score;
             }
 
             score += 15;
