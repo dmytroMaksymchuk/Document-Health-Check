@@ -72,9 +72,9 @@ const App = () => {
 
 
     return (
-        <div className="h-100">
-            <Navbar/>
-            <StartPage/>
+        <div className="">
+            <Navbar />
+            <Progress/>
         </div>
     );
     

@@ -3,25 +3,25 @@ import { Button, message, Steps, theme } from 'antd';
 import { useState } from 'react';
 import StartPage from '../StartPage/index';
 
-const steps = [
-    {
-        title: 'Upload document',
-        content: <StartPage />,
-    },
-    {
-        title: 'Select criteria to evaluate on',
-        content: 'Second-content',
-    },
-    {
-        title: 'Receive score',
-        content: 'Last-content',
-    },
-];
-
 const Progress = () => {
 
     const { token } = theme.useToken();
     const [current, setCurrent] = useState(0);
+
+    const steps = [
+        {
+            title: 'Upload document',
+            content: <StartPage nextPage={() => next()} />,
+        },
+        {
+            title: 'Select criteria to evaluate on',
+            content: 'Second-content',
+        },
+        {
+            title: 'Receive score',
+            content: 'Last-content',
+        },
+    ];
 
     const next = () => {
         setCurrent(current + 1);
@@ -36,47 +36,15 @@ const Progress = () => {
         title: item.title,
     }));
 
-    const contentStyle = {
-        lineHeight: '260px',
-        textAlign: 'center',
-        color: token.colorTextTertiary,
-        backgroundColor: token.colorFillAlter,
-        borderRadius: token.borderRadiusLG,
-        border: `1px dashed ${token.colorBorder}`,
-        marginTop: 16,
-    };
-
     return (
-        <>
-            <Steps current={current} items={items} />
-            <div style={contentStyle}>{steps[current].content}</div>
-            <div
-                style={{
-                    marginTop: 24,
-                }}
-            >
-                {current < steps.length - 1 && (
-                    <Button type="primary" onClick={() => next()}>
-                        Next
-                    </Button>
-                )}
-                {current === steps.length - 1 && (
-                    <Button type="primary" onClick={() => message.success('Processing complete!')}>
-                        Done
-                    </Button>
-                )}
-                {current > 0 && (
-                    <Button
-                        style={{
-                            margin: '0 8px',
-                        }}
-                        onClick={() => prev()}
-                    >
-                        Previous
-                    </Button>
-                )}
+        <div className="container-lg justify-content-center">
+            <div className="row mt-5">
+                <Steps current={current} items={items} className="col" />
             </div>
-        </>
+            <div className="row pageContent">
+                <div className="col">{steps[current].content}</div>
+            </div>
+        </div>
     );
 };
 

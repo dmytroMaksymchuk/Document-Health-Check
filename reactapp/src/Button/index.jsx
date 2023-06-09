@@ -10,10 +10,12 @@ const buttonStyle = {
     fontSize: '20px'
 }
 
-const PrimaryButton = () => {
+const PrimaryButton = (props) => {
 
     const [loadings, setLoadings] = useState([]);
     const enterLoading = (index) => {
+        props.nextPage()
+
         setLoadings((prevLoadings) => {
             const newLoadings = [...prevLoadings];
             newLoadings[index] = true;
