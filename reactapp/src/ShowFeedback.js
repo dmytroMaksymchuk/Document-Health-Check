@@ -10,6 +10,7 @@ const ShowFeedback = (props) => {
 
     const [feedback, setFeedback] = useState([])
     const  [finalScore, setFinalScore] = useState([])
+    
     // Update when props changes
     useEffect(() => {
         let feedbackItems = []

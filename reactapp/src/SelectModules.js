@@ -1,6 +1,7 @@
 import React, {useState, useEffect} from 'react';
 import {useQuery} from 'react-query'
 import './SelectModules.css'
+import ModuleFormField from './ModuleFormField';
 const SelectModules = () => {
 
     const modules = useQuery(
@@ -15,6 +16,9 @@ const SelectModules = () => {
           const data = await response.json();
           return data;
         },
+        {
+          retry: false
+        }
       );
 
     if (modules.isLoading) {
@@ -41,8 +45,8 @@ const SelectModules = () => {
             tuples.push({ name, checked, weight });
           }
         }
-
         console.log(tuples);
+        return tuples;
       };
     
     return (
@@ -52,11 +56,7 @@ const SelectModules = () => {
             </div>
             <form id="submitForm" onSubmit={handleSubmit}>
           {modules.data.map((module) => (
-            <div key={module.name} className="module-container">
-              <input type="checkbox" id={module.name} name={module.name} value={module.name} className="round-checkbox"/>
-              <label htmlFor={module.name} className="module-label">{module.name}</label>
-              <input type="number" id={module.name + '-value'} name={module.name + '-value'} className="module-input"></input>
-            </div>
+            <ModuleFormField module={module}/>
           ))}
           </form>
         </div>
