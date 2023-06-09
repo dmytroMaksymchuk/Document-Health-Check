@@ -5,6 +5,7 @@ using CsvHelper;
 using CsvHelper.Configuration;
 using Microsoft.AspNetCore.Html;
 using TorchSharp;
+using webapi.Attributes;
 using webapi.Data.DTO;
 using webapi.Data.Entities;
 using webapi.DocumentModule.AbstractModules.TorchSharp;
@@ -21,12 +22,15 @@ namespace webapi.DocumentModule.Implementations.Readability;
 /// The farther the difficulty level is off from the recommended level, the
 /// lower the final score gets 
 /// </summary>
-public partial class ReadabilityModule : AbstractTorchSharpModule
+[DocumentModule]
+public class ReadabilityModule : AbstractTorchSharpModule
 {
-    /// <summary>
-    /// Name of the Readability module
-    /// </summary>
+  
+    /// <inheritdoc />
     public override string Name { get; } = "Readability";
+
+    /// <inheritdoc />
+    public override List<string> AcceptedDocumentTypes { get; } = new() {"ALL"};
 
     /// <summary>
     /// Path to the machine learning model for assessing readability

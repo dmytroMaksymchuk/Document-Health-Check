@@ -26,11 +26,11 @@ public class ModuleController : ControllerBase
     }
 
     /// <summary>
-    /// Endpoint to get all available modules
+    /// Endpoint to get all modules
     /// </summary>
-    /// <returns>A list of all available modules</returns>
+    /// <returns>A list of all modules</returns>
     [HttpGet]
-    public ActionResult GetModules()
+    public ActionResult GetAllModules()
     {
         return StatusCode(StatusCodes.Status200OK, _moduleService.AvailableModules);
     }

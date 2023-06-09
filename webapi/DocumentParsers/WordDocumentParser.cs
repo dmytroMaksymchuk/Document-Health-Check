@@ -1,5 +1,6 @@
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
+using webapi.Attributes;
 using webapi.Exceptions;
 
 namespace webapi.DocumentParsers;
@@ -7,6 +8,7 @@ namespace webapi.DocumentParsers;
 /// <summary>
 /// Specific documentParser for Microsoft Word documents (.docx) 
 /// </summary>
+[FileParser("application/vnd.openxmlformats-officedocument.wordprocessingml.document")]
 public class WordDocumentParser : DocumentParser
 {
 
@@ -16,17 +18,13 @@ public class WordDocumentParser : DocumentParser
     private readonly WordprocessingDocument _file;
 
     /// <summary>
-    /// Content type of the FormFile for Microsoft Word documents
-    /// </summary>
-    public override string DocumentContentType { get; }= "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-
-    /// <summary>
     /// Constructor for the parser for Microsoft word documents making the document able to be parsed by openXML
     /// </summary>
     /// <param name="file">The Word document to be parsed</param>
+    /// <param name="documentType">`The documentType of the document</param>
     /// <exception cref="UnsupportedFileTypeException">When the given file is not a word document</exception>
     /// <exception cref="CorruptedFileException">When the given file is corrupted</exception>
-    public WordDocumentParser(IFormFile file) : base(file) 
+    public WordDocumentParser(IFormFile file, string documentType) : base(file, documentType) 
     {
         if (System.IO.Path.GetExtension(file.FileName) != ".docx")
         {
