@@ -11,15 +11,22 @@ namespace webapi.DocumentModule.Implementations.Completeness
     public class CompletenessModule : IModule
     {
         public string Name => "Completeness";
-        public string duplicationScriptPath => "./DocumentModule/Implementations/DuplicationDetection/PythonModel/evaluate.py";
-        public float similarity_threshold = 0.4f;
+        public IConfiguration documentProperties;
+        public readonly string duplicationScriptPath = "./DocumentModule/Implementations/DuplicationDetection/PythonModel/evaluate.py";
+        public readonly float similarity_threshold = 0.4f;
+
+        public CompletenessModule()
+        {
+            this.documentProperties = new ConfigurationBuilder()
+            .AddJsonFile("./Data/documentproperties.json", optional: true, reloadOnChange: true)
+            .Build();
+        }
 
         public ModuleResponse Evaluate(DocumentParser doc)
         {
-            String[] expectedHeadings = new String[] { "Architectural aims and framework", "Architectural model", "Use case view", "Logical view",
-            "Process view", "Implementation view", "Deployment view", "Data view", "Security view", "3rd Party Components"};
-
-            IEnumerable<String> headings = doc.GetHeadingsWithLevel(0).Concat(doc.GetHeadingsWithLevel(1)); 
+            string[] expectedHeadings = documentProperties.GetSection("O500").Get<string[]>();
+            string[] foundHeadings = doc.GetHeadingsWithLevel(0).Concat(doc.GetHeadingsWithLevel(1)).ToArray();
+            
             List<string> forFeedback = new List<string>();
             float score = 0;
 
@@ -28,7 +35,7 @@ namespace webapi.DocumentModule.Implementations.Completeness
             foreach (String expectedHeading in expectedHeadings)
             {
                 float max_similarity = -1;
-                foreach (string heading in headings)
+                foreach (string heading in foundHeadings)
                 {
                     SimilarityDTO d = process.Interact<SimilarityDTO>(expectedHeading, heading);
                            
