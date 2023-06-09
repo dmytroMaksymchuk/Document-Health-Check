@@ -1,7 +1,7 @@
 import React from 'react';
 import icon from './plus-icon.png';
 import { message, Upload } from 'antd';
-import { textStyle } from '../Utils/text.js';
+import '../Utils/text.css';
 
 const { Dragger } = Upload;
 
@@ -29,7 +29,7 @@ const props = {
 
 const draggerStyle = {
     width: '600px',
-    height: '300px',
+    height: '200px',
     border: '2px dashed #040038',
     padding: '22px',
 };
@@ -40,7 +40,7 @@ const DragDropFile = () => (
         <p className="plus-icon">
             <img src={icon} />
         </p>
-        <p style={textStyle} className="ant-upload-text"> drag & drop or click to upload your file here </p>
+        <p id = "textStyle" className="ant-upload-text"> drag & drop or click to upload your file here </p>
     </Dragger>
 );
 

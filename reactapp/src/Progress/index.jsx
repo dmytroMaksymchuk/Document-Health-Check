@@ -1,12 +1,12 @@
 import React from 'react';
-
 import { Button, message, Steps, theme } from 'antd';
 import { useState } from 'react';
+import StartPage from '../StartPage/index';
 
 const steps = [
     {
         title: 'Upload document',
-        content: 'First-content',// <StartPage />
+        content: <StartPage />,
     },
     {
         title: 'Select criteria to evaluate on',

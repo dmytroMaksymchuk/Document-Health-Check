@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import parse from 'html-react-parser'
 import DragDropFile from "./DragDropFile"
 import Progress from "./Progress"
+import StartPage from './StartPage/index';
+import Navbar from './Navbar/index';
 
 const App = () => {
 
@@ -70,28 +72,9 @@ const App = () => {
 
 
     return (
-        <div>
-            <div>
-                <h1>Available Modules</h1>
-                <h4>{error}</h4>
-                <ul>
-                    {modules.map((module) => <li>{module.name}</li>)}
-                </ul>
-            </div>
-            <div id = "divRead">
-                <form onSubmit={handleSubmit}>
-                    <input type="file" name="file" required/>
-                    <input type="text" name="module1" placeholder="Module name" required/>
-                    <input type="number" name="weight1" placeholder="Module weight" required/>
-                    <button type="Submit" className="btn btn-primary">Send</button>
-                </form>
-            </div>
-            <div>
-                {moduleResponse}
-            </div>
-            <br/>
-            <DragDropFile />
-            
+        <div className="h-100">
+            <Navbar/>
+            <StartPage/>
         </div>
     );
     
