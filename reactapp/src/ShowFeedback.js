@@ -9,7 +9,7 @@ import './ShowFeedback.css'
 const ShowFeedback = (props) => {
 
     const [feedback, setFeedback] = useState([])
-
+    const  [finalScore, setFinalScore] = useState([])
     // Update when props changes
     useEffect(() => {
         let feedbackItems = []
@@ -27,6 +27,7 @@ const ShowFeedback = (props) => {
                 })
         }
         setFeedback(feedbackItems)
+        setFinalScore(props.finalScore)
     },
     [props])
 
@@ -37,7 +38,7 @@ const ShowFeedback = (props) => {
             <Collapse items={feedback} defaultActiveKey={['1']}></Collapse>
             <div className='final-score'>
                 <span className='moduleName'>Final score</span>
-                <div className="f-score-pos">{props.finalScore}</div>
+                <div className="f-score-pos">{finalScore}</div>
             </div>
           </div>
         </div>
