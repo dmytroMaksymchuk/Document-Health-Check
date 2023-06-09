@@ -2,7 +2,7 @@ namespace webapi.Exceptions;
 
 /// <summary>
 /// Exception class for when a given weight for a module to evaluate a document is negative or higher than 100
-/// </summary>
+/// </summaryAbstractCustomException
 public class IllegalWeightException : Exception
 {
 

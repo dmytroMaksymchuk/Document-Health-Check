@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using webapi.Data.DTO;
+using webapi.Exceptions;
 using webapi.Exceptions.ExceptionFilters;
 using webapi.Services;
 
@@ -34,7 +36,14 @@ public class ModuleController : ControllerBase
     [HttpGet]
     public ActionResult GetAllModules()
     {
-        return StatusCode(StatusCodes.Status200OK, _moduleService.AvailableModules);
+        try
+        {
+            return StatusCode(StatusCodes.Status200OK, _moduleService.AvailableModules);
+        }
+        catch (AbstractCustomException ex)
+        {
+            return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
+        }
     }
 
 }

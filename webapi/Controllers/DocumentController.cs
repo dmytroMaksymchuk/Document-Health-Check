@@ -55,7 +55,7 @@ public class DocumentController : ControllerBase
         try
         {
             score = _documentService.ProcessFile(file, moduleWeights);
-        } catch (Exception ex)
+        } catch (AbstractCustomException ex)
         {
             return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
         }
@@ -77,6 +77,14 @@ public class DocumentController : ControllerBase
     [HttpPost("available")]
     public ActionResult GetAvailableModules(IFormFile file)
     {
-        return StatusCode(StatusCodes.Status200OK, _documentService.FindAvailableModules(file));
+        try
+        {
+            return StatusCode(StatusCodes.Status200OK, _documentService.FindAvailableModules(file));
+        }
+        catch (AbstractCustomException ex)
+        {
+            return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
+        }
+        
     }
 }
