@@ -59,5 +59,13 @@ public abstract class DocumentParser
     /// <returns>A list of keyValue pairs where all the text in a document is stored as plain text with its key being the original type</returns>
     public abstract IEnumerable<KeyValuePair<string, string>> JustText();
     
+    /// <summary>
+    /// Get the title page meta-data
+    /// </summary>
+    /// <returns>A list of table fields - Version, Status, Approver, Author</returns>
+    public abstract IEnumerable<string> GetTitlePageMetaData();
+    
+    public abstract List<IEnumerable<string>> GetDocumentHistoryTable();
+    
     //TODO: add more methods here
 }

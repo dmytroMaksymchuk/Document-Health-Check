@@ -1,59 +1,94 @@
-import React, { Component } from 'react';
+import React, { useState, useEffect } from 'react';
+import parse from 'html-react-parser'
+const App = () => {
 
-export default class App extends Component {
-    static displayName = App.name;
+    const [modules, setModules] = useState([])
+    const [error, setError] = useState([])
+    const [moduleResponse, setModuleResponse] = useState([])
 
-    constructor(props) {
-        super(props);
-        this.state = { forecasts: [], loading: true };
+    useEffect(() => {
+        setError(null);
+        setModuleResponse(null);
+        fetch('/api/module', {
+            method: 'GET'
+        }).then(res => res.json())
+          .then(data => {setModules(data)});
+    }, [])
+
+    const handleError = (res) => {
+       let status = res.status
+       if (status !== 200) {
+        res.text().then((err) => setError(err))
+       } else {
+        setError(null);
+        return res.json()
+       }
     }
 
-    componentDidMount() {
-        this.populateWeatherData();
+    const resetHooks = () => {
+        setError(null);
+        setModuleResponse(null);
+    }
+    const handleBody = (data) => {
+        if (data === undefined) {
+            return
+        }
+        let subModules = data['subModules']
+        for (const a of subModules) {
+            if (a['response'] !== null)
+                setModuleResponse(parse(a['response']))
+        }
     }
 
-    static renderForecastsTable(forecasts) {
-        return (
-            <table className='table table-striped' aria-labelledby="tabelLabel">
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Temp. (C)</th>
-                        <th>Temp. (F)</th>
-                        <th>Summary</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {forecasts.map(forecast =>
-                        <tr key={forecast.date}>
-                            <td>{forecast.date}</td>
-                            <td>{forecast.temperatureC}</td>
-                            <td>{forecast.temperatureF}</td>
-                            <td>{forecast.summary}</td>
-                        </tr>
-                    )}
-                </tbody>
-            </table>
-        );
+    const handleSubmit = (event) => {
+        event.preventDefault();
+        
+        // Reset hook variables
+        resetHooks();
+
+        let body = new FormData()
+        let file = event.target.file.files[0];
+        
+        let weight1 = event.target.weight1.value;
+        let module1 = event.target.module1.value;
+
+        let moduleWeights = {}
+        moduleWeights[module1] = weight1;
+        
+        body.set('file', file);
+        body.set('moduleWeights', JSON.stringify(moduleWeights));
+
+        fetch('/api/document', {
+            method: 'POST',
+            body: body
+        }).then((res) => handleError(res))
+          .then((res) => handleBody(res));
     }
 
-    render() {
-        let contents = this.state.loading
-            ? <p><em>Loading... Please refresh once the ASP.NET backend has started. See <a href="https://aka.ms/jspsintegrationreact">https://aka.ms/jspsintegrationreact</a> for more details.</em></p>
-            : App.renderForecastsTable(this.state.forecasts);
 
-        return (
+    return (
+        <div>
             <div>
-                <h1 id="tabelLabel" >Weather forecast</h1>
-                <p>This component demonstrates fetching data from the server.</p>
-                {contents}
+                <h1>Available Modules</h1>
+                <h4>{error}</h4>
+                <ul>
+                    {modules.map((module) => <li>{module.name}</li>)}
+                </ul>
             </div>
-        );
-    }
-
-    async populateWeatherData() {
-        const response = await fetch('weatherforecast');
-        const data = await response.json();
-        this.setState({ forecasts: data, loading: false });
-    }
+            <div id = "divRead">
+                <form onSubmit={handleSubmit}>
+                    <input type="file" name="file" required/>
+                    <input type="text" name="module1" placeholder="Module name" required/>
+                    <input type="number" name="weight1" placeholder="Module weight" required/>
+                    <button type="Submit">Send</button>
+                </form>
+            </div>
+            <div>
+                {moduleResponse}
+            </div>
+        </div>
+    );
+    
 }
+
+export default App
