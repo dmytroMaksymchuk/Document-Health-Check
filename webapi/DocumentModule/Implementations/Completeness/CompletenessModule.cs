@@ -1,10 +1,12 @@
 ﻿using DocumentFormat.OpenXml.Office2021.Drawing.Livefeed;
 using System.Linq;
 using System.Text.Encodings.Web;
+using ikvm.extensions;
 using java.awt;
 using Microsoft.AspNetCore.Html;
 using Microsoft.Identity.Json.Schema;
 using Microsoft.Identity.Json.Utilities;
+using Microsoft.IdentityModel.Tokens;
 using webapi.Data.DTO;
 using webapi.DocumentModule.Implementations.DuplicationDetection;
 using webapi.DocumentModule.Implementations.FormalStyle.PythonModel;
@@ -80,8 +82,8 @@ namespace webapi.DocumentModule.Implementations.Completeness
             var documentHistory = doc.GetDocumentHistoryTable();
             string feedback = "";
             double score = 0;
-            
-            if(metaData.ElementAt(0).StartsWith("Version:") && metaData.ElementAt(1).StartsWith("Status:") &&
+         
+            if (metaData!= null && metaData.ElementAt(0).StartsWith("Version:") && metaData.ElementAt(1).StartsWith("Status:") &&
                metaData.ElementAt(2).StartsWith("Approver:") && metaData.ElementAt(3).StartsWith("Author:")) 
                 score += 10;
             else {
@@ -101,7 +103,7 @@ namespace webapi.DocumentModule.Implementations.Completeness
                 else if (data.StartsWith("Status:"))
                 {
                     var status = data[7..];
-                    if (status == null)
+                    if (status.isEmpty())
                     {
                         feedback += "Status is not set. \n";
                         continue;
@@ -124,13 +126,13 @@ namespace webapi.DocumentModule.Implementations.Completeness
                 else if (data.StartsWith("Approver:"))
                 {
                     var approver = data[9..];
-                    if (approver != null) score += 10;
+                    if (!approver.isEmpty()) score += 10;
                     else feedback += "Approver is not set. \n";
                 }
-                else if (data.StartsWith("Author"))
+                else if (data.StartsWith("Author:"))
                 {
                     var author = data[7..];
-                    if (author != null) score += 10;
+                    if (!author.isEmpty()) score += 10;
                     else feedback += "Author is not set. \n";
                 }
             }
@@ -146,7 +148,7 @@ namespace webapi.DocumentModule.Implementations.Completeness
         {
             double score = 0;
             var version = data[8..];
-            if (version == null)
+            if (version.isEmpty())
             {
                 feedback += "Version is not set. \n";
                 return score;
@@ -161,8 +163,8 @@ namespace webapi.DocumentModule.Implementations.Completeness
             }
             catch (Exception e)
             {
-                versionNumber = -1;
                 feedback += "Version is not a number. \n";
+                return score;
             }
 
             if (versionNumber >= 1) score += 5;
