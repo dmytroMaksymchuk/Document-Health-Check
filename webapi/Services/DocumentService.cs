@@ -46,7 +46,7 @@ public class DocumentService
         {
             foreach (Type type in assembly.GetTypes())
             {
-                var attributes = (DocumentParserAttribute[]) type.GetCustomAttributes(typeof(DocumentParserAttribute), false);
+                var attributes = (FileParserAttribute[]) type.GetCustomAttributes(typeof(FileParserAttribute), false);
                 if (attributes != null && attributes.Length > 0)
                 {
                     result.Add(attributes[0].FileContentType, type);

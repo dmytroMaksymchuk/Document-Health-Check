@@ -5,7 +5,7 @@
 /// specified contentType
 /// </summary>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct, Inherited = false)]
-public class DocumentParserAttribute : Attribute
+public class FileParserAttribute : Attribute
 {
     /// <summary>
     /// The contentType the parser accepts
@@ -16,7 +16,7 @@ public class DocumentParserAttribute : Attribute
     /// Creates an attribute for a documentParser class
     /// </summary>
     /// <param name="fileContentType">The contentType the parser accepts</param>
-    public DocumentParserAttribute(string fileContentType)
+    public FileParserAttribute(string fileContentType)
     {
         FileContentType = fileContentType;
     }

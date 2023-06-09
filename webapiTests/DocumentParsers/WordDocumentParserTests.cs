@@ -9,7 +9,8 @@ namespace webapiTests.DocumentParsers;
 [TestClass]
 public class WordDocumentParserTests
 {
-        
+
+    private const string CorruptDocxPath = "../../../DocumentParsers/TestFiles/corrupt.docx";
     private const string ValidDocxPath = "../../../DocumentParsers/TestFiles/valid.docx";
     private const string ComplexDocxPath = "../../../DocumentParsers/TestFiles/complex.docx";
     private const string NumberedListDocxPath = "../../../DocumentParsers/TestFiles/numberedList.docx";
@@ -27,12 +28,19 @@ public class WordDocumentParserTests
         Assert.AreEqual("This is the second paragraph.", paragraphs[1]);
         Assert.AreEqual("This is the third paragraph.", paragraphs[2]);
     }
+
     [TestMethod]
     public void TestInvalidFileType()
     {
         using var stream = new FileStream(InvalidFileTypePath, FileMode.Open);
         var file = new FormFile(stream, 0, stream.Length, null, Path.GetFileName(InvalidFileTypePath));
         Assert.ThrowsException<UnsupportedFileTypeException>(() => new WordDocumentParser(file, ""));
+    }
+
+    [TestMethod]
+    public void TestCorruptFile()
+    {
+        using var stream = new FileStream(InvalidFileTypePath, FileMode.Open);
     }
 
     [TestMethod]

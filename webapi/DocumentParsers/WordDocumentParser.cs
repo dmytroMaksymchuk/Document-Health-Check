@@ -1,5 +1,6 @@
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
+using webapi.Attributes;
 using webapi.Exceptions;
 
 namespace webapi.DocumentParsers;
@@ -7,7 +8,7 @@ namespace webapi.DocumentParsers;
 /// <summary>
 /// Specific documentParser for Microsoft Word documents (.docx) 
 /// </summary>
-[Attributes.DocumentParser("application/vnd.openxmlformats-officedocument.wordprocessingml.document")]
+[FileParser("application/vnd.openxmlformats-officedocument.wordprocessingml.document")]
 public class WordDocumentParser : DocumentParser
 {
 
