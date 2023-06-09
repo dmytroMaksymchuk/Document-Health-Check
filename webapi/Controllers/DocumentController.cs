@@ -55,7 +55,7 @@ public class DocumentController : ControllerBase
         try
         {
             score = _documentService.ProcessFile(file, moduleWeights);
-        } catch (AbstractCustomException ex)
+        } catch (ApiException ex)
         {
             return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
         }
@@ -81,7 +81,7 @@ public class DocumentController : ControllerBase
         {
             return StatusCode(StatusCodes.Status200OK, _documentService.FindAvailableModules(file));
         }
-        catch (AbstractCustomException ex)
+        catch (ApiException ex)
         {
             return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
         }

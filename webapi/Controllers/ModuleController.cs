@@ -40,7 +40,7 @@ public class ModuleController : ControllerBase
         {
             return StatusCode(StatusCodes.Status200OK, _moduleService.AvailableModules);
         }
-        catch (AbstractCustomException ex)
+        catch (ApiException ex)
         {
             return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
         }
