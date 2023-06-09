@@ -12,10 +12,12 @@ namespace webapi.DocumentModule.AbstractModules.TorchSharp;
 public abstract class AbstractTorchSharpModule : IModule
 {
 
-    /// <summary>
-    /// Name of the module
-    /// </summary>
+    /// <inheritdoc />
     public abstract string Name { get; }
+
+    /// <inheritdoc />
+    public abstract List<string> AcceptedDocumentTypes { get; }
+
 
     /// <summary>
     /// Path of where the machine learning model that is used by the module is located
@@ -42,9 +44,9 @@ public abstract class AbstractTorchSharpModule : IModule
     }
 
     /// <summary>
-    /// 
+    /// Getter for the machine learning model
     /// </summary>
-    /// <returns></returns>
+    /// <returns>The machine learning model</returns>
     public abstract nn.Module<Tensor, Tensor> GetModel();
 
     /// <summary>

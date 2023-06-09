@@ -33,4 +33,4 @@ test:
     reports:
       coverage_report:
         coverage_format: cobertura
-        path: ./Cobertura.xml
+        path: webapiTests/TestResults/*/coverage.cobertura.xml

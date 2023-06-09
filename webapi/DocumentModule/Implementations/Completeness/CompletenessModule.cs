@@ -19,6 +19,9 @@ namespace webapi.DocumentModule.Implementations.Completeness
     public class CompletenessModule : IModule
     {
         public string Name => "Completeness";
+
+        public List<string> AcceptedDocumentTypes => new() { "ALL" };
+
         public IConfiguration documentProperties;
         public readonly string duplicationScriptPath = "./DocumentModule/Implementations/DuplicationDetection/PythonModel/evaluate.py";
         public readonly float similarity_threshold = 0.4f;

@@ -1,28 +1,53 @@
-﻿using com.sun.xml.@internal.ws.wsdl.writer.document;
+﻿using webapi.Attributes;
 using webapi.Data.DTO;
 using webapi.DocumentModule.Implementations.FormalStyle.PythonModel;
 using webapi.DocumentParsers;
 using webapi.Python;
-using Exception = System.Exception;
 
 namespace webapi.DocumentModule.Implementations.FormalStyle;
 
+/// <summary>
+/// Module to evaluate a document on how formal the style of the written text is and
+/// how consistent that style stays in the whole document.
+/// The module does this by using a machine learning model that rewrites the document
+/// in a formal style. The closer the rewritten document is to the original the higher
+/// the final score will be. Conversely the more changes were made (deletions, added
+/// words, changed sentence structures) the final lower the score becomes.
+/// </summary>
+[DocumentModule]
 public class FormalStyleModule : IModule
 {
+    /// <inheritdoc />
     public string Name { get; } = "FormalStyle";
 
+    private const string EvaluateScriptPath = "./DocumentModule/Implementations/FormalStyle/PythonModel/formalize.py";
+
+    /// <inheritdoc />
+    public List<string> AcceptedDocumentTypes { get; } = new() {"ALL"};
+
+    /// <summary>
+    /// Constructor for the formalStyleModule
+    /// </summary>
+    public FormalStyleModule() : base() {
+        
+    }
+
+    /// <summary>
+    /// Evaluates the given document on how consistent and formal the written style is
+    /// </summary>
+    /// <param name="parser">The parser holding the document</param>
+    /// <returns>A moduleResponse specifying the score of the the formal style of the
+    /// given document</returns>
     public ModuleResponse Evaluate(DocumentParser parser)
     {
         float score = 0.0f;
         var paragraphs = parser.GetParagraphs();
-        string path = "./DocumentModule/Implementations/FormalStyle/PythonModel/formalize.py";
-    
         if(!paragraphs.Any())
         {
             return new ModuleResponse("formal style", new decimal(0.0));
         }
 
-        using PythonProcess p = PythonProcess.createProcess(path);
+        using PythonProcess p = PythonProcess.createProcess(EvaluateScriptPath);
         p.Start();
         for (int i = 0; i < paragraphs.Count(); i++)
         {
@@ -31,10 +56,15 @@ public class FormalStyleModule : IModule
             Score s = p.Interact<Score>(par1);
             score += s.score;
         }
+
         var finalScore = (score / paragraphs.Count()) * 10;
         return new ModuleResponse(this.Name, new decimal(finalScore));
     }
 
+    /// <summary>
+    /// The used machine learning model for this module is not able to be trained
+    /// at the moment.
+    /// </summary>
     public void Train()
     {
         // Fine tuning could be done here

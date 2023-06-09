@@ -1,28 +1,55 @@
-﻿using Newtonsoft.Json;
+﻿using webapi.Attributes;
 using webapi.Data.DTO;
 using webapi.DocumentParsers;
 using webapi.Python;
-using static TorchSharp.torch;
-using static TorchSharp.torch.nn;
 
 namespace webapi.DocumentModule.Implementations.DuplicationDetection;
 
+/// <summary>
+/// Module to evaluate a document on how much duplication is present in
+/// the written text.
+/// Duplication may mean that it is an exact copy, but duplication might
+/// also be semantic duplication where the pieces of text are not exactly
+/// the same, but describe the same concept or subject that was already
+/// written about earlier. The more duplication is found, the worse the
+/// score gets.
+/// </summary>
+[DocumentModule]
 public class DuplicationDetectionModule : IModule
 {
-    private Dictionary<string, int> vocab;
-        private Tensor batchX;
-        private Tensor batchY;
+    /// <summary>
+    /// Path to the python script for evaluating the document on the duplication criteria
+    /// </summary>
+    private const string EvaluateScriptPath = "./DocumentModule/Implementations/DuplicationDetection/PythonModel/evaluate.py";
 
+    /// <summary>
+    /// Path to the python script for training the machine learning model
+    /// </summary>
+    private const string TrainScriptPath = "./DocumentModule/Implementations/DuplicationDetection/PythonModel/train.py";
+
+    /// <inheritdoc />
     public string Name { get; } = "Duplication Detection";
-    
+    /// <inheritdoc />
+    public List<string> AcceptedDocumentTypes { get; } = new() {"ALL"};
+
+    /// <summary>
+    /// Constructor for the duplication module
+    /// </summary>
+    public DuplicationDetectionModule() : base() {
+    }
+
+    /// <summary>
+    /// Evaluates the given document on the duplication criteria
+    /// </summary>
+    /// <param name="parser">The parser that hold the to be evaluated document</param>
+    /// <returns>A moduleResponse indicating how much duplication is present in the document</returns>
     public ModuleResponse Evaluate(DocumentParser parser)
     {
         var paragraphs = parser.GetParagraphs();
-        string path = "./DocumentModule/Implementations/DuplicationDetection/PythonModel/evaluate.py";
         double score = 0.0;
         int n = paragraphs.Count();
 
-        using PythonProcess process = PythonProcess.createProcess(path);
+        using PythonProcess process = PythonProcess.createProcess(EvaluateScriptPath);
         process.Start();
         for (int i = 0; i < n; i++)
         {
@@ -32,8 +59,6 @@ public class DuplicationDetectionModule : IModule
                 var par2 = paragraphs.ElementAt(j);
 
                 score += process.Interact<SimilarityDTO>(par1, par2).similarity;
-
-                //Console.WriteLine(score);
             }
         }
 
@@ -42,12 +67,12 @@ public class DuplicationDetectionModule : IModule
 
         return new ModuleResponse(this.Name, new decimal(mapScore));
     }
-
+    /// <summary>
+    /// Trains the machine learning model for a specified dataset
+    /// </summary>
     public void Train()
     {
         using PythonProcess process = PythonProcess.createProcess("./DocumentModule/Implementations/DuplicationDetection/PythonModel/train.py");
         process.Start().Wait();
-        
-        //Console.WriteLine("Trained Word2vec");
     }
 }
