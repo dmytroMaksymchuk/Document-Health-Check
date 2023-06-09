@@ -1,4 +1,5 @@
 using System.Reflection;
+using webapi.Exceptions.ExceptionFilters;
 using webapi.Services;
 
 namespace webapi;
@@ -27,7 +28,10 @@ class Program
             builder.Services.AddSingleton<ModuleService>();
             builder.Services.AddSingleton<PythonScriptService>();
 
-            builder.Services.AddControllers();
+            builder.Services.AddControllers(options =>
+            {
+                options.Filters.Add<UncaughtExceptionFilter>(); // Register the filter
+            });
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen((c) =>
@@ -42,9 +46,6 @@ class Program
                 c.IncludeXmlComments(xmlPath);
             });
             
-            // Add beans
-            builder.Services.AddTransient<DocumentService>();
-            builder.Services.AddTransient<ModuleService>();
 
             var app = builder.Build();
 
@@ -54,6 +55,7 @@ class Program
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
+
 
             app.UseHttpsRedirection();
 
