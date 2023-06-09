@@ -9,7 +9,8 @@ namespace webapiTests.DocumentParsers;
 [TestClass]
 public class WordDocumentParserTests
 {
-        
+
+    private const string CorruptDocxPath = "../../../DocumentParsers/TestFiles/corrupt.docx";
     private const string ValidDocxPath = "../../../DocumentParsers/TestFiles/valid.docx";
     private const string ComplexDocxPath = "../../../DocumentParsers/TestFiles/complex.docx";
     private const string NumberedListDocxPath = "../../../DocumentParsers/TestFiles/numberedList.docx";
@@ -20,19 +21,26 @@ public class WordDocumentParserTests
     {
         using var stream = new FileStream(ValidDocxPath, FileMode.Open);
         var file = new FormFile(stream, 0, stream.Length, null, Path.GetFileName(ValidDocxPath));
-        var featureExtractor = new WordDocumentParser(file);
+        var featureExtractor = new WordDocumentParser(file, "");
         var paragraphs = featureExtractor.GetParagraphs().ToList();
         Assert.AreEqual(3, paragraphs.Count);
         Assert.AreEqual("This is the first paragraph.", paragraphs[0]);
         Assert.AreEqual("This is the second paragraph.", paragraphs[1]);
         Assert.AreEqual("This is the third paragraph.", paragraphs[2]);
     }
+
     [TestMethod]
     public void TestInvalidFileType()
     {
         using var stream = new FileStream(InvalidFileTypePath, FileMode.Open);
         var file = new FormFile(stream, 0, stream.Length, null, Path.GetFileName(InvalidFileTypePath));
-        Assert.ThrowsException<UnsupportedFileTypeException>(() => new WordDocumentParser(file));
+        Assert.ThrowsException<UnsupportedFileTypeException>(() => new WordDocumentParser(file, ""));
+    }
+
+    [TestMethod]
+    public void TestCorruptFile()
+    {
+        using var stream = new FileStream(InvalidFileTypePath, FileMode.Open);
     }
 
     [TestMethod]
@@ -40,7 +48,7 @@ public class WordDocumentParserTests
     {
         using var stream = new FileStream(ComplexDocxPath, FileMode.Open);
         var file = new FormFile(stream, 0, stream.Length, null, Path.GetFileName(ComplexDocxPath));
-        var parser = new WordDocumentParser(file);
+        var parser = new WordDocumentParser(file, "");
 
         IEnumerable<KeyValuePair<string, string>> elements = parser.JustText();
         Assert.IsTrue(elements.Any(x => x.Key.StartsWith("list")));
@@ -51,7 +59,7 @@ public class WordDocumentParserTests
     {
         using var stream = new FileStream(ComplexDocxPath, FileMode.Open);
         var file = new FormFile(stream, 0, stream.Length, null, Path.GetFileName(ComplexDocxPath));
-        var parser = new WordDocumentParser(file);
+        var parser = new WordDocumentParser(file, "");
 
         IEnumerable<KeyValuePair<string, string>> elements = parser.JustText();
         Assert.AreEqual(elements.Count(x => x.Key.StartsWith("list")), 6);
@@ -62,7 +70,7 @@ public class WordDocumentParserTests
     {
         using var stream = new FileStream(NumberedListDocxPath, FileMode.Open);
         var file = new FormFile(stream, 0, stream.Length, null, Path.GetFileName(NumberedListDocxPath));
-        var parser = new WordDocumentParser(file);
+        var parser = new WordDocumentParser(file, "");
 
         IEnumerable<KeyValuePair<string, string>> elements = parser.JustText().Where(x => x.Key.StartsWith("list"));
 
@@ -77,7 +85,7 @@ public class WordDocumentParserTests
     {
         using var stream = new FileStream(ComplexDocxPath, FileMode.Open);
         var file = new FormFile(stream, 0, stream.Length, null, Path.GetFileName(ComplexDocxPath));
-        var parser = new WordDocumentParser(file);
+        var parser = new WordDocumentParser(file, "");
 
         IEnumerable<KeyValuePair<string, string>> elements = parser.JustText().Where(x => x.Key.StartsWith("list"));
         var expectedKeys = new string[] { "list0", "list1", "list0", "list1", "list1", "list1" };
@@ -93,7 +101,7 @@ public class WordDocumentParserTests
     {
         using var stream = new FileStream(ComplexDocxPath, FileMode.Open);
         var file = new FormFile(stream, 0, stream.Length, null, Path.GetFileName(ComplexDocxPath));
-        var parser = new WordDocumentParser(file);
+        var parser = new WordDocumentParser(file, "");
 
         IEnumerable<KeyValuePair<string, string>> elements = parser.JustText();
         Assert.AreEqual(elements.Where(x => x.Key.StartsWith("heading1")).Select(x => x.Value).First(), "This is heading 1" );
@@ -104,7 +112,7 @@ public class WordDocumentParserTests
     {
         using var stream = new FileStream(ComplexDocxPath, FileMode.Open);
         var file = new FormFile(stream, 0, stream.Length, null, Path.GetFileName(ComplexDocxPath));
-        var parser = new WordDocumentParser(file);
+        var parser = new WordDocumentParser(file, "");
 
         IEnumerable<string> elements = parser.GetHeadings();
         Assert.AreEqual(elements.Count(), 2);
@@ -115,7 +123,7 @@ public class WordDocumentParserTests
     {
         using var stream = new FileStream(ValidDocxPath, FileMode.Open);
         var file = new FormFile(stream, 0, stream.Length, null, Path.GetFileName(ValidDocxPath));
-        var parser = new WordDocumentParser(file);
+        var parser = new WordDocumentParser(file, "");
         var headings = parser.GetHeadings();
         var listItems = parser.JustText().Where(x => x.Key.StartsWith("list"));
 
@@ -128,7 +136,7 @@ public class WordDocumentParserTests
     {
         using var stream = new FileStream(ComplexDocxPath, FileMode.Open);
         var file = new FormFile(stream, 0, stream.Length, null, Path.GetFileName(ComplexDocxPath));
-        var parser = new WordDocumentParser(file);
+        var parser = new WordDocumentParser(file, "");
 
         var p = new Paragraph()
         {
@@ -145,7 +153,7 @@ public class WordDocumentParserTests
     {
         using var stream = new FileStream(ComplexDocxPath, FileMode.Open);
         var file = new FormFile(stream, 0, stream.Length, null, Path.GetFileName(ComplexDocxPath));
-        var parser = new WordDocumentParser(file);
+        var parser = new WordDocumentParser(file, "");
 
         var p = new Paragraph()
         {

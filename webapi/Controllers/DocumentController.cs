@@ -61,4 +61,21 @@ public class DocumentController : ControllerBase
         return StatusCode(StatusCodes.Status200OK, score);
     }
 
+    /// <summary>
+    /// Endpoint for getting all the available modules for a specific document
+    /// </summary>
+    /// <returns>The list of the  available modules for the given document</returns>
+    /// <remarks>
+    /// Perform a sample POST request
+    ///     
+    ///     POST /document
+    ///     
+    /// Upload a correct .docx file
+    /// </remarks>
+    [HttpPost("available")]
+    public ActionResult GetAvailableModules(IFormFile file)
+    {
+        return StatusCode(StatusCodes.Status200OK, _documentService.FindAvailableModules(file));
+    }
+
 }

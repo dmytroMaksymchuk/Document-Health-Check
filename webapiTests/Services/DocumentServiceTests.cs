@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Moq;
 using webapi.Data.DTO;
+using webapi.DocumentModule;
 using webapi.DocumentParsers;
 using webapi.Exceptions;
 using webapi.Services;
@@ -19,6 +20,7 @@ public class DocumentServiceTests
     {
         _mockModuleService = new Mock<ModuleService>();
         _sut = new DocumentService(_mockModuleService.Object);
+        _mockModuleService.Setup(x => x.FindAvailableModules()).Returns(new HashSet<IModule>());
     }
 
     [TestMethod()]
@@ -62,7 +64,7 @@ public class DocumentServiceTests
             _sut.ProcessFile(file, dict);
         });
 
-        Assert.AreEqual(ex.Message, "Filetype not supported. Recieved: application/noDocument");
+        Assert.AreEqual(ex.Message, "application/noDocument file type is not supported");
     }
 
     [TestMethod()]
@@ -84,6 +86,65 @@ public class DocumentServiceTests
         _mockModuleService.Setup(x => x.EvaluateDocument(It.IsAny<DocumentParser>(), dict)).Returns(res);
 
         Assert.AreEqual(_sut.ProcessFile(file, dict), res);
+    }
+
+    [TestMethod()]
+    public void FIndAvailableModulesAllTest()
+    {
+        Mock<IFormFile> file = new Mock<IFormFile>();
+        Mock<IModule> module = new Mock<IModule>();
+        HashSet<IModule> moduleList = new() { module.Object };
+
+        file.Setup(x => x.FileName).Returns("name");
+        _mockModuleService.Setup(x => x.AvailableModules).Returns(moduleList);
+        module.Setup(x => x.AcceptedDocumentTypes).Returns(new List<string>() {"ALL"});
+        module.Setup(x => x.Name).Returns("module");
+
+        List<string> result = _sut.FindAvailableModules(file.Object);
+            
+        Assert.IsNotNull(result);
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual("module", result[0]);
+    }
+
+    [TestMethod()]
+    public void FIndAvailableModulesnNoneTest()
+    {
+        Mock<IFormFile> file = new Mock<IFormFile>();
+        Mock<IModule> module = new Mock<IModule>();
+        HashSet<IModule> moduleList = new() { module.Object };
+
+        file.Setup(x => x.FileName).Returns("name");
+        _mockModuleService.Setup(x => x.AvailableModules).Returns(moduleList);
+        module.Setup(x => x.AcceptedDocumentTypes).Returns(new List<string>() { "123498726391" });
+        module.Setup(x => x.Name).Returns("module");
+
+        List<string> result = _sut.FindAvailableModules(file.Object);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(0, result.Count);
+    }
+
+    [TestMethod()]
+    public void FIndAvailableModulesSpecificTest()
+    {
+        Mock<IFormFile> file = new Mock<IFormFile>();
+        Mock<IModule> module1 = new Mock<IModule>();
+        Mock<IModule> module2 = new Mock<IModule>();
+        HashSet<IModule> moduleList = new() { module1.Object, module2.Object };
+
+        file.Setup(x => x.FileName).Returns("name");
+        _mockModuleService.Setup(x => x.AvailableModules).Returns(moduleList);
+        module1.Setup(x => x.AcceptedDocumentTypes).Returns(new List<string>() { "name" });
+        module1.Setup(x => x.Name).Returns("module1");
+        module2.Setup(x => x.AcceptedDocumentTypes).Returns(new List<string>() { "none" });
+        module2.Setup(x => x.Name).Returns("module2");
+
+        List<string> result = _sut.FindAvailableModules(file.Object);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual("module1", result[0]);
     }
 
 
