@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import parse from 'html-react-parser'
-import DragDropFile from "./DragDropFile"
 import Progress from "./Progress"
-import StartPage from './StartPage/index';
 import Navbar from './Navbar/index';
 
 const App = () => {

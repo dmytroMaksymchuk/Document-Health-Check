@@ -25,6 +25,5 @@
   <ItemGroup>
     <Folder Include="src\Button\" />
     <Folder Include="src\Progress\" />
-    <Folder Include="src\Utils\" />
   </ItemGroup>
 </Project>

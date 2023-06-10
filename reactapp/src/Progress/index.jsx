@@ -1,11 +1,10 @@
 import React from 'react';
-import { Button, message, Steps, theme } from 'antd';
+import { Steps } from 'antd';
 import { useState } from 'react';
 import StartPage from '../StartPage/index';
 
 const Progress = () => {
 
-    const { token } = theme.useToken();
     const [current, setCurrent] = useState(0);
 
     const steps = [
@@ -39,7 +38,7 @@ const Progress = () => {
     return (
         <div className="container-lg justify-content-center">
             <div className="row mt-5">
-                <Steps current={current} items={items} className="col" />
+                <Steps current={current} items={items} className="col"/>
             </div>
             <div className="row pageContent">
                 <div className="col">{steps[current].content}</div>
