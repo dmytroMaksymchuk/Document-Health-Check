@@ -20,17 +20,17 @@ const DragDropFile = () => {
             const formData = new FormData();
             formData.append('file', file);
 
-            const response = await DocumentClient().getDocType(formData);
+            const response = await DocumentClient().checkFileExtension(formData);
 
             if (response.status === 200) {
                 message.success(`${file.name} file uploaded successfully.`);
                 onSuccess(response.data);
             } else {
-                message.error(`${file.name} file upload failed.`);
+                message.error(`${file.name} file upload failed: unsupported file extension.`);
                 onError(new Error('file upload failed'));
             }
         } catch (error) {
-            message.error(`${file.name} file upload failed.`);
+            message.error(`${file.name} file upload failed: unsupported file extension.`);
             onError(new Error(error));
         }
     };
@@ -38,7 +38,6 @@ const DragDropFile = () => {
     const props = {
         name: 'file',
         multiple: false,
-        accept: ".doc,.docx,.xml,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         maxCount: 1,
         customRequest: handleRequest,
         onChange(info) {

@@ -1,15 +1,9 @@
 const DocumentClient = () => {
 
-    let docType = ""
-
-    const setDocType = (type) => {
-        docType = type
-    }
-
-    const getDocType = 
+    const checkFileExtension = 
         async (formData) => {
 
-            const response = fetch("/api/document/available", {
+            const response = fetch("/api/document/checkFileExtension", {
                 method: "POST",
                 body: formData,
             });
@@ -18,7 +12,7 @@ const DocumentClient = () => {
         }
 
     return {
-        getDocType: getDocType
+        checkFileExtension: checkFileExtension
     }
 }
 

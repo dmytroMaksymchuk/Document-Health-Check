@@ -78,4 +78,30 @@ public class DocumentController : ControllerBase
         return StatusCode(StatusCodes.Status200OK, _documentService.FindAvailableModules(file));
     }
 
+    /// <summary>
+    /// Endpoint for checking whether a specific document can be parsed
+    /// </summary>
+    /// <returns> Status code 200 if a parser is found </returns>
+    /// <remarks>
+    /// Perform a sample POST request
+    ///     
+    ///     POST /document
+    ///     
+    /// Upload a file
+    /// </remarks>
+    [HttpPost("checkFileExtension")]
+    public ActionResult CheckFileExtension(IFormFile file)
+    {
+        try
+        {
+            Boolean result = _documentService.CheckDocument(file);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
+        }
+
+        return StatusCode(StatusCodes.Status200OK, true);
+    }
+
 }
