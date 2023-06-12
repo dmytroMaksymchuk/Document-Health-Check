@@ -21,15 +21,16 @@ public class FormalStyleModule : IModule
     public string Name { get; } = "FormalStyle";
 
     private const string EvaluateScriptPath = "./DocumentModule/Implementations/FormalStyle/PythonModel/formalize.py";
-
+    private PythonProcessFactory _processFactory;
     /// <inheritdoc />
     public List<string> AcceptedDocumentTypes { get; } = new() {"ALL"};
 
     /// <summary>
     /// Constructor for the formalStyleModule
     /// </summary>
-    public FormalStyleModule() : base() {
-        
+    public FormalStyleModule(PythonProcessFactory processFactory) : base()
+    {
+        this._processFactory = processFactory;
     }
 
     /// <summary>
@@ -47,7 +48,7 @@ public class FormalStyleModule : IModule
             return new ModuleResponse("formal style", new decimal(0.0));
         }
 
-        using PythonProcess p = PythonProcess.createProcess(EvaluateScriptPath);
+        using PythonProcess p = _processFactory.build(EvaluateScriptPath);
         p.Start();
         for (int i = 0; i < paragraphs.Count(); i++)
         {

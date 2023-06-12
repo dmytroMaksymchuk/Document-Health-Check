@@ -11,6 +11,7 @@ using webapi.Data.Entities;
 using webapi.DocumentModule.AbstractModules.TorchSharp;
 using webapi.DocumentParsers;
 using webapi.FeatureExtractor;
+using webapi.Services;
 using static TorchSharp.torch;
 
 namespace webapi.DocumentModule.Implementations.Readability;
@@ -37,6 +38,7 @@ public class ReadabilityModule : AbstractTorchSharpModule
     /// </summary>
     public override string ModelPath { get; set; } = "./Data/PyTorch/Readability.model.bin";
 
+    public CSVreader _csVreader;
     /// <summary>
     /// Recommended Readability difficulty level
     /// </summary>
@@ -47,12 +49,14 @@ public class ReadabilityModule : AbstractTorchSharpModule
     /// </summary>
     public string TrainingData { get; set; }= "./Data/cear.csv";
 
-    /// <summary>
-    /// Constructor of the readability module
-    /// Follows the same construction as the abstract parent
-    /// </summary>
-    public ReadabilityModule() : base() { }
+    public FeatureExtractorService _featureExtractor;
 
+    public ReadabilityModule(FeatureExtractorService featureExtractor, CSVreader csvReader, ModelLoader modelLoader) : base(modelLoader)
+    {
+        _featureExtractor = featureExtractor;
+        _csVreader = csvReader;
+    }
+    
     /// <summary>
     /// Evaluates the document on the criteria of the readability module
     /// </summary>
@@ -93,7 +97,7 @@ public class ReadabilityModule : AbstractTorchSharpModule
         return new ModuleResponse(Name, new decimal(score), subModule, stringWriter.ToString()); 
     }
 
-    /// <summary>
+    /// <summary> 
     /// Getter for the readability machine learning model
     /// </summary>
     /// <returns></returns>
@@ -111,15 +115,9 @@ public class ReadabilityModule : AbstractTorchSharpModule
         var config = new CsvConfiguration(CultureInfo.InvariantCulture) { Delimiter = ";", MissingFieldFound = null };
 
         int n = 4000;
-        IEnumerable<ReadabilityStatistics> records;
-        using (var streamReader = new StreamReader(TrainingData))
-        {
-            using (var csvReader = new CsvReader(streamReader, config))
-            {
-                records = csvReader.GetRecords<ReadabilityStatistics>().ToList().Take(n);
-            }
-        }
-
+        
+        IEnumerable<ReadabilityStatistics> records = _csVreader.ReadCSV<ReadabilityStatistics>(TrainingData);
+        
         int index = 0;
         Tensor[] x = records.Select(row =>
         {
@@ -205,12 +203,12 @@ public class ReadabilityModule : AbstractTorchSharpModule
     public virtual Tensor TextToTensor(string str)
     {
         return tensor(new[] {
-                FeatureExtractorService.FleschKincaid(str),
-                FeatureExtractorService.GunningFog(str),
-                FeatureExtractorService.ModifierVariety(str),
-                FeatureExtractorService.NonModalVerbsRatio(str),
-                FeatureExtractorService.AgeOfAcquisition(str),
-                FeatureExtractorService.Familiarity(str)
+                _featureExtractor.FleschKincaid(str),
+                _featureExtractor.GunningFog(str),
+                _featureExtractor.ModifierVariety(str),
+                _featureExtractor.NonModalVerbsRatio(str),
+                _featureExtractor.AgeOfAcquisition(str),
+                _featureExtractor.Familiarity(str)
             }, requires_grad: true
         );
     }

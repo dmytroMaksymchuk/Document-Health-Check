@@ -32,11 +32,11 @@ public abstract class AbstractTorchSharpModule : IModule
     /// <summary>
     /// Abstract constructor that automatically loads the machine learning model for the module
     /// </summary>
-    protected AbstractTorchSharpModule()
+    protected AbstractTorchSharpModule(ModelLoader modelLoader)
     {
         try
         {
-            Model = Load();
+            Model = modelLoader.loadModule(GetModel(), ModelPath);
         } catch
         {
             Model = GetModel();
@@ -60,16 +60,7 @@ public abstract class AbstractTorchSharpModule : IModule
     /// Method for training the machine learning model
     /// </summary>
     public abstract void Train();
-
-    /// <summary>
-    /// Loads the machine learning model from the storage location
-    /// </summary>
-    /// <returns>The machine learning model as an object</returns>
-    public nn.Module<Tensor, Tensor> Load()
-    {
-        return (nn.Module<Tensor, Tensor>)GetModel().load(ModelPath);
-    }
-
+    
     /// <summary>
     /// Method for saving the trained model
     /// </summary>

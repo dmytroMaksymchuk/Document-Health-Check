@@ -3,6 +3,8 @@ using Microsoft.OpenApi.Models;
 using webapi.Attributes;
 using webapi.DocumentModule;
 using webapi.Exceptions.ExceptionFilters;
+using webapi.FeatureExtractor;
+using webapi.Python;
 using webapi.Services;
 
 namespace webapi;
@@ -45,7 +47,10 @@ class Program
             AddModules(builder.Services);
             builder.Services.AddSingleton<DocumentService>();
             builder.Services.AddSingleton<ModuleService>();
-
+            builder.Services.AddSingleton<FeatureExtractorService>();
+            builder.Services.AddSingleton<NLPService>();
+            builder.Services.AddSingleton<CSVreader>();
+            
             builder.Services.AddControllers(options =>
             {
                 options.Filters.Add<UncaughtExceptionFilter>(); // Register the filter

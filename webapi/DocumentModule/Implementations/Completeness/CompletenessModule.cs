@@ -21,14 +21,15 @@ namespace webapi.DocumentModule.Implementations.Completeness
         public string Name => "Completeness";
 
         public List<string> AcceptedDocumentTypes => new() { "ALL" };
-
+        private PythonProcessFactory _processFactory;
         public IConfiguration documentProperties;
         public readonly string duplicationScriptPath = "./DocumentModule/Implementations/DuplicationDetection/PythonModel/evaluate.py";
         public readonly float similarity_threshold = 0.4f;
 
-        public CompletenessModule()
+        public CompletenessModule(PythonProcessFactory processFactory, ConfigurationBuilder configurationBuilder)
         {
-            this.documentProperties = new ConfigurationBuilder()
+            this._processFactory = processFactory;
+            this.documentProperties = configurationBuilder
             .AddJsonFile("./Data/documentproperties.json", optional: true, reloadOnChange: true)
             .Build();
         }
@@ -55,7 +56,7 @@ namespace webapi.DocumentModule.Implementations.Completeness
             List<string> forFeedback = new List<string>();
             float score = 0;
 
-            using PythonProcess process = PythonProcess.createProcess(duplicationScriptPath);
+            using PythonProcess process = _processFactory.build(duplicationScriptPath);
             process.Start();
             foreach (String expectedHeading in expectedHeadings)
             {

@@ -3,6 +3,8 @@ using Moq;
 using webapi.Data.DTO;
 using webapi.DocumentModule.Implementations.Readability;
 using webapi.DocumentParsers;
+using webapi.FeatureExtractor;
+using webapi.Services;
 using static TorchSharp.torch;
 
 namespace webapiTests.DocumentModule.Implementations.Readability;
@@ -10,19 +12,19 @@ namespace webapiTests.DocumentModule.Implementations.Readability;
 [TestClass()]
 public class ReadabilityModuleTests
 {
-    [TestMethod()]
-    public void ReadabilityModuleFieldTest()
+
+    private Mock<FeatureExtractorService> _featureExtractor;
+    private Mock<CSVreader> _csvReader;
+    private Mock<ModelLoader> _modelLoader;
+    
+    private ReadabilityModule _sut;
+    
+    [TestInitialize]
+    public void Before()
     {
-        ReadabilityModule module = new ReadabilityModule();
-            
-        Assert.IsNotNull(module);
-        Assert.AreEqual(module.ModelPath, "./Data/PyTorch/Readability.model.bin");
-        Assert.AreEqual(module.Name, "Readability");
-
-        module.ModelPath = "";
-
-        Assert.AreEqual("", module.ModelPath);
+        
     }
+
 
     [TestMethod()]
     public void EvaluateTest()

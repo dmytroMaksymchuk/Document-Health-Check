@@ -7,155 +7,69 @@ using opennlp.tools.postag;
 using opennlp.tools.tokenize;
 using webapi.Data.Entities;
 using webapi.Exceptions;
+using webapi.Services;
 
 namespace webapi.FeatureExtractor;
 
 /// <summary>
 /// Service for extracting features out of document data that can be used to evaluate documents.
 /// </summary>
-public static class FeatureExtractorService
+public class FeatureExtractorService
 
 {
     /// <summary>
     /// Path to the Mrc2 data file holding statistics about words
     /// </summary>
-    private const string Mrc2File = "Data/mrc2.csv";
+    private const string Mrc2FilePath = "Data/mrc2.csv";
+
+    private NLPService? _NLPservice;
+
+    private CSVreader? _csvReader;
 
     /// <summary>
     /// Dictionary holding mappings between a word and its features
     /// </summary>
-    private static Dictionary<string, WordStatistics>? Records { get; set; }
-    
-    /// <summary>
-    /// Tagger for classifying the type of a word
-    /// </summary>
-    private static POSTaggerME? _tagger;
-
-    /// <summary>
-    /// Tokenizer for creating specific tokens out of words to classify them
-    /// </summary>
-    private static Tokenizer? _tokenizer;
+    private Dictionary<string, WordStatistics>? Records { get; set; }
 
     /// <summary>
     /// Set of adverb tokens for the ModVar metric
     /// </summary>
-    private static readonly HashSet<string> Adverbs = new() {"RB", "RBR", "RBS", "WRB"};
+    private readonly HashSet<string> Adverbs = new() {"RB", "RBR", "RBS", "WRB"};
 
     /// <summary>
     /// Set of adjective tokens for the ModVar metric
     /// </summary>
-    private static readonly HashSet<string> Adjectives = new() {"JJ", "JJR", "JJS"};
+    private readonly HashSet<string> Adjectives = new() {"JJ", "JJR", "JJS"};
 
     /// <summary>
     /// Set of non modal verb tokens fo he NonModalVerbsRatio metric
     /// </summary>
-    private static readonly HashSet<string> NonModalVerbs = new() {"VB", "VBD", "VBG", "VBN", "VBP", "VBZ"};
+    private readonly HashSet<string> NonModalVerbs = new() {"VB", "VBD", "VBG", "VBN", "VBP", "VBZ"};
 
-    /// <summary>
-    /// Setter for the records
-    /// </summary>
-    /// <param name="records"></param>
-    public static void SetRecords(Dictionary<string, WordStatistics> records)
+    private IEnumerable<WordStatistics>? _wordStatistics;
+
+    public FeatureExtractorService(NLPService? nlpService, CSVreader? csvReader)
     {
-        Records = records;
+        _NLPservice = nlpService;
+        _csvReader = csvReader;
     }
-
-    /// <summary>
-    /// Getter for the records
-    /// </summary>
-    /// <returns>The records</returns>
-    /// <exception cref="ReadFeatureExtractionException">When the application was not able to read the records</exception>
-    public static Dictionary<string, WordStatistics> GetRecords()
+    private IEnumerable<WordStatistics> GetWordStatistics()
     {
-        if (Records != null)
+        if (_wordStatistics == null)
         {
-            return Records;
+            _wordStatistics = _csvReader.ReadCSV<WordStatistics>(Mrc2FilePath);
         }
-        try
-        {
-            using var streamReader = new StreamReader(Mrc2File);
-            var config = new CsvConfiguration(CultureInfo.InvariantCulture) { Delimiter = ";", Mode=CsvMode.NoEscape, MissingFieldFound = null };
-            List<WordStatistics> records;
-            using (var csvReader = new CsvReader(streamReader, config))
-            {
-                records = csvReader.GetRecords<WordStatistics>().ToList();
-            }
-
-            Dictionary<string, WordStatistics> dictionary = new Dictionary<string, WordStatistics>();
-            foreach (var record in records)
-            {
-                dictionary.TryAdd(record.word, record);
-            }
-
-            return dictionary;
-        }
-        catch (Exception e)
-        {
-            throw new ReadFeatureExtractionException("Could not read the mrc2 dataset", e);
-        }
+        return _wordStatistics;
     }
-    
-    /// <summary>
-    /// Setter fo the tagger
-    /// </summary>
-    /// <param name="tagger"></param>
-    public static void SetTagger(POSTaggerME tagger)
-    {
-        _tagger = tagger;
-    }
-
-    /// <summary>
-    /// Setter for the tokenizer
-    /// </summary>
-    /// <param name="tokenizer"></param>
-    public static void SetTokenizer(Tokenizer tokenizer)
-    {
-        _tokenizer = tokenizer;
-    }
-
-    /// <summary>
-    /// Getter for the tagger
-    /// </summary>
-    /// <returns>The tagger</returns>
-    public static POSTaggerME GetTagger()
-    {
-        if (_tagger != null) {
-            return _tagger;
-        }
-        
-        using InputStream modelIn = new FileInputStream("Data/en-pos-maxent.bin");
-        POSModel model = new POSModel(modelIn);
-        _tagger = new POSTaggerME(model);
-        return _tagger;
-    }
-
-    /// <summary>
-    /// Getter for the tokenizer
-    /// </summary>
-    /// <returns>The tokenizer</returns>
-    public static Tokenizer GetTokenizer()
-    {
-        if (_tokenizer != null)
-        {
-            return _tokenizer;
-        }
-
-        using InputStream modelIn = new FileInputStream("Data/en-token.bin");
-        TokenizerModel model = new TokenizerModel(modelIn);
-        _tokenizer = new TokenizerME(model);
-        return _tokenizer;
-    }
-
     /// <summary>
     /// Creates an array of the words out of a piece of text
     /// </summary>
     /// <param name="text">The text to parse to individual words</param>
     /// <returns>The array of words</returns>
-    public static string[] ToWords(string text)
+    public string[] ToWords(string text)
     {
-        var tokenizer = GetTokenizer();
         Regex regexPunctuation = new Regex(@"\p{P}");
-        return tokenizer.tokenize(regexPunctuation.Replace(text, ""));
+        return _NLPservice.Tokenize(regexPunctuation.Replace(text, ""));
     }
 
     /// <summary>
@@ -164,7 +78,7 @@ public static class FeatureExtractorService
     /// </summary>
     /// <param name="word">The word to process</param>
     /// <returns>The number of syllables in the given word</returns>
-    public static float GetNumberOfSyllablesEnglish(string word)
+    public float GetNumberOfSyllablesEnglish(string word)
     {
         int wordLength = word.Length;
         int syllableCount = 0;
@@ -209,7 +123,7 @@ public static class FeatureExtractorService
     /// </summary>
     /// <param name="text">The text to process</param>
     /// <returns>The FleschKincaid metric for the given text</returns>
-    public static float FleschKincaid(string text)
+    public float FleschKincaid(string text)
     {
         text = text.Replace("\n", "");
         Regex regexSentences = new Regex(@"\.");
@@ -226,15 +140,13 @@ public static class FeatureExtractorService
     /// </summary>
     /// <param name="text">The text to process</param>
     /// <returns>The non modal verbs ratio metric for the given text</returns>
-    public static float NonModalVerbsRatio(string text)
+    public float NonModalVerbsRatio(string text)
     {
         text = text.Replace("\n", "");
-        var tokenizer = GetTokenizer();
-        var tagger = GetTagger();
         string[] words = ToWords(text);
         float numWords = words.Length;
         
-        string[] tags = tagger.tag(tokenizer.tokenize(text));
+        string[] tags = _NLPservice.Tag(_NLPservice.Tokenize(text));
         return tags.Where(x => NonModalVerbs.Contains(x)).ToArray().Length / numWords;
     }
     
@@ -243,7 +155,7 @@ public static class FeatureExtractorService
     /// </summary>
     /// <param name="text">The text to process</param>
     /// <returns>The GunningFog metric for the given text</returns>
-    public static float GunningFog(string text)
+    public float GunningFog(string text)
     {
         text = text.Replace("\n", "");
         Regex regexSentences = new Regex(@"\.");
@@ -260,21 +172,21 @@ public static class FeatureExtractorService
     /// </summary>
     /// <param name="text">The text to process</param>
     /// <returns>The familiarity metric for the given text</returns>
-    public static float Familiarity(string text)
+    public float Familiarity(string text)
     {
         text = text.Replace("\n", "");
         string[] words = ToWords(text);
         float sum = 0;
         float count = 0;
 
-        var records = GetRecords();
+        var records = GetWordStatistics();
 
         foreach (var word in words)
         {
             try
             {
-                var mrc2Entry = (WordStatistics)records.GetValueOrDefault(word.ToUpper(), new WordStatistics());
-                float fam = mrc2Entry.fam;
+                var mrc2Entry = records.FirstOrDefault(x => x.word.ToUpper().Equals(word));
+                float fam = (mrc2Entry == null) ? 0 : mrc2Entry.fam;
                 sum += fam;
                 count += (fam == 0) ? 0 : 1;
             }
@@ -293,21 +205,21 @@ public static class FeatureExtractorService
     /// </summary>
     /// <param name="text">The text to process</param>
     /// <returns>The age of of acquisition metric for the given text</returns>
-    public static float AgeOfAcquisition(string text)
+    public float AgeOfAcquisition(string text)
     {
         text = text.Replace("\n", "");
         string[] words = ToWords(text);
         float sum = 0;
         float count = 0;
 
-        var records = GetRecords();
+        var records = GetWordStatistics();
         
         foreach (var word in words)
         {
             try
             {
-                var mrc2Entry = records.GetValueOrDefault(word.ToUpper(), new WordStatistics());
-                float aoa = mrc2Entry.aoa;
+                var mrc2Entry = records.FirstOrDefault(x => x.word.ToUpper().Equals(word));
+                float aoa = (mrc2Entry == null) ? 0 : mrc2Entry.aoa;
                 sum += aoa;
                 count += (aoa == 0) ? 0 : 1;
             }
@@ -321,12 +233,10 @@ public static class FeatureExtractorService
     /// </summary>
     /// <param name="text">The text to process</param>
     /// <returns>The ModifierVariety metric for the given text</returns>
-    public static float ModifierVariety(string text)
+    public float ModifierVariety(string text)
     {
         text = text.Replace("\n", "");
-        var tokenizer = GetTokenizer();
-        var tagger = GetTagger();
-        string[] tags = tagger.tag(tokenizer.tokenize(text));
+        string[] tags = _NLPservice.Tag(_NLPservice.Tokenize(text));
 
         float count = 0;
         foreach (var tag in tags)
@@ -338,7 +248,7 @@ public static class FeatureExtractorService
         }
         
         Regex regexPunctuation = new Regex(@"\p{P}");
-        float numWords = tokenizer.tokenize(regexPunctuation.Replace(text, "")).Length;
+        float numWords = _NLPservice.Tokenize(regexPunctuation.Replace(text, "")).Length;
         return count / numWords;
     }
 
