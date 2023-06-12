@@ -1,5 +1,6 @@
 import customTheme from './Utils/custom-theme.json';
 import { ConfigProvider } from 'antd';
+import { QueryClient, QueryClientProvider, useQuery } from 'react-query'
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';

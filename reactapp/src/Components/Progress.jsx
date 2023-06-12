@@ -2,6 +2,7 @@ import React from 'react';
 import { Steps } from 'antd';
 import { useState } from 'react';
 import StartPage from './StartPage';
+import ConfigPage from './ConfigPage';
 
 const Progress = () => {
 
@@ -14,7 +15,7 @@ const Progress = () => {
         },
         {
             title: 'Select criteria to evaluate on',
-            content: 'Second-content',
+            content: <ConfigPage/>,
         },
         {
             title: 'Receive score',
