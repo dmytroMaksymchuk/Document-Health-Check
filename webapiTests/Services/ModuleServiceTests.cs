@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
-using Moq;
+﻿using Moq;
 using webapi.Data.DTO;
 using webapi.DocumentModule;
 using webapi.DocumentParsers;
@@ -202,13 +201,8 @@ public class ModuleServiceTests
     [TestMethod()]
     public void EvaluateDocumentWithAllModulesTest()
     {
-        var stream = File.OpenRead("../../../Services/TestFiles/Test.docx");
-        FormFile file = new FormFile(stream, 0, stream.Length, "Test", "Test.docx")
-        {
-            Headers = new HeaderDictionary(),
-            ContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        };
-        DocumentParser parser = new WordDocumentParser(file, "");
+
+        Mock<DocumentParser> parser = new Mock<DocumentParser>(null, "");
 
         Dictionary<string, decimal> dict = new()
         {
@@ -217,18 +211,72 @@ public class ModuleServiceTests
         };
 
         ModuleResponse res = new ModuleResponse("res", new decimal(50));
-        _module1Mock.Setup(x => x.Evaluate(parser)).Returns(res);
-        _module2Mock.Setup(x => x.Evaluate(parser)).Returns(res);
+        _module1Mock.Setup(x => x.Evaluate(parser.Object)).Returns(res);
+        _module2Mock.Setup(x => x.Evaluate(parser.Object)).Returns(res);
 
-        res = _sut.EvaluateDocument(parser, dict);
+        res = _sut.EvaluateDocument(parser.Object, dict);
 
         Assert.IsNotNull(res);
         Assert.IsInstanceOfType(res, typeof(ModuleResponse));
         Assert.AreEqual(res.Name, "Total");
         Assert.AreEqual(res.Score, new decimal(50));
 
-        _module1Mock.Verify(x => x.Evaluate(parser), Times.Once);
-        _module2Mock.Verify(x => x.Evaluate(parser), Times.Once);
+        _module1Mock.Verify(x => x.Evaluate(parser.Object), Times.Once);
+        _module2Mock.Verify(x => x.Evaluate(parser.Object), Times.Once);
+    }
+
+    [TestMethod()]
+    public void EvaluateDocumentModuleAbove100ScoreTest()
+    {
+
+        Mock<DocumentParser> parser = new Mock<DocumentParser>(null, "");
+
+        Dictionary<string, decimal> dict = new()
+        {
+            { "m1", new decimal(80.0) },
+            { "m2", new decimal(20.0) }
+        };
+
+        ModuleResponse res = new ModuleResponse("res", new decimal(101));
+        _module1Mock.Setup(x => x.Evaluate(parser.Object)).Returns(res);
+        _module2Mock.Setup(x => x.Evaluate(parser.Object)).Returns(res);
+
+        res = _sut.EvaluateDocument(parser.Object, dict);
+
+        Assert.IsNotNull(res);
+        Assert.IsInstanceOfType(res, typeof(ModuleResponse));
+        Assert.AreEqual(res.Name, "Total");
+        Assert.AreEqual(res.Score, new decimal(100));
+
+        _module1Mock.Verify(x => x.Evaluate(parser.Object), Times.Once);
+        _module2Mock.Verify(x => x.Evaluate(parser.Object), Times.Once);
+    }
+
+    [TestMethod()]
+    public void EvaluateDocumentModuleUnder0ScoreTest()
+    {
+
+        Mock<DocumentParser> parser = new Mock<DocumentParser>(null, "");
+
+        Dictionary<string, decimal> dict = new()
+        {
+            { "m1", new decimal(80.0) },
+            { "m2", new decimal(20.0) }
+        };
+
+        ModuleResponse res = new ModuleResponse("res", new decimal(-1));
+        _module1Mock.Setup(x => x.Evaluate(parser.Object)).Returns(res);
+        _module2Mock.Setup(x => x.Evaluate(parser.Object)).Returns(res);
+
+        res = _sut.EvaluateDocument(parser.Object, dict);
+
+        Assert.IsNotNull(res);
+        Assert.IsInstanceOfType(res, typeof(ModuleResponse));
+        Assert.AreEqual(res.Name, "Total");
+        Assert.AreEqual(res.Score, new decimal(0));
+
+        _module1Mock.Verify(x => x.Evaluate(parser.Object), Times.Once);
+        _module2Mock.Verify(x => x.Evaluate(parser.Object), Times.Once);
     }
 
     [TestMethod]
