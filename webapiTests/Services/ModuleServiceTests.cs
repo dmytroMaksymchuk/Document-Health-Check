@@ -231,6 +231,31 @@ public class ModuleServiceTests
         _module2Mock.Verify(x => x.Evaluate(parser), Times.Once);
     }
 
+    [TestMethod]
+    public void FindAvailableModulesTest()
+    {
+        List<IModule> modules = new List<IModule>() { _module1Mock.Object, _module2Mock.Object };
+        HashSet<IModule> res = _sut.FindAvailableModules(modules);
+
+        Assert.IsNotNull(res);
+        Assert.IsTrue(res.Contains(_module1Mock.Object));
+    }
+
+    [TestMethod]
+    public void FindAvailableModulesDuplicateNameTest()
+    {
+        _module2Mock.Setup(x => x.Name).Returns("m1");
+        List<IModule> modules = new List<IModule>() { _module1Mock.Object, _module2Mock.Object };
+
+        var ex = Assert.ThrowsException<DuplicateModuleException>(() =>
+        {
+            _sut.FindAvailableModules(modules);
+        });
+
+        Assert.IsNotNull(ex);
+        Assert.AreEqual(ex.Message, "Found multiple modules with the same name");
+    }
+
     [TestMethod()]
     public void TrainAllTest()
     {
