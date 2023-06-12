@@ -10,7 +10,7 @@ namespace webapi.Services
     {
         public CSVreader() { }
 
-        public IEnumerable<T> ReadCSV<T>(string filename)
+        public virtual IEnumerable<T> ReadCSV<T>(string filename)
         {
             try
             {
