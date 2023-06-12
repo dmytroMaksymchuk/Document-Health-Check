@@ -54,7 +54,7 @@ public class DocumentServiceTests
         });
 
         Assert.AreEqual(ex.Message, "No compatible parser found");
-        Assert.AreEqual(ex.InnerException.Message, "Parser could not open the file - x.docx, it is most likely corrupted.");
+        Assert.AreEqual(ex.InnerException.Message, "Parser could not open the file - \"x.docx\", it is most likely corrupted.");
     }
 
     [TestMethod()]
