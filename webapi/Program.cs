@@ -13,10 +13,10 @@ class Program
     {
         if (args.Length > 0 && args[0].Equals("train"))
         {
-            var moduleService = new ModuleService();
+            //var moduleService = new ModuleService();
 
-            var toBeTrained = args.Skip(1).ToList();
-            moduleService.Train(toBeTrained);
+            //var toBeTrained = args.Skip(1).ToList();
+            //moduleService.Train(toBeTrained);
             
             //this field is accessible from anywhere in the application in case information about the context is needed.
             AppContext.SetData("train", true);
@@ -54,11 +54,10 @@ class Program
                 {
                     if (type.GetCustomAttribute<DocumentModuleAttribute>() != null)
                     {
-                        builder.Services.AddSingleton(type);
+                        builder.Services.AddSingleton(typeof(IModule), type);
                     }
                 }
             }
-
 
             var app = builder.Build();
 

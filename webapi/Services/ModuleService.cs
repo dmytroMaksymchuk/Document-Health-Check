@@ -17,6 +17,8 @@ public class ModuleService
     /// </summary>
     public virtual HashSet<IModule> AvailableModules { get; set; }
 
+    private IServiceProvider _serviceProvider;
+
     /// <summary>
     /// constant of 0.01 used as a percentile
     /// </summary>
@@ -26,8 +28,9 @@ public class ModuleService
     /// Constructor for the moduleService
     /// Finds all available modules on startup of the service
     /// </summary>
-    public ModuleService()
+    public ModuleService(IServiceProvider serviceprovider)
     {
+                _serviceProvider = serviceprovider;
         AvailableModules = FindAvailableModules();
     }
 
@@ -41,17 +44,7 @@ public class ModuleService
     {
         HashSet<IModule> result = new HashSet<IModule>();
 
-        foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
-        {
-            foreach (Type type in assembly.GetTypes())
-            {
-                var attributes = (DocumentModuleAttribute[])type.GetCustomAttributes(typeof(DocumentModuleAttribute), false);
-                if (attributes != null && attributes.Length > 0)
-                {
-                    result.Add((IModule) Activator.CreateInstance(type));
-                }
-            }
-        }
+        result = _serviceProvider.GetServices<IModule>().ToHashSet();
 
         if (result.Count != result.Select(x => x.Name).Distinct().Count())
         {
