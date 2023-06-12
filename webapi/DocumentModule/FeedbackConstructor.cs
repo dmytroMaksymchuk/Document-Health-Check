@@ -37,9 +37,26 @@ public class FeedbackConstructor
                 </div>";
         return HandlebarsCompile(source, data);
     }
+    
+    public string ConstructFeedbackReadability(dynamic data)
+    {
+        string source =
+            @"<div class=""entry"">
+                  <h2>Readability feedback</h2>
+                  <h3>Problematic paragraphs: </h3>
+                  <div class=""body"">
+                    <ul class=""par_list"">
+                        {{#each this}}
+                        <li><p>{{@value}}</p> <p>{{@key}}</p> </li>
+                        {{/each}}
+                    </ul>
+                  </div>
+                </div>";
+        return HandlebarsCompile(source, data);
+    }
     private string HandlebarsCompile(string source, dynamic data)
     {
         var template = Handlebars.Compile(source);
-        return template(data).ToString();
+        return template(data).ToString().Replace(System.Environment.NewLine, string.Empty);
     }
 }

@@ -88,7 +88,6 @@ namespace webapi.DocumentModule.Implementations.Completeness
             {
                 feedback = "Error while constructing feedback: \n";
             }
-            feedback = feedback.Replace(System.Environment.NewLine, string.Empty);
 
             return new ModuleResponse("Headings", new decimal(score*100), null, feedback);
         }
@@ -164,7 +163,6 @@ namespace webapi.DocumentModule.Implementations.Completeness
             {
                 feedback = "Error while constructing feedback. \n";
             }
-            feedback = feedback.Replace(System.Environment.NewLine, string.Empty);
 
             return new ModuleResponse("MetaData", new decimal(score), null, feedback); 
         }
