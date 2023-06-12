@@ -53,7 +53,7 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
-      "commandLineArgs": "train Consistency"
+      "commandLineArgs": "train DuplicationDetection"
     }
   }
 }

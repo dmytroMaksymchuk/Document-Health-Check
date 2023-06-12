@@ -1,6 +1,4 @@
-﻿using System.Reflection;
-using webapi.Attributes;
-using webapi.Data.DTO;
+﻿using webapi.Data.DTO;
 using webapi.DocumentModule;
 using webapi.DocumentParsers;
 using webapi.Exceptions;
@@ -17,8 +15,6 @@ public class ModuleService
     /// </summary>
     public virtual HashSet<IModule> AvailableModules { get; set; }
 
-    private IServiceProvider _serviceProvider;
-
     /// <summary>
     /// constant of 0.01 used as a percentile
     /// </summary>
@@ -28,23 +24,21 @@ public class ModuleService
     /// Constructor for the moduleService
     /// Finds all available modules on startup of the service
     /// </summary>
-    public ModuleService(IServiceProvider serviceprovider)
+    public ModuleService(IEnumerable<IModule> modules)
     {
-                _serviceProvider = serviceprovider;
-        AvailableModules = FindAvailableModules();
+        AvailableModules = FindAvailableModules(modules);
     }
 
     /// <summary>
     /// Finds all available modules in the directory via reflection.
     /// A module is a class that implements the IModule interface and has the DocumentModule Attribute
     /// </summary>
+    /// <param name="modules">The modules that were found on startup</param>
     /// <returns>A set of the found modules</returns>
     /// <exception cref="DuplicateModuleException">When two or more modules are found with a duplicate name</exception>
-    public virtual HashSet<IModule> FindAvailableModules()
+    public virtual HashSet<IModule> FindAvailableModules(IEnumerable<IModule> modules)
     {
-        HashSet<IModule> result = new HashSet<IModule>();
-
-        result = _serviceProvider.GetServices<IModule>().ToHashSet();
+        HashSet<IModule> result = modules.ToHashSet();
 
         if (result.Count != result.Select(x => x.Name).Distinct().Count())
         {

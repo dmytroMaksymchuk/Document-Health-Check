@@ -28,7 +28,7 @@ public class DuplicationDetectionModule : IModule
     private const string TrainScriptPath = "./DocumentModule/Implementations/DuplicationDetection/PythonModel/train.py";
 
     /// <inheritdoc />
-    public string Name { get; } = "Duplication Detection";
+    public string Name { get; } = "DuplicationDetection";
     /// <inheritdoc />
     public List<string> AcceptedDocumentTypes { get; } = new() {"ALL"};
 
