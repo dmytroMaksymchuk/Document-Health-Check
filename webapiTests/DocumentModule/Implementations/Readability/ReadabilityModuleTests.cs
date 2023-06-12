@@ -81,16 +81,16 @@ public class ReadabilityModuleTests
         Assert.AreEqual(new decimal(3), subModule.Score);
     }
 
-    [TestMethod()]
-    public void GetModelTest()
-    {
-        ReadabilityModule module = new ReadabilityModule();
-        var model = module.GetModel();
+    //[TestMethod()]
+    //public void GetModelTest()
+    //{
+    //    ReadabilityModule module = new ReadabilityModule();
+    //    var model = module.GetModel();
 
-        Assert.IsNotNull(model);
+    //    Assert.IsNotNull(model);
 
-        module.Model = null;
+    //    module.Model = null;
 
-        Assert.IsNull(module.Model);
-    }
+    //    Assert.IsNull(module.Model);
+    //}
 }

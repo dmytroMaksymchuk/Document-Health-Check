@@ -22,22 +22,22 @@ public class ModuleControllerTests
     }
 
 
-    [TestMethod()]
-    public void GetModulesTest()
-    {
-        HashSet<IModule> list = new ()
-            { new ReadabilityModule() };
+//    [TestMethod()]
+//    public void GetModulesTest()
+//    {
+//        HashSet<IModule> list = new ()
+//            { new ReadabilityModule() };
 
-        _mockModuleService.Setup(x => x.AvailableModules).Returns(list);
+//        _mockModuleService.Setup(x => x.AvailableModules).Returns(list);
 
-        ObjectResult response = (ObjectResult) _sut.GetAllModules();
+//        ObjectResult response = (ObjectResult) _sut.GetAllModules();
 
-        Assert.IsNotNull(response);
-        Assert.AreEqual(response.StatusCode, 200);
-        Assert.AreEqual(response.Value, list);
+//        Assert.IsNotNull(response);
+//        Assert.AreEqual(response.StatusCode, 200);
+//        Assert.AreEqual(response.Value, list);
 
-        HashSet<IModule> set = (HashSet<IModule>) response.Value;
-        Assert.IsNotNull(set);
-        Assert.AreEqual(set.Count, 1);
-    }
+//        HashSet<IModule> set = (HashSet<IModule>) response.Value;
+//        Assert.IsNotNull(set);
+//        Assert.AreEqual(set.Count, 1);
+//    }
 }

@@ -11,7 +11,7 @@ namespace webapiTests.Services;
 [TestClass()]
 public class ModuleServiceTests
 {
-    private Mock<ModuleService> _sut;
+    private ModuleService _sut;
     private Mock<IModule> _module1Mock;
     private Mock<IModule> _module2Mock;
 
@@ -24,19 +24,13 @@ public class ModuleServiceTests
         _module1Mock.Setup(x => x.Name).Returns("m1");
         _module2Mock.Setup(x => x.Name).Returns("m2");
 
-        _sut = new Mock<ModuleService>
-        {
-            CallBase = true
-        };
+        _sut = new ModuleService(new List<IModule>() {_module1Mock.Object, _module2Mock.Object});
 
         HashSet<IModule> set = new HashSet<IModule>
         {
             _module1Mock.Object,
             _module2Mock.Object
         };
-
-        _sut.Setup(x => x.FindAvailableModules()).Returns(set);
-        _sut.Object.AvailableModules = set;
     }
 
     [TestMethod()]
@@ -54,7 +48,7 @@ public class ModuleServiceTests
             (_module2Mock.Object, new decimal(40.0))
         };
 
-        List<(IModule, decimal)> actual = _sut.Object.SelectModules(dict);
+        List<(IModule, decimal)> actual = _sut.SelectModules(dict);
 
         Assert.AreEqual(actual.ToString(), expected.ToString());
         Assert.AreEqual(actual[0].Item2, expected[0].Item2);
@@ -76,7 +70,7 @@ public class ModuleServiceTests
             (_module1Mock.Object, new decimal(100.0)),
         };
 
-        List<(IModule, decimal)> actual = _sut.Object.SelectModules(dict);
+        List<(IModule, decimal)> actual = _sut.SelectModules(dict);
 
         Assert.AreEqual(actual.ToString(), expected.ToString());
         Assert.AreEqual(actual[0].Item2, expected[0].Item2);
@@ -93,7 +87,7 @@ public class ModuleServiceTests
 
         var ex = Assert.ThrowsException<ModuleNotFoundException>(() =>
         {
-            _sut.Object.SelectModules(dict);
+            _sut.SelectModules(dict);
         });
         Assert.AreEqual(ex.Message, "Module with name: 'notFound' was not found");
     }
@@ -109,7 +103,7 @@ public class ModuleServiceTests
 
         var ex = Assert.ThrowsException<ModuleNotFoundException>(() =>
         {
-            _sut.Object.SelectModules(dict);
+            _sut.SelectModules(dict);
         });
         Assert.AreEqual(ex.Message, "Modules with names: [notFound1, notFound2] were not found");
     }
@@ -125,7 +119,7 @@ public class ModuleServiceTests
 
         var ex = Assert.ThrowsException<ModuleNotFoundException>(() =>
         {
-            _sut.Object.SelectModules(dict);
+            _sut.SelectModules(dict);
         });
         Assert.AreEqual(ex.Message, "Module with name: 'notFound' was not found");
     }
@@ -136,7 +130,7 @@ public class ModuleServiceTests
         Dictionary<string, decimal> dict = new Dictionary<string, decimal>();
         var ex = Assert.ThrowsException<EmptyModuleWeightsException>(() =>
         {
-            _sut.Object.SelectModules(dict);
+            _sut.SelectModules(dict);
         });
         Assert.AreEqual(ex.Message, "No modules to evaluate were given");
     }
@@ -152,7 +146,7 @@ public class ModuleServiceTests
 
         var ex = Assert.ThrowsException<IncorrectWeightTotalException>(() =>
         {
-            _sut.Object.SelectModules(dict);
+            _sut.SelectModules(dict);
         });
         Assert.AreEqual(ex.Message, "Weights of all modules do not add up to 100, total was: 104");
     }
@@ -168,7 +162,7 @@ public class ModuleServiceTests
 
         var ex = Assert.ThrowsException<IncorrectWeightTotalException>(() =>
         {
-            _sut.Object.SelectModules(dict);
+            _sut.SelectModules(dict);
         });
         Assert.AreEqual(ex.Message, "Weights of all modules do not add up to 100, total was: 79");
     }
@@ -184,7 +178,7 @@ public class ModuleServiceTests
 
         var ex = Assert.ThrowsException<IllegalWeightException>(() =>
         {
-            _sut.Object.SelectModules(dict);
+            _sut.SelectModules(dict);
         });
         Assert.AreEqual(ex.Message, "Given weight is not allowed: -9");
     }
@@ -200,7 +194,7 @@ public class ModuleServiceTests
 
         var ex = Assert.ThrowsException<IllegalWeightException>(() =>
         {
-            _sut.Object.SelectModules(dict);
+            _sut.SelectModules(dict);
         });
         Assert.AreEqual(ex.Message, "Given weight is not allowed: 120");
     }
@@ -226,7 +220,7 @@ public class ModuleServiceTests
         _module1Mock.Setup(x => x.Evaluate(parser)).Returns(res);
         _module2Mock.Setup(x => x.Evaluate(parser)).Returns(res);
 
-        res = _sut.Object.EvaluateDocument(parser, dict);
+        res = _sut.EvaluateDocument(parser, dict);
 
         Assert.IsNotNull(res);
         Assert.IsInstanceOfType(res, typeof(ModuleResponse));
@@ -246,7 +240,7 @@ public class ModuleServiceTests
             "m2"
         };
 
-        _sut.Object.Train(input);
+        _sut.Train(input);
 
         _module1Mock.Verify(x => x.Train(), Times.Once);
         _module2Mock.Verify(x => x.Train(), Times.Once);
@@ -260,7 +254,7 @@ public class ModuleServiceTests
             "m1"
         };
 
-        _sut.Object.Train(input);
+        _sut.Train(input);
 
         _module1Mock.Verify(x => x.Train(), Times.Once);
         _module2Mock.Verify(x => x.Train(), Times.Never);
