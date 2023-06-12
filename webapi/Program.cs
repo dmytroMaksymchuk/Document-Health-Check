@@ -1,5 +1,6 @@
 using System.Reflection;
 using webapi.Exceptions.ExceptionFilters;
+using webapi.Python;
 using webapi.Services;
 
 namespace webapi;
@@ -26,7 +27,6 @@ class Program
             // Add beans
             builder.Services.AddSingleton<DocumentService>();
             builder.Services.AddSingleton<ModuleService>();
-            builder.Services.AddSingleton<PythonScriptService>();
 
             builder.Services.AddControllers(options =>
             {

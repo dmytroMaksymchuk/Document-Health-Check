@@ -44,6 +44,13 @@ public abstract class DocumentParser
     public abstract IEnumerable<string> GetHeadings();
 
     /// <summary>
+    /// Get a list of all headings with a specific level of indent
+    /// </summary>
+    /// <param name="level"></param>
+    /// <returns></returns>
+    public abstract IEnumerable<string> GetHeadingsWithLevel(int level);
+
+    /// <summary>
     /// Get The first row of the first table in the document
     /// </summary>
     /// <returns>The list of text in the first row in the first table of the document</returns>
@@ -54,6 +61,14 @@ public abstract class DocumentParser
     /// </summary>
     /// <returns>A list of keyValue pairs where all the text in a document is stored as plain text with its key being the original type</returns>
     public abstract IEnumerable<KeyValuePair<string, string>> JustText();
+    
+    /// <summary>
+    /// Get the title page meta-data
+    /// </summary>
+    /// <returns>A list of table fields - Version, Status, Approver, Author</returns>
+    public abstract IEnumerable<string> GetTitlePageMetaData();
+    
+    public abstract List<IEnumerable<string>> GetDocumentHistoryTable();
     
     //TODO: add more methods here
 }

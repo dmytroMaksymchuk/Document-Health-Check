@@ -2,8 +2,7 @@
 using webapi.Data.DTO;
 using webapi.DocumentModule.Implementations.FormalStyle.PythonModel;
 using webapi.DocumentParsers;
-using webapi.Services;
-using Exception = System.Exception;
+using webapi.Python;
 
 namespace webapi.DocumentModule.Implementations.FormalStyle;
 
@@ -18,15 +17,10 @@ namespace webapi.DocumentModule.Implementations.FormalStyle;
 [DocumentModule]
 public class FormalStyleModule : IModule
 {
-    /// <summary>
-    /// The service that handles running python scripts
-    /// </summary>
-    private readonly PythonScriptService _scriptService;
-
-
     /// <inheritdoc />
     public string Name { get; } = "FormalStyle";
 
+    private const string EvaluateScriptPath = "./DocumentModule/Implementations/FormalStyle/PythonModel/formalize.py";
 
     /// <inheritdoc />
     public List<string> AcceptedDocumentTypes { get; } = new() {"ALL"};
@@ -35,7 +29,7 @@ public class FormalStyleModule : IModule
     /// Constructor for the formalStyleModule
     /// </summary>
     public FormalStyleModule() : base() {
-        this._scriptService = new PythonScriptService();
+        
     }
 
     /// <summary>
@@ -48,26 +42,19 @@ public class FormalStyleModule : IModule
     {
         float score = 0.0f;
         var paragraphs = parser.GetParagraphs();
-        string path = "./DocumentModule/Implementations/FormalStyle/PythonModel/formalize.py";
-            
         if(!paragraphs.Any())
         {
             return new ModuleResponse("formal style", new decimal(0.0));
         }
-            
+
+        using PythonProcess p = PythonProcess.createProcess(EvaluateScriptPath);
+        p.Start();
         for (int i = 0; i < paragraphs.Count(); i++)
         {
             var par1 = paragraphs.ElementAt(i);
 
-            try
-            {
-                _scriptService.InvokePythonScript(path, par1);
-                score += _scriptService.GetFromOutput<Score>().score;
-            } catch (Exception e)
-            {
-                Console.WriteLine(e.Message);
-            }
-                
+            Score s = p.Interact<Score>(par1);
+            score += s.score;
         }
 
         var finalScore = (score / paragraphs.Count()) * 10;
