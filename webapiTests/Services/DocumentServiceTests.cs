@@ -14,13 +14,23 @@ public class DocumentServiceTests
 
     private DocumentService _sut;
     private Mock<ModuleService> _mockModuleService;
+    private List<IModule> _moduleList;
+    private HashSet<IModule> _availableModules;
 
-    [TestInitialize()]
+        [TestInitialize()]
     public void Before()
     {
-        _mockModuleService = new Mock<ModuleService>();
+        Mock<IModule> module1Mock = new Mock<IModule>();
+        Mock<IModule> module2Mock = new Mock<IModule>();
+
+        module1Mock.Setup(x => x.Name).Returns("m1");
+        module2Mock.Setup(x => x.Name).Returns("m2");
+        _moduleList = new List<IModule> { module1Mock.Object, module2Mock.Object };
+        _availableModules = _moduleList.ToHashSet();
+
+        _mockModuleService = new Mock<ModuleService>(_moduleList);
         _sut = new DocumentService(_mockModuleService.Object);
-        _mockModuleService.Setup(x => x.FindAvailableModules(null)).Returns(new HashSet<IModule>());
+        _mockModuleService.Setup(x => x.FindAvailableModules(_moduleList)).Returns(_availableModules);
     }
 
     [TestMethod()]

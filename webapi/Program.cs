@@ -4,7 +4,6 @@ using webapi.Attributes;
 using webapi.DocumentModule;
 using webapi.Exceptions.ExceptionFilters;
 using webapi.FeatureExtractor;
-using webapi.Python;
 using webapi.Services;
 
 namespace webapi;
