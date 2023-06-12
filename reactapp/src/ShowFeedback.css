@@ -1,0 +1,59 @@
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  
+  .moduleName {
+    flex-grow: 1;
+  }
+  
+  .score {
+    text-align: right;
+  }
+  
+  .label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  .content {
+    max-width: 100%; /* Set a maximum width for the content */
+    word-break: break-word; /* Allow long words to break and wrap within the accordion */
+    white-space: normal; /* Reset white-space property to allow wrapping */
+  }
+
+  .box-contents {
+    overflow-y: auto; /* Add vertical scrollbar when content exceeds container height */
+    word-wrap: break-word; /* Allow long words to break and wrap within the box */
+  }
+
+  .container {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .accordContainer {
+    width: 400px; /* Set the desired width */
+    padding: 10px;
+    margin-bottom: 10px;
+    overflow-y: auto; /* Add vertical scrollbar when content exceeds container height */
+  }
+  
+  .final-score {
+    border: 1px solid blueviolet; /* Add border to the final div */
+    background-color: blueviolet;
+    flex-grow: 1;
+    color:white;
+    display: flex; /* Add flex display */
+    align-items: left; /* Vertically center the content */
+    justify-content: left; /* Horizontally center the content */
+  }
+
+  .f-score-pos {
+    text-align: right;
+    padding-right: 10px;
+  }
