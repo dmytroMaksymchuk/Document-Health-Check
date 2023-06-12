@@ -3,7 +3,7 @@ namespace webapi.Exceptions;
 /// <summary>
 /// Exception class for when a duplicate module is found when gathering all modules
 /// </summary>
-public class DuplicateModuleException : Exception
+public class DuplicateModuleException : ApiException
 {
 
     /// <summary>

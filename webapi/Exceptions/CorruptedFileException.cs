@@ -3,7 +3,7 @@ namespace webapi.Exceptions;
 /// <summary>
 /// Exception class for when the application tries to parse a document that is corrupted
 /// </summary>
-public class CorruptedFileException : Exception
+public class CorruptedFileException : ApiException
 {
 
     /// <summary>

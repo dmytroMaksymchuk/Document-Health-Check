@@ -1,14 +1,16 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using webapi.Data.DTO;
 using webapi.Data.Transferobjects;
 using webapi.Services;
-
+using webapi.Exceptions.ExceptionFilters;
 namespace webapi.Controllers;
 
 /// <summary>
 /// Controller for all api endpoints that have something to do with handling documents
 /// </summary>
 [ApiController]
+[UncaughtExceptionFilter]
 [Route("api/[Controller]")]
 public class DocumentController : ControllerBase
 {
@@ -53,7 +55,7 @@ public class DocumentController : ControllerBase
         try
         {
             score = _documentService.ProcessFile(file, moduleWeights);
-        } catch (Exception ex)
+        } catch (ApiException ex)
         {
             return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
         }
@@ -75,7 +77,14 @@ public class DocumentController : ControllerBase
     [HttpPost("available")]
     public ActionResult GetAvailableModules(IFormFile file)
     {
-        return StatusCode(StatusCodes.Status200OK, _documentService.FindAvailableModules(file));
+        try
+        {
+            return StatusCode(StatusCodes.Status200OK, _documentService.FindAvailableModules(file));
+        }
+        catch (ApiException ex)
+        {
+            return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
+        }
+        
     }
-
 }

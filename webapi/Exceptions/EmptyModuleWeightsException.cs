@@ -3,7 +3,7 @@ namespace webapi.Exceptions;
 /// <summary>
 /// Exception class for when no module choices were received for evaluating a document
 /// </summary>
-public class EmptyModuleWeightsException : Exception
+public class EmptyModuleWeightsException : ApiException
 {
 
     /// <summary>
