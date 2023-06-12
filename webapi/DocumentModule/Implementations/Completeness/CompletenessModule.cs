@@ -13,9 +13,11 @@ using webapi.DocumentModule.Implementations.FormalStyle.PythonModel;
 using webapi.DocumentParsers;
 using webapi.Python;
 using HandlebarsDotNet;
+using webapi.Attributes;
 
 namespace webapi.DocumentModule.Implementations.Completeness
 {
+    [DocumentModule]
     public class CompletenessModule : IModule
     {
         public string Name => "Completeness";
@@ -76,31 +78,43 @@ namespace webapi.DocumentModule.Implementations.Completeness
 
             score /= expectedHeadings.Length;
 
-            return new ModuleResponse("Headings", new decimal(score*100), null, forFeedback.ToString());
+            FeedbackConstructor feedbackConstructor = new FeedbackConstructor();
+            string feedback = "";
+            try
+            {
+                feedback = feedbackConstructor.ConstructFeedbackHeadingMatching(forFeedback);
+            }
+            catch (Exception e)
+            {
+                feedback = "Error while constructing feedback: \n";
+            }
+            feedback = feedback.Replace(System.Environment.NewLine, string.Empty);
+
+            return new ModuleResponse("Headings", new decimal(score*100), null, feedback);
         }
 
         private ModuleResponse EvaluateMetaData(DocumentParser doc)
         {
             var metaData = doc.GetTitlePageMetaData();
             var documentHistory = doc.GetDocumentHistoryTable();
-            string feedback = "";
+            List<string> feedbackRemarks = new List<string>();
             double score = 0;
          
             if (metaData!= null && metaData.ElementAt(0).StartsWith("Version:") && metaData.ElementAt(1).StartsWith("Status:") &&
                metaData.ElementAt(2).StartsWith("Approver:") && metaData.ElementAt(3).StartsWith("Author:")) 
                 score += 10;
             else {
-                feedback += "Title page data is not in the correct format. \n Should be: Version: x.x, Status: x, Approver: x, Author: x \n";
+                feedbackRemarks.Add("Title page data is not in the correct format. \n Should be: Version: x.x, Status: x, Approver: x, Author: x \n");
             }
 
-            score += CheckDocumentHistory(documentHistory, ref feedback);
+            score += CheckDocumentHistory(documentHistory, ref feedbackRemarks);
             var latestVersion = GetLastVersionFromHistory(documentHistory);
 
             foreach (var data in metaData)
             {
                 if (data.StartsWith("Version:"))
                 {
-                    score += CheckVersion(data, latestVersion, ref feedback);
+                    score += CheckVersion(data, latestVersion, ref feedbackRemarks);
 
                 }
                 else if (data.StartsWith("Status:"))
@@ -108,7 +122,7 @@ namespace webapi.DocumentModule.Implementations.Completeness
                     var status = data[7..];
                     if (status.isEmpty())
                     {
-                        feedback += "Status is not set. \n";
+                        feedbackRemarks.Add("Status is not set. \n");
                         continue;
                     }
                     score += 5;
@@ -122,7 +136,7 @@ namespace webapi.DocumentModule.Implementations.Completeness
                             score += 5;
                             break;
                         default:
-                            feedback += "Status is not set to Final or Draft. \n";
+                            feedbackRemarks.Add("Status is not set to Final or Draft. \n");
                             break;
                     } 
                 }
@@ -130,30 +144,38 @@ namespace webapi.DocumentModule.Implementations.Completeness
                 {
                     var approver = data[9..];
                     if (!approver.isEmpty()) score += 10;
-                    else feedback += "Approver is not set. \n";
+                    else feedbackRemarks.Add("Approver is not set. \n");
                 }
                 else if (data.StartsWith("Author:"))
                 {
                     var author = data[7..];
                     if (!author.isEmpty()) score += 10;
-                    else feedback += "Author is not set. \n";
+                    else feedbackRemarks.Add("Author is not set. \n");
                 }
             }
-            
-            var htmlBuilder = new HtmlContentBuilder();
-            var stringWriter = new StringWriter();
-            htmlBuilder.AppendFormat("<h1>Try the following to improve:</h1><div>{0}</div>", feedback);
-            htmlBuilder.WriteTo(stringWriter, System.Text.Encodings.Web.HtmlEncoder.Default);
-            return new ModuleResponse("MetaData", new decimal(score), null, stringWriter.ToString()); 
+
+            var feedbackConstructor = new FeedbackConstructor();
+            string feedback = "";
+            try
+            {
+                feedback = feedbackConstructor.ConstructFeedbackMetaData(feedbackRemarks);
+            }
+            catch (Exception e)
+            {
+                feedback = "Error while constructing feedback. \n";
+            }
+            feedback = feedback.Replace(System.Environment.NewLine, string.Empty);
+
+            return new ModuleResponse("MetaData", new decimal(score), null, feedback); 
         }
 
-        private double CheckVersion(string data, double latestVersion, ref string feedback)
+        private double CheckVersion(string data, double latestVersion, ref List<string> feedback)
         {
             double score = 0;
             var version = data[8..];
             if (version.isEmpty())
             {
-                feedback += "Version is not set. \n";
+                feedback.Add("Version is not set. \n");
                 return score;
             }
             score += 5;
@@ -166,25 +188,25 @@ namespace webapi.DocumentModule.Implementations.Completeness
             }
             catch (Exception e)
             {
-                feedback += "Version is not a number. \n";
+                feedback.Add("Version is not a number. \n");
                 return score;
             }
 
             if (versionNumber >= 1) score += 5;
             else
             {
-               feedback += "Version is not greater than 1. \n";
+               feedback.Add("Version is not greater than 1. \n");
             }
             if (versionNumber == latestVersion) score += 10;
             else
             {
-                feedback += "Version does not match the latest version in document history. \n";
+                feedback.Add("Version does not match the latest version in document history. \n");
             }
 
             return score;
         }
 
-        private double CheckDocumentHistory(List<IEnumerable<string>> table, ref string feedback)
+        private double CheckDocumentHistory(List<IEnumerable<string>> table, ref List<string> feedback)
         {
             double score = 0;
             if(table == null || table.Count == 0) return score;
@@ -193,13 +215,13 @@ namespace webapi.DocumentModule.Implementations.Completeness
                table[0].ElementAt(2).StartsWith("Author") && table[0].ElementAt(3).StartsWith("Status") &&
                table[0].ElementAt(4).StartsWith("Comment")) score += 15;
             else {
-                feedback += "Document history table is not in the correct format. \n Should be: Version, Date, Author, Status, Comment \n";
+                feedback.Add("Document history table is not in the correct format. \n Should be: Version, Date, Author, Status, Comment \n");
             }
 
             for (int i = 1; i < table.Count; i++)
             {
                 if (table[i].ElementAt(4) != null) continue;
-                feedback += "Comment is not set in line" + i + "\n";
+                feedback.Add("Comment is not set in line" + i + "\n");
                 return score;
             }
 
