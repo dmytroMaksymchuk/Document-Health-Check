@@ -25,7 +25,5 @@ public class UncaughtExceptionFilter : ExceptionFilterAttribute
             StatusCode = (int)HttpStatusCode.BadRequest
         };
         context.ExceptionHandled = true;
-
-        base.OnException(context);
     }
 }
