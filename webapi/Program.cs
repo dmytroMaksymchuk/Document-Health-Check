@@ -1,4 +1,6 @@
 using System.Reflection;
+using webapi.Attributes;
+using webapi.DocumentModule;
 using webapi.Exceptions.ExceptionFilters;
 using webapi.Python;
 using webapi.Services;
@@ -45,7 +47,18 @@ class Program
                 var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
                 c.IncludeXmlComments(xmlPath);
             });
-            
+
+            foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                foreach (Type type in assembly.GetTypes())
+                {
+                    if (type.GetCustomAttribute<DocumentModuleAttribute>() != null)
+                    {
+                        builder.Services.AddSingleton(type);
+                    }
+                }
+            }
+
 
             var app = builder.Build();
 

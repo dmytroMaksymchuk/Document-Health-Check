@@ -1,4 +1,4 @@
-using System.Runtime.Serialization;
+namespace webapi.Exceptions;
 
 public abstract class ApiException : Exception
 {
@@ -7,10 +7,6 @@ public abstract class ApiException : Exception
     }
 
     protected ApiException(string? message) : base(message)
-    {
-    }
-
-    protected ApiException(SerializationInfo info, StreamingContext context) : base(info, context)
     {
     }
 
