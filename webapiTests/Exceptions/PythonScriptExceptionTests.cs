@@ -9,7 +9,7 @@ public class PythonScriptExceptionTests
         Exception ex = new PythonScriptException();
 
         Assert.IsNotNull(ex);
-        Assert.AreEqual(ex.Message, "Exception of type 'webapi.Exceptions.DuplicateModuleException' was thrown.");
+        Assert.AreEqual(ex.Message, "Exception of type 'webapi.Exceptions.PythonScriptException' was thrown.");
         Assert.AreEqual(ex.InnerException, null);
     }
 
