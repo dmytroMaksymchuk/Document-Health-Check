@@ -118,7 +118,7 @@ public class DocumentServiceTests
     }
 
     [TestMethod()]
-    public void FIndAvailableModulesnNoneTest()
+    public void FIndAvailableModulesNoneTest()
     {
         Mock<IFormFile> file = new Mock<IFormFile>();
         Mock<IModule> module = new Mock<IModule>();
