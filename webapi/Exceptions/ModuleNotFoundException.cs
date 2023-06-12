@@ -3,7 +3,7 @@ namespace webapi.Exceptions;
 /// <summary>
 /// Exception class for when one of the selected modules was not found or did not exist
 /// </summary>
-public class ModuleNotFoundException : Exception
+public class ModuleNotFoundException : ApiException
 {
 
     /// <summary>

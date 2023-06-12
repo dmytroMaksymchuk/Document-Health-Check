@@ -20,7 +20,7 @@ const DragDropFile = () => {
             const formData = new FormData();
             formData.append('file', file);
 
-            const response = await DocumentClient().checkFileExtension(formData);
+            const response = await DocumentClient().isValidFile(formData);
 
             if (response.status === 200) {
                 message.success(`${file.name} file uploaded successfully.`);

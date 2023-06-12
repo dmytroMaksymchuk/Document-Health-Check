@@ -1,7 +1,7 @@
 ﻿using webapi.Attributes;
 using webapi.Data.DTO;
 using webapi.DocumentParsers;
-using webapi.Services;
+using webapi.Python;
 
 namespace webapi.DocumentModule.Implementations.DuplicationDetection;
 
@@ -17,12 +17,6 @@ namespace webapi.DocumentModule.Implementations.DuplicationDetection;
 [DocumentModule]
 public class DuplicationDetectionModule : IModule
 {
-
-    /// <summary>
-    /// The service that handles running python scripts
-    /// </summary>
-    private readonly PythonScriptService _scriptService;
-
     /// <summary>
     /// Path to the python script for evaluating the document on the duplication criteria
     /// </summary>
@@ -35,7 +29,6 @@ public class DuplicationDetectionModule : IModule
 
     /// <inheritdoc />
     public string Name { get; } = "Duplication Detection";
-
     /// <inheritdoc />
     public List<string> AcceptedDocumentTypes { get; } = new() {"ALL"};
 
@@ -43,7 +36,6 @@ public class DuplicationDetectionModule : IModule
     /// Constructor for the duplication module
     /// </summary>
     public DuplicationDetectionModule() : base() {
-        this._scriptService = new PythonScriptService();
     }
 
     /// <summary>
@@ -57,6 +49,8 @@ public class DuplicationDetectionModule : IModule
         double score = 0.0;
         int n = paragraphs.Count();
 
+        using PythonProcess process = PythonProcess.createProcess(EvaluateScriptPath);
+        process.Start();
         for (int i = 0; i < n; i++)
         {
             for (int j = i + 1; j < n; j++)
@@ -64,10 +58,7 @@ public class DuplicationDetectionModule : IModule
                 var par1 = paragraphs.ElementAt(i);
                 var par2 = paragraphs.ElementAt(j);
 
-                _scriptService.InvokePythonScript(EvaluateScriptPath, par1, par2);
-
-                score += _scriptService.GetFromOutput<SimilarityDTO>().similarity;
-                Console.WriteLine(score);
+                score += process.Interact<SimilarityDTO>(par1, par2).similarity;
             }
         }
 
@@ -76,14 +67,12 @@ public class DuplicationDetectionModule : IModule
 
         return new ModuleResponse(this.Name, new decimal(mapScore));
     }
-
     /// <summary>
     /// Trains the machine learning model for a specified dataset
     /// </summary>
     public void Train()
     {
-        _scriptService.InvokePythonScript(TrainScriptPath);
-
-        Console.WriteLine("Trained Word2vec");
+        using PythonProcess process = PythonProcess.createProcess("./DocumentModule/Implementations/DuplicationDetection/PythonModel/train.py");
+        process.Start().Wait();
     }
 }

@@ -1,9 +1,9 @@
 const DocumentClient = () => {
 
-    const checkFileExtension = 
+    const isValidFile = 
         async (formData) => {
 
-            const response = fetch("/api/document/checkFileExtension", {
+            const response = fetch("/api/document/isValidFile", {
                 method: "POST",
                 body: formData,
             });
@@ -12,7 +12,7 @@ const DocumentClient = () => {
         }
 
     return {
-        checkFileExtension: checkFileExtension
+        isValidFile: isValidFile
     }
 }
 

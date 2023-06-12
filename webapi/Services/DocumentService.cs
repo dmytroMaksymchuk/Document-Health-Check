@@ -67,7 +67,7 @@ public class DocumentService
     /// <exception cref="NotSupportedException">When no parser could be found for the given document type</exception>
     public virtual ModuleResponse ProcessFile(IFormFile file, Dictionary<string, decimal> moduleWeights)
     {
-        CheckDocument(file);
+        IsValidFile(file);
 
         Type parserType = _acceptedFileTypes.GetValueOrDefault(file.ContentType);
         DocumentParser parser;
@@ -89,7 +89,7 @@ public class DocumentService
     /// <param name="file">The file</param>
     /// <returns>A Boolean indicating whether there exists a parser</returns>
     /// <exception cref="UnsupportedFileTypeException">When the fileType is not supported by the application</exception>
-    public virtual Boolean CheckDocument(IFormFile file)
+    public virtual Boolean IsValidFile(IFormFile file)
     {
         if (!_acceptedFileTypes.ContainsKey(file.ContentType))
         {

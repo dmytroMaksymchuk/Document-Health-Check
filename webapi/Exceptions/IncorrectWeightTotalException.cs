@@ -3,7 +3,7 @@ namespace webapi.Exceptions;
 /// <summary>
 /// Exception class for when the given weights for evaluating a document do not add up to 100
 /// </summary>
-public class IncorrectWeightTotalException : Exception
+public class IncorrectWeightTotalException : ApiException
 {
 
     /// <summary>

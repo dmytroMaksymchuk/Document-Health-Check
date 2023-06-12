@@ -1,3 +1,4 @@
+using System.Collections;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
 using webapi.Attributes;
@@ -59,6 +60,15 @@ public class WordDocumentParser : DocumentParser
     public override IEnumerable<string> GetHeadings()
     {
         return JustText().Where(e => e.Key.StartsWith("heading")).Select(e => e.Value);
+    }
+
+    /// <summary>
+    /// Get a list of all headings with a specific level of indent
+    /// </summary>
+    /// <returns>The list of all headings in the document</returns>
+    public override IEnumerable<string> GetHeadingsWithLevel(int level)
+    {
+        return JustText().Where(e => e.Key.StartsWith("heading"+level)).Select(e => e.Value);
     }
 
     /// <summary>
@@ -153,6 +163,35 @@ public class WordDocumentParser : DocumentParser
         }
 
         return null;
+    }
+
+    public override IEnumerable<string> GetTitlePageMetaData()
+    {
+        var tables = _file.MainDocumentPart.Document.Body.Elements<Table>();
+        if (!tables.Any())
+            return null;
+        var rows = tables.First().Elements<TableRow>();
+        if (rows.Count() != 4)
+            return null;
+
+        return rows.Select(row => row.InnerText);
+    }
+
+    public override List<IEnumerable<string>> GetDocumentHistoryTable()
+    {
+        var tables = _file.MainDocumentPart.Document.Body.Elements<Table>();
+        if(!tables.Any())
+            return null;
+        var rows = tables.ElementAt(1).Elements<TableRow>();
+        List<IEnumerable<string>> data = new List<IEnumerable<string>>();
+        foreach (var row in rows)
+        {
+            var cells = row.Elements<TableCell>();
+            var cellData = cells.Select(cell => cell.InnerText);
+            data.Add(cellData);
+        }
+
+        return data;
     }
 
 }
