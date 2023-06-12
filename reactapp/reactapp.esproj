@@ -22,8 +22,4 @@
     <Reference Include="System.Xml" />
     <Reference Include="WindowsBase" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="src\Button\" />
-    <Folder Include="src\Progress\" />
-  </ItemGroup>
 </Project>

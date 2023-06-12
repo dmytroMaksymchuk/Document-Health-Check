@@ -1,7 +1,7 @@
 import React from 'react';
 import { Steps } from 'antd';
 import { useState } from 'react';
-import StartPage from '../StartPage/index';
+import StartPage from './StartPage';
 
 const Progress = () => {
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import icon from './netcompany_logo.svg';
+import icon from '../Utils/netcompany_logo.svg';
 
 const Navbar = () => {
 

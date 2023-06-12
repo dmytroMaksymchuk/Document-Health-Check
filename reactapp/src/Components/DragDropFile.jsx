@@ -1,8 +1,8 @@
 import React from 'react';
-import icon from './plus-icon.svg';
+import icon from '../Utils/plus-icon.svg';
 import { message, Upload } from 'antd';
-import '../Utils/text.css';
-import DocumentClient from '../DocumentClient';
+import './text.css';
+import DocumentClient from '../Api/DocumentClient';
 
 const { Dragger } = Upload;
 
