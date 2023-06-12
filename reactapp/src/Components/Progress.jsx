@@ -7,15 +7,16 @@ import ConfigPage from './ConfigPage';
 const Progress = () => {
 
     const [current, setCurrent] = useState(0);
+    const [file, setFile] = useState(null)
 
     const steps = [
         {
             title: 'Upload document',
-            content: <StartPage nextPage={() => next()} />,
+            content: <StartPage nextPage={() => next()} saveFile={(uploaded_file) => setFile(uploaded_file)} getFile={() => file} />,
         },
         {
             title: 'Select criteria to evaluate on',
-            content: <ConfigPage/>,
+            content: <ConfigPage nextPage={() => next()} prevPage={() => prev()} getFile={() => file} />,
         },
         {
             title: 'Receive score',

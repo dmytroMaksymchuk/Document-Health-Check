@@ -13,21 +13,22 @@ const draggerStyle = {
     padding: '22px',
 };
 
-const DragDropFile = () => {
+const DragDropFile = ({saveFile}) => {
 
     const handleRequest = async ({ file, onSuccess, onError }) => {
         try {
             const formData = new FormData();
             formData.append('file', file);
+            const response = await DocumentClient.IsValidFile(formData)
 
-            const response = await DocumentClient().isValidFile(formData);
-
-            if (response.status === 200) {
+            if (response.ok) {
                 message.success(`${file.name} file uploaded successfully.`);
-                onSuccess(response.data);
+                onSuccess(response.json());
+                saveFile(file)
             } else {
                 message.error(`${file.name} file upload failed: unsupported file extension.`);
                 onError(new Error('file upload failed'));
+                saveFile(null)
             }
         } catch (error) {
             message.error(`${file.name} file upload failed: unsupported file extension.`);
@@ -43,12 +44,12 @@ const DragDropFile = () => {
         onChange(info) {
             const { status } = info.file;
             if (status !== 'uploading') {
-                console.log(info.file, info.fileList);
+                //console.log(info.file, info.fileList);
             }
         },
         onDrop(e) {
-            console.log('Dropped files', e.dataTransfer.files);
-        },
+            //console.log('Dropped files', e.dataTransfer.files);
+        }
     };
 
     return (

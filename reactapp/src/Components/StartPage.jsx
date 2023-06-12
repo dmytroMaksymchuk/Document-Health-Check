@@ -19,13 +19,13 @@ const StartPage = (props) => {
                     </div>                    
                 </div>
                 <div className="row my-5">
-                    <div className="col d-flex justify-content-center align-items-center">  
-                        <DragDropFile />
+                    <div className="col d-flex justify-content-center align-items-center">
+                        <DragDropFile saveFile={props.saveFile} />
                     </div>
                 </div>
                 <div className="row">
                     <div className="col d-flex justify-content-center align-items-center">
-                        <Button nextPage={props.nextPage} />
+                        <Button onClick={(e) => props.nextPage()} isEnabled={props.getFile() != null} />
                     </div>
                 </div>
             </div>            
