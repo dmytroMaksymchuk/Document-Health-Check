@@ -10,17 +10,19 @@ class SkipGram_Model(nn.Module):
     """
     def __init__(self, vocab_size: int):
         super(SkipGram_Model, self).__init__()
-        self.embeddings = nn.Embedding(
+        self.input_embeddings = nn.Embedding(
             num_embeddings=vocab_size,
             embedding_dim=EMBED_DIMENSION,
             max_norm=EMBED_MAX_NORM,
         )
-        self.linear = nn.Linear(
-            in_features=EMBED_DIMENSION,
-            out_features=vocab_size,
+        self.output_embeddings = nn.Embedding(
+            num_embeddings=vocab_size,
+            embedding_dim=EMBED_DIMENSION,
         )
 
-    def forward(self, inputs_):
-        x = self.embeddings(inputs_)
-        x = self.linear(x)
-        return x
+    def forward(self, input_words, output_words, negative_words):
+        input_vectors = self.input_embeddings(input_words)
+        output_vectors = self.output_embeddings(output_words)
+        negative_vectors = self.output_embeddings(negative_words)
+
+        return input_vectors, output_vectors, negative_vectors
