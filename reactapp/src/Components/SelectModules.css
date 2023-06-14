@@ -1,27 +1,18 @@
 .module-container {
-  display: flex;
-  align-items: center;
-  margin-bottom: 10px;
-  width: 20%;
-}
-  
-.round-checkbox {
-  border-radius: 50%;
-  margin-right: 10px;
+  margin-bottom: 2vh;
+  width: 80%
 }
 
-.module-label {
-  margin-right: 10%;
+.round-checkbox {
+    width: 2vh;
+    height: 2vh;
+    margin-right: 10px;
+    border-radius: 50%;
 }
 
 .module-input {
   width: 50px;
-  padding: 5px;
+  padding: 1px;
   align-self: center;
   margin-left: auto;
-}
-
-.heading {
-    font-weight: bold;
-    margin-bottom: 10px;
 }

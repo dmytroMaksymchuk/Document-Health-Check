@@ -19,7 +19,9 @@ const PrimaryButton = (props) => {
                     if (props.onClick != undefined)
                         props.onClick(event)
                 }}
-                style={buttonStyle}>Continue</Button>
+                style={buttonStyle}>
+                {props.children}
+            </Button>
         </Space>
     );
 };

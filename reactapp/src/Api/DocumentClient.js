@@ -1,4 +1,3 @@
-
 const IsValidFile = 
     async (formData) => {
         const response = fetch("/api/document/isValidFile", {
@@ -26,19 +25,12 @@ const PostFileAndWeights =
         const response = fetch('/api/document', { method: 'POST', body: formData });
 
         const data = response.then((res) => {
-            if (res.ok)
-                res.json()
+            if (res.ok) {
+                return res.json()
+            }
             else
                 throw new Error(res.statusText)
         });
-
-            /*let subModules = data['subModules']
-            let res = [];
-
-            for (const a of subModules) {
-                if (a['response'] !== null)
-                    res.append(parse(a['response']))
-            }*/
 
         return data;
 

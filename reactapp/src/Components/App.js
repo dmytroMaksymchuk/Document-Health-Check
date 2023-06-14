@@ -5,7 +5,7 @@ import Navbar from './Navbar';
 const App = () => {
 
     return (
-        <div className="">
+        <div className="d-flex h-100 flex-column">
             <Navbar />
             <Progress/>
         </div>

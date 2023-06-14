@@ -3,11 +3,13 @@ import { Steps } from 'antd';
 import { useState } from 'react';
 import StartPage from './StartPage';
 import ConfigPage from './ConfigPage';
+import ResultPage from './ResultPage';
 
 const Progress = () => {
 
     const [current, setCurrent] = useState(0);
     const [file, setFile] = useState(null)
+    const [result, setResult] = useState(null)
 
     const steps = [
         {
@@ -16,11 +18,12 @@ const Progress = () => {
         },
         {
             title: 'Select criteria to evaluate on',
-            content: <ConfigPage nextPage={() => next()} prevPage={() => prev()} getFile={() => file} />,
+            content: <ConfigPage nextPage={() => next()} prevPage={() => prev()} getFile={() => file}
+                saveResult={(calculated_result) => setResult(calculated_result)} />,
         },
         {
             title: 'Receive score',
-            content: 'Last-content',
+            content: <ResultPage nextPage={() => next()} prevPage={() => prev()} getResult={() => result} />,
         },
     ];
 
@@ -38,12 +41,12 @@ const Progress = () => {
     }));
 
     return (
-        <div className="container-lg justify-content-center">
+        <div className="container-lg d-flex flex-column" style={{ flexGrow: 1}}>
             <div className="row mt-5">
                 <Steps current={current} items={items} className="col"/>
             </div>
-            <div className="row pageContent">
-                <div className="col">{steps[current].content}</div>
+            <div className="row d-flex" style={{ flexGrow: 1 }}>
+                {steps[current].content}
             </div>
         </div>
     );

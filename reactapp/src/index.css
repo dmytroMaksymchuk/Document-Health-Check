@@ -1,4 +1,4 @@
-html, body {
+html, body, #root {
     height: 100%;
 }
 
@@ -16,6 +16,19 @@ code {
     monospace;
 }
 
-.pageContent {
-    margin-top: 5% !important;
+#submitForm {
+    width: 85%;
+}
+
+.weight-form-background {
+    background-color: rgb(237, 237, 237);
+    border-radius: 1.5rem;
+    height: 65%;
+    min-height: 350px;
+    max-height: 40rem;
+}
+
+.custom-upload .ant-upload-list-picture-card .ant-upload-list-item {
+    width: 120px;
+    height: 120px;
 }

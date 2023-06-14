@@ -1,22 +1,18 @@
 import { Collapse } from 'antd';
-import { Panel } from 'rc-dialog';
 import { useEffect, useState } from 'react';
 import parse from 'html-react-parser'
 import './ShowFeedback.css'
 
-// Props.feedback should be a List of elemnts e such that e = {moduleName, score, feedback}
-// Props.finalScore should be a number
+// props.getFeedback: List of elements, e = {moduleName, score, feedback}
 const ShowFeedback = (props) => {
 
-    const [feedback, setFeedback] = useState([])
-    const  [finalScore, setFinalScore] = useState([])
-    
-    // Update when props changes
-    useEffect(() => {
-        let feedbackItems = []
+    const [feedbackItems, setFeedbackItems] = useState();
 
-        for (var moduleFeedback of props.feedback) {
-            feedbackItems.push(
+    useEffect(() => {
+        let feedbackModules = []
+
+        for (var moduleFeedback of props.getFeedback) {
+            feedbackModules.push(
                 {
                     label: (
                         <div className='header'>
@@ -27,20 +23,14 @@ const ShowFeedback = (props) => {
                     children: <div className="box-contents">{parse(moduleFeedback.feedback)}</div>
                 })
         }
-        setFeedback(feedbackItems)
-        setFinalScore(props.finalScore)
+        setFeedbackItems(feedbackModules)
     },
-    [props])
-
+    [])
 
     return (
         <div className='container'>
           <div className='accordContainer'>
-            <Collapse items={feedback} defaultActiveKey={['1']}></Collapse>
-            <div className='final-score'>
-                <span className='moduleName'>Final score</span>
-                <div className="f-score-pos">{finalScore}</div>
-            </div>
+            <Collapse items={feedbackItems} defaultActiveKey={['1']}></Collapse>
           </div>
         </div>
       );

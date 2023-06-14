@@ -1,13 +1,13 @@
 import React from 'react';
 import icon from '../Utils/plus-icon.svg';
-import { message, Upload } from 'antd';
+import { message, Upload, Modal } from 'antd';
 import './text.css';
 import DocumentClient from '../Api/DocumentClient';
 
 const { Dragger } = Upload;
 
 const draggerStyle = {
-    width: '600px',
+    width: '100%',
     height: '200px',
     border: '2px dashed #040038',
     padding: '22px',
