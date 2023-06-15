@@ -19,7 +19,7 @@ public class CompletenessModuleTests
     }
 
     [TestMethod]
-    public void EvaluateMetaData_ShouldReturnCorrectScoreAndFeedback()
+    public void EvaluateMetaDataShouldReturnCorrectScoreAndFeedback()
     {
         // Arrange
         var docMock = new Mock<DocumentParser>();
@@ -54,7 +54,7 @@ public class CompletenessModuleTests
         Assert.AreEqual(85, result.Score);
     }
     [TestMethod]
-    public void CheckVersion_VersionIsNotSet_ReturnsZeroScoreAndFeedback()
+    public void CheckVersionVersionIsNotSetReturnsZeroScoreAndFeedback()
     {
         // Arrange
         string feedback = "";
@@ -71,7 +71,7 @@ public class CompletenessModuleTests
     }
 
     [TestMethod]
-    public void CheckVersion_VersionIsNotANumber_Returns5ScoreAndFeedback()
+    public void CheckVersionVersionIsNotANumberReturns5ScoreAndFeedback()
     {
         // Arrange
         string feedback = "";
@@ -88,7 +88,7 @@ public class CompletenessModuleTests
     }
 
     [TestMethod]
-    public void CheckVersion_VersionNotGreaterThanOne_ReturnsScoreAndFeedback()
+    public void CheckVersionVersionNotGreaterThanOneReturnsScoreAndFeedback()
     {
         // Arrange
         string feedback = "";
@@ -105,7 +105,7 @@ public class CompletenessModuleTests
     }
 
     [TestMethod]
-    public void CheckVersion_VersionDoesNotMatchLatestVersion_ReturnsScoreAndFeedback()
+    public void CheckVersionVersionDoesNotMatchLatestVersionReturnsScoreAndFeedback()
     {
         // Arrange
         string feedback = "";
@@ -122,7 +122,7 @@ public class CompletenessModuleTests
     }
 
     [TestMethod]
-    public void CheckVersion_VersionMatchesLatestVersion_ReturnsScoreAndNoFeedback()
+    public void CheckVersionVersionMatchesLatestVersionReturnsScoreAndNoFeedback()
     {
         // Arrange
         string feedback = "";
@@ -140,7 +140,7 @@ public class CompletenessModuleTests
     }
 
     [TestMethod]
-    public void CheckDocumentHistory_EmptyTable_ReturnsZeroScore()
+    public void CheckDocumentHistoryEmptyTableReturnsZeroScore()
     {
         // Arrange
         string feedback = "";
