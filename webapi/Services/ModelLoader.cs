@@ -1,12 +1,26 @@
 ﻿using TorchSharp;
 
+namespace webapi.Services;
+
+/// <summary>
+/// Loader for a torchSharp machine learning model 
+/// </summary>
 public class ModelLoader
 {
+    /// <summary>
+    /// Constructor for the loader
+    /// </summary>
     public ModelLoader()
     {
     }
 
-    public torch.nn.Module<torch.Tensor, torch.Tensor> loadModule(torch.nn.Module<torch.Tensor, torch.Tensor> module, string modelPath)
+    /// <summary>
+    /// Loads the machine learning model into the given model variable from the given path
+    /// </summary>
+    /// <param name="module">The variable that should contain the loaded model</param>
+    /// <param name="modelPath">The location the model is stored</param>
+    /// <returns>The loaded machine learning model</returns>
+    public torch.nn.Module<torch.Tensor, torch.Tensor> LoadModule(torch.nn.Module<torch.Tensor, torch.Tensor> module, string modelPath)
     {
         return (torch.nn.Module<torch.Tensor, torch.Tensor>)module.load(modelPath);
     }

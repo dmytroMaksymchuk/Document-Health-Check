@@ -1,5 +1,6 @@
 ﻿using webapi.Data.DTO;
 using webapi.DocumentParsers;
+using webapi.Services;
 using static TorchSharp.torch;
 
 namespace webapi.DocumentModule.AbstractModules.TorchSharp;
@@ -36,7 +37,7 @@ public abstract class AbstractTorchSharpModule : IModule
     {
         try
         {
-            Model = modelLoader.loadModule(GetModel(), ModelPath);
+            Model = modelLoader.LoadModule(GetModel(), ModelPath);
         } catch
         {
             Model = GetModel();
