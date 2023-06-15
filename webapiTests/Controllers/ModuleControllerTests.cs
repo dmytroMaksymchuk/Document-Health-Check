@@ -2,7 +2,7 @@
 using Moq;
 using webapi.Controllers;
 using webapi.DocumentModule;
-using webapi.DocumentModule.Implementations.Readability;
+using webapi.Exceptions;
 using webapi.Services;
 
 namespace webapiTests.Controllers;
@@ -17,27 +17,40 @@ public class ModuleControllerTests
     [TestInitialize()]
     public void Before()
     {
-        _mockModuleService = new Mock<ModuleService>();
+        _mockModuleService = new Mock<ModuleService>(new List<IModule>());
         _sut = new ModuleController(_mockModuleService.Object);
     }
 
 
-//    [TestMethod()]
-//    public void GetModulesTest()
-//    {
-//        HashSet<IModule> list = new ()
-//            { new ReadabilityModule() };
+    [TestMethod()]
+    public void GetModulesSuccessTest()
+    {
+        Mock<IModule> module = new Mock<IModule>();
 
-//        _mockModuleService.Setup(x => x.AvailableModules).Returns(list);
+        HashSet<IModule> list = new()
+            { module.Object };
 
-//        ObjectResult response = (ObjectResult) _sut.GetAllModules();
+        _mockModuleService.Setup(x => x.AvailableModules).Returns(list);
 
-//        Assert.IsNotNull(response);
-//        Assert.AreEqual(response.StatusCode, 200);
-//        Assert.AreEqual(response.Value, list);
+        ObjectResult response = (ObjectResult)_sut.GetAllModules();
 
-//        HashSet<IModule> set = (HashSet<IModule>) response.Value;
-//        Assert.IsNotNull(set);
-//        Assert.AreEqual(set.Count, 1);
-//    }
+        Assert.IsNotNull(response);
+        Assert.AreEqual(response.StatusCode, 200);
+        Assert.AreEqual(response.Value, list);
+
+        HashSet<IModule> set = (HashSet<IModule>) response.Value;
+        Assert.IsNotNull(set);
+        Assert.AreEqual(set.Count, 1);
+    }
+
+    [TestMethod()]
+    public void GetModulesFailTest()
+    {
+        _mockModuleService.Setup(x => x.AvailableModules).Throws<DuplicateModuleException>();
+
+        ObjectResult response = (ObjectResult)_sut.GetAllModules();
+
+        Assert.IsNotNull(response);
+        Assert.AreEqual(response.StatusCode, 400);
+    }
 }

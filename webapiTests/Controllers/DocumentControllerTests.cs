@@ -65,7 +65,7 @@ public class DocumentControllerTests
     }
 
     [TestMethod]
-    public void GetAvailableModulesTest()
+    public void GetAvailableModulesSuccessTest()
     {
         FormFile file = new FormFile(Stream.Null, 0, 0, "x", "wow");
         file.Headers = new HeaderDictionary();
@@ -79,7 +79,22 @@ public class DocumentControllerTests
         Assert.IsNotNull(response);
         Assert.AreEqual(response.StatusCode, 200);
         Assert.AreEqual(response.Value, result);
+    }
 
+    [TestMethod]
+    public void GetAvailableModulesFailTest()
+    {
+        FormFile file = new FormFile(Stream.Null, 0, 0, "x", "wow");
+        file.Headers = new HeaderDictionary();
+        file.ContentType = "application/vnd.openxmlformats-officedocument.incorrect.processingml.document";
+
+        List<string> result = new() { "module1, module2" };
+
+        _mockDocumentService.Setup(x => x.FindAvailableModules(file)).Throws<DuplicateModuleException>();
+
+        ObjectResult response = (ObjectResult) _sut.GetAvailableModules(file);
+        Assert.IsNotNull(response);
+        Assert.AreEqual(response.StatusCode,  400);
     }
 
 }
