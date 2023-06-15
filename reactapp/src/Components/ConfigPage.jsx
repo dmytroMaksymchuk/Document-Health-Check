@@ -3,7 +3,7 @@ import Button from './Button';
 import SelectModules from './SelectModules';
 import DocumentClient from '../Api/DocumentClient';
 import { useMutation } from 'react-query';
-import { message, Upload } from 'antd';
+import { message, Upload, Alert } from 'antd';
 import './text.css'
 
 const getBase64 = (file) =>
@@ -19,6 +19,7 @@ const ConfigPage = (props) => {
     const mutation = useMutation({ mutationFn: DocumentClient.PostFileAndWeights })
     const [messageApi, contextHolder] = message.useMessage();
     const [fileList, setFileList] = useState([]);
+    const formRef = useRef();
 
     useEffect(() => {
         const fetchThumbnail = async () => {
@@ -50,47 +51,48 @@ const ConfigPage = (props) => {
         }
     }, [mutation.status])
 
+    const getFormData = () => {
+        return formRef.current.getForm()
+    }
+
     const handleSubmit = (event) => {
         event.preventDefault();
-        const targetForm = document.getElementById("submitForm");
 
-        let body = new FormData(targetForm)
-
-        let formTuples = {}
-        for (let [key, value] of body.entries()) {
-            const name = key.split('-')[0];
-
-            if (!key.includes('-value')) {
-                const weight = parseFloat(targetForm[name + '-value'].value);
-                formTuples[name] = weight
+        const form = getFormData()
+        let requestObj = {}
+        for (let key in form) {
+            if (form[key].checked) {
+                requestObj = { ...requestObj, [key]: form[key].value }
             }
         }
-        if (Object.keys(formTuples).length > 0) {
+
+        console.log(requestObj)
+
+        if (Object.keys(requestObj).length > 0) {
             //do request
-            mutation.mutate({ weights: formTuples, file: props.getFile() })
+            mutation.mutate({ weights: requestObj, file: props.getFile() })
         }
     }
     
     return (
-        <div className="row pt-5 justify-content-between">
+        <section className="d-flex align-items-center">
             {contextHolder}
             <div className="col-4 d-flex flex-column align-items-center justify-content-center">
-                    <Upload
-                        listType="picture"
-                        fileList={fileList}
-                        disabled={true}
-                        className="w-100 mb-5"
-                    >
-                    </Upload>
+                <Upload
+                    listType="picture"
+                    fileList={fileList}
+                    disabled={true}
+                    className="w-100 mb-5"
+                >
+                </Upload>
                 <Button isEnabled={true} onClick={handleSubmit} loading={mutation.isLoading}>Check</Button>
             </div>
-            <div className="col-8 d-flex flex-column align-items-center justify-content-start mt-4">
-                 <SelectModules />
-                <p id="textStyle">
-                    weights should add up to 100
-                </p>
+            <div className="col-8 d-flex flex-column align-items-end justify-content-center mt-4">
+                <SelectModules getFile={props.getFile} ref={formRef} />
+                <Alert className="" message="weights should add up to 100" type="warning" showIcon closable />
             </div>
-        </div>
+            
+        </section>
     );
 };
 

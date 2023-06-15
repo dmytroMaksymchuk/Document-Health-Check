@@ -9,8 +9,14 @@ const IsValidFile =
     }
 
 const GetAvailableModules =
-    async () => {
-        const response = fetch('/api/module', { method: 'GET' });
+    async (file) => {
+        const formData = new FormData();
+        formData.append("file", file)
+        const response = fetch('/api/document/available',
+            {
+                method: 'POST',
+                body: formData,
+            });
 
         return response.then((res) => res.json());
     }

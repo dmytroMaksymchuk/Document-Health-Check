@@ -4,6 +4,7 @@ import { useState } from 'react';
 import StartPage from './StartPage';
 import ConfigPage from './ConfigPage';
 import ResultPage from './ResultPage';
+import Button from './Button';
 
 const Progress = () => {
 
@@ -41,12 +42,19 @@ const Progress = () => {
     }));
 
     return (
-        <div className="container-lg d-flex flex-column" style={{ flexGrow: 1}}>
+        <div className="container-lg d-flex flex-column" style={{ flexGrow: 1 }}>
             <div className="row mt-5">
                 <Steps current={current} items={items} className="col"/>
             </div>
-            <div className="row d-flex" style={{ flexGrow: 1 }}>
-                {steps[current].content}
+            <div className="row d-flex flex-column" style={{ flexGrow: 1 }}>
+                <div className="my-5">
+                    {current > 0 && (
+                        <Button isEnabled={true} onClick={prev}>Back</Button>
+                    )}
+                </div>
+                <div className="">
+                    {steps[current].content}
+                </div>
             </div>
         </div>
     );

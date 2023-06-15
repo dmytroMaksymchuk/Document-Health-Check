@@ -27,8 +27,6 @@ code {
 .weight-form-background {
     background-color: rgb(237, 237, 237);
     border-radius: 1.5rem;
-    height: 65%;
-    min-height: 350px;
     max-height: 40rem;
 }
 
