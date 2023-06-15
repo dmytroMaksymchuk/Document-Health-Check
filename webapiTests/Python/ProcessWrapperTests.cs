@@ -1,22 +1,15 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using webapi.Python;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using System.Diagnostics;
 using System.Text;
-using System.Threading.Tasks;
-using System.Diagnostics;
-using Moq;
-using java.awt.print;
+using webapi.Python;
 
-namespace webapi.Python.Tests
+namespace webapiTests.Python
 {
     [TestClass()]
     public class ProcessWrapperTests
     {
         Process process;
         ProcessWrapper sut;
-        string pythonPath = "python";
+        string pythonPath = "py";
         string scriptPath = "./../../../Python/test.py";
 
         [TestInitialize]
