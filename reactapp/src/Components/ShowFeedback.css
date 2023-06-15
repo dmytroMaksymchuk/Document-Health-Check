@@ -5,13 +5,6 @@
     align-items: baseline;
   }
   
-  .moduleName {
-    flex-grow: 1;
-  }
-  
-  .score {
-    text-align: right;
-  }
   
   .label {
     white-space: nowrap;
@@ -37,7 +30,7 @@
   }
   
   .accordContainer {
-    width: 400px; /* Set the desired width */
+    width: 70%; /* Set the desired width */
     padding: 10px;
     margin-bottom: 10px;
     overflow-y: auto; /* Add vertical scrollbar when content exceeds container height */

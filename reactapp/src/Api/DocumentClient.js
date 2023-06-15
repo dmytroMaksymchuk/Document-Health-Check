@@ -21,7 +21,7 @@ const PostFileAndWeights =
         const formData = new FormData()
         formData.set("file", file)
         formData.set("moduleWeights", JSON.stringify(weights))
-        console.log(formData)
+
         const response = fetch('/api/document', { method: 'POST', body: formData });
 
         const data = response.then((res) => {

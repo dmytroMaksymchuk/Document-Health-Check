@@ -1,38 +1,31 @@
 import { Collapse } from 'antd';
-import { useEffect, useState } from 'react';
 import parse from 'html-react-parser'
 import './ShowFeedback.css'
 
 // props.getFeedback: List of elements, e = {moduleName, score, feedback}
 const ShowFeedback = (props) => {
+     
+    let feedbackModules = []
+    let i = 0;
 
-    const [feedbackItems, setFeedbackItems] = useState();
-
-    useEffect(() => {
-        let feedbackModules = []
-
-        for (var moduleFeedback of props.getFeedback) {
-            feedbackModules.push(
-                {
-                    label: (
-                        <div className='header'>
-                          <span className='moduleName'>{moduleFeedback.moduleName}</span>
-                          <div className="score">{moduleFeedback.score}</div>
-                        </div>
-                      ),
-                    children: <div className="box-contents">{parse(moduleFeedback.feedback)}</div>
-                })
-        }
-        setFeedbackItems(feedbackModules)
-    },
-    [])
-
+    for (var moduleFeedback of props.feedback) {
+        feedbackModules.push(
+            {
+                key: ++i,
+                label: (
+                    <div className='d-flex flex-row justify-content-between align-items-center'>
+                        <span className='h5'>{moduleFeedback.name}</span>
+                        <div className="h5">{moduleFeedback.score}</div>
+                    </div>
+                    ),
+                children: <div className="box-contents">{moduleFeedback.response ? parse(moduleFeedback.response) : <div>No feedback</div>}</div>
+            })
+    }
+    
     return (
-        <div className='container'>
           <div className='accordContainer'>
-            <Collapse items={feedbackItems} defaultActiveKey={['1']}></Collapse>
+            <Collapse items={feedbackModules} defaultActiveKey={['1']} accordion="true"></Collapse>
           </div>
-        </div>
       );
 }
 

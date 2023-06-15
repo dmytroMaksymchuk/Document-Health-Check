@@ -16,6 +16,10 @@ code {
     monospace;
 }
 
+.primary-bg {
+    background-color: #040038;
+}
+
 #submitForm {
     width: 85%;
 }
