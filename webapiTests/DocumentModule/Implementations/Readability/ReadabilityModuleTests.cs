@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Moq;
+using TorchSharp;
 using webapi.Data.DTO;
 using webapi.DocumentModule.Implementations.Readability;
 using webapi.DocumentParsers;
@@ -22,75 +23,50 @@ public class ReadabilityModuleTests
     [TestInitialize]
     public void Before()
     {
-        
+        _csvReader = new Mock<CSVreader>();
+        _modelLoader = new Mock<ModelLoader>();
+        _featureExtractor = new Mock<FeatureExtractorService>();
     }
 
-
-    [TestMethod()]
-    public void EvaluateTest()
+    public static IEnumerable<object[]> EvaluateData()
     {
-        Mock<ReadabilityModule> module = new Mock<ReadabilityModule>() { CallBase = true };
-        Mock<ReadabilityModel> model = new Mock<ReadabilityModel>();
-        Mock<IFormFile> file = new Mock<IFormFile>();
-        Mock<DocumentParser> parser = new Mock<DocumentParser>(file.Object, "");
-        module.Object.Model = model.Object;
-
-        Tensor t = tensor(new[] { 0.00001f, 0.00001f , 0.0002f, 000000.2f, 0.15865431f, 0.13213f});
-        module.Setup(x => x.TextToTensor("This is a test")).Returns(t);
-        module.Setup(x => x.GetModel()).Returns(model.Object);
-        
-        parser.Setup(x => x.GetParagraphs()).Returns(new List<string>(1) { "This is a test" });
-        model.Setup(x => x.forward(t)).Returns(t);
-
-        ModuleResponse result = module.Object.Evaluate(parser.Object);
-            
-        Assert.IsNotNull(result);
-        Assert.IsNotNull(result.SubModules);
-        Assert.AreEqual(1, result.SubModules.Count);
-        Assert.AreEqual("Readability", result.Name);
-        Assert.AreEqual(new decimal(22.8707671599988d), result.Score);
-
-        ModuleResponse subModule = result.SubModules[0];
-        Assert.AreEqual("Difficulty class 0~9", subModule.Name);
-        Assert.AreEqual(new decimal(4), subModule.Score);
-
+        return new[]
+        {
+            new object[]
+            {
+                0.0f, 0.0f, new ModuleResponse("Readability", new decimal(100 - Math.Pow(55.0f, 1.35f)), null, null), // Under 0 score
+                0.5f, 1.0f, new ModuleResponse("Readability", new decimal(100 - Math.Pow(55.0, 1.35f)), null, null)
+            },
+        };
     }
 
-    [TestMethod()]
-    public void EvaluateUnderZeroTest()
+    [DynamicData(nameof(EvaluateData))]
+    public void EvaluateTest(float tensorInputValues, float tensorOutputValues, ModuleResponse expected)
     {
-        Mock<ReadabilityModule> module = new Mock<ReadabilityModule>() { CallBase = true };
-        Mock<ReadabilityModel> model = new Mock<ReadabilityModel>();
-        Mock<IFormFile> file = new Mock<IFormFile>();
-        Mock<DocumentParser> parser = new Mock<DocumentParser>(file.Object, "");
-        module.Object.Model = model.Object;
+       // Setup DocumentParser
+       var paragraphs = new string[]
+       {
+           "The apples are almost ready for picking.",
+           "The green green grass is not ready for picking.",
+           "Maarten is a grasshopper"
+       };
+       var documentParserMock = new Mock<DocumentParser>();
+       documentParserMock.Setup(x => x.GetParagraphs()).Returns(paragraphs);
+       
+       // Setup FeatureExtractor
+       _featureExtractor.SetReturnsDefault(tensorInputValues);
+       
+       // Setup model / modelloader
+       var model = new Mock<ReadabilityModel>();
+       var tensorShape = model.Object.parameters().First(x => true).shape;
+       var inputTensor = torch.ones(tensorShape[0]) * tensorInputValues;
+       var outputTensor = torch.ones(tensorShape[1]) * tensorOutputValues;
+       model.Setup(x => x.forward(inputTensor)).Returns(outputTensor);
+       _modelLoader.Setup(x => x.loadModule(It.IsAny<ReadabilityModel>(), It.IsAny<string>())).Returns(model.Object);
 
-        Tensor t = tensor(new[] { 0.1f, 0.33f, 0.44f });
-        module.Setup(x => x.TextToTensor("This is a test")).Returns(t);
-        module.Setup(x => x.GetModel()).Returns(model.Object);
-        parser.Setup(x => x.GetParagraphs()).Returns(new List<string>(1) { "This is a test" });
-        model.Setup(x => x.forward(t)).Returns(t);
-
-        ModuleResponse result = module.Object.Evaluate(parser.Object);
-
-        Assert.IsNotNull(result);
-        Assert.AreEqual(new decimal(0), result.Score);
-
-        ModuleResponse subModule = result.SubModules[0];
-        Assert.AreEqual("Difficulty class 0~9", subModule.Name);
-        Assert.AreEqual(new decimal(3), subModule.Score);
+       _sut = new ReadabilityModule(_featureExtractor.Object, _csvReader.Object, _modelLoader.Object);
+       
+       Assert.AreEqual(expected, _sut.Evaluate(documentParserMock.Object));
     }
 
-    //[TestMethod()]
-    //public void GetModelTest()
-    //{
-    //    ReadabilityModule module = new ReadabilityModule();
-    //    var model = module.GetModel();
-
-    //    Assert.IsNotNull(model);
-
-    //    module.Model = null;
-
-    //    Assert.IsNull(module.Model);
-    //}
 }

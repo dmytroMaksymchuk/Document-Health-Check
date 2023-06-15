@@ -17,27 +17,36 @@ namespace webapi.FeatureExtractor
         /// Tokenizer for creating specific tokens out of words to classify them
         /// </summary>
         private Tokenizer? _tokenizer;
-
+        
         public NLPService()
         {
-            // Create Tagger
-            using InputStream m1 = new FileInputStream("Data/en-pos-maxent.bin");
-            POSModel model1 = new POSModel(m1);
-            this._tagger = new POSTaggerME(model1);
 
-            // Create tokenizer
-            using InputStream m2 = new FileInputStream("Data/en-token.bin");
-            TokenizerModel model2 = new TokenizerModel(m2);
-            _tokenizer = new TokenizerME(model2);
         }
 
-        public string[] Tokenize(string input)
+        public void createTaggerTokenizer()
         {
+            if (_tokenizer == null || _tagger == null)
+            {
+                // Create Tagger
+                using InputStream m1 = new FileInputStream("Data/en-pos-maxent.bin");
+                POSModel model1 = new POSModel(m1);
+                this._tagger = new POSTaggerME(model1);
+
+                // Create tokenizer
+                using InputStream m2 = new FileInputStream("Data/en-token.bin");
+                TokenizerModel model2 = new TokenizerModel(m2);
+                _tokenizer = new TokenizerME(model2);
+            }
+        }
+        public virtual string[] Tokenize(string input)
+        {
+            createTaggerTokenizer();
             return _tokenizer.tokenize(input);
         }
 
-        public string[] Tag(string[] input)
+        public virtual string[] Tag(string[] input)
         {
+            createTaggerTokenizer();
             return _tagger.tag(input);
         }
     }

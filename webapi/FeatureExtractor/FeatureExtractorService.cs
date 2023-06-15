@@ -185,7 +185,7 @@ public class FeatureExtractorService
         {
             try
             {
-                var mrc2Entry = records.FirstOrDefault(x => x.word.ToUpper().Equals(word));
+                var mrc2Entry = records.FirstOrDefault(x => x.word.Equals(word.ToUpper()));
                 float fam = (mrc2Entry == null) ? 0 : mrc2Entry.fam;
                 sum += fam;
                 count += (fam == 0) ? 0 : 1;
@@ -218,7 +218,7 @@ public class FeatureExtractorService
         {
             try
             {
-                var mrc2Entry = records.FirstOrDefault(x => x.word.ToUpper().Equals(word));
+                var mrc2Entry = records.FirstOrDefault(x => x.word.Equals(word.ToUpper()));
                 float aoa = (mrc2Entry == null) ? 0 : mrc2Entry.aoa;
                 sum += aoa;
                 count += (aoa == 0) ? 0 : 1;

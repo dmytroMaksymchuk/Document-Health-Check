@@ -49,6 +49,8 @@ class Program
             builder.Services.AddSingleton<FeatureExtractorService>();
             builder.Services.AddSingleton<NLPService>();
             builder.Services.AddSingleton<CSVreader>();
+            builder.Services.AddSingleton<ModelLoader>();
+            builder.Services.AddSingleton<PythonProcessFactory>();
             
             builder.Services.AddControllers(options =>
             {

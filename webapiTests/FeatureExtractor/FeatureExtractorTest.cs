@@ -117,12 +117,12 @@ public class FeatureExtractorTest
         
         IEnumerable<WordStatistics> mockedFile = new[]
         {
-            new WordStatistics() { fam = 100, word = "BROWN" },
-            new WordStatistics() { fam = 50, word = "QUICK" }
+            new WordStatistics() { aoa = 35, word = "BROWN" },
+            new WordStatistics() { aoa = 25, word = "QUICK" }
         };
 
         _nlpServiceMock.Setup(x => x.Tokenize(text)).Returns(WhitespaceTokenizer.INSTANCE.tokenize(text));
-        _csvReader.Setup(x => x.ReadCSV<WordStatistics>(It.IsAny<String>())).Returns(mockedFile);
+        _csvReader.Setup(x => x.ReadCSV<WordStatistics>(It.IsAny<string>())).Returns(mockedFile);
         _sut = new FeatureExtractorService(_nlpServiceMock.Object, _csvReader.Object);
 
         float result = _sut.AgeOfAcquisition(text);
