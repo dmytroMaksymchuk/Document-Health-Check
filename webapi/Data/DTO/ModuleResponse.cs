@@ -26,7 +26,7 @@ public class ModuleResponse
     /// <summary>
     /// The list of subModules of the moduleResponse
     /// </summary>
-    public List<ModuleResponse> SubModules { get; set; }
+    public List<ModuleResponse>? SubModules { get; set; }
 
     /// <summary>
     /// Constructor for a moduleResponse with an empty list of submodules

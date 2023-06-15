@@ -42,7 +42,7 @@ public class FeatureExtractorTest
     public void FleschKincaidTest(string word, double score)
     {
         // Precondition: Setup mock
-        _nlpServiceMock.Setup(x => x.Tokenize(word)).Returns(WhitespaceTokenizer.INSTANCE.tokenize((word)));
+        _nlpServiceMock.Setup(x => x.Tokenize(It.IsAny<string>())).Returns(WhitespaceTokenizer.INSTANCE.tokenize((word)));
         _sut = new FeatureExtractorService(_nlpServiceMock.Object, null);
 
         Assert.IsTrue(score - (0.1f * score) < _sut.FleschKincaid(word));
@@ -56,7 +56,7 @@ public class FeatureExtractorTest
     public void VerTest(string text, float res, string[] tags)
     {
         // Mock Tagger
-        _nlpServiceMock.Setup(x => x.Tokenize(text)).Returns(WhitespaceTokenizer.INSTANCE.tokenize(text));
+        _nlpServiceMock.Setup(x => x.Tokenize(It.IsAny<string>())).Returns(WhitespaceTokenizer.INSTANCE.tokenize(text));
         _nlpServiceMock.Setup(x => x.Tag(WhitespaceTokenizer.INSTANCE.tokenize(text))).Returns(tags);
         _sut = new FeatureExtractorService(_nlpServiceMock.Object, null);
 
@@ -69,7 +69,7 @@ public class FeatureExtractorTest
     [DataRow("This sentence makes no sense: akdklmawldkagknaowdnaw sdfsefseflsef", 14.23f)]
     public void GunningFogTest(string text, float ex)
     {
-        _nlpServiceMock.Setup(x => x.Tokenize(text)).Returns(WhitespaceTokenizer.INSTANCE.tokenize(text));
+        _nlpServiceMock.Setup(x => x.Tokenize(It.IsAny<string>())).Returns(WhitespaceTokenizer.INSTANCE.tokenize(text));
         _sut = new FeatureExtractorService(_nlpServiceMock.Object, null);
         
         var res = _sut.GunningFog(text);
@@ -84,7 +84,7 @@ public class FeatureExtractorTest
     [DataRow("The computer is happy", (1.0f / 4.0f), new string[] {"DT", "NN", "VBZ", "JJ"})]
     public void ModifierVarietyTest(string text, float ex, string[] tags)
     {
-        _nlpServiceMock.Setup(x => x.Tokenize(text)).Returns(WhitespaceTokenizer.INSTANCE.tokenize(text));
+        _nlpServiceMock.Setup(x => x.Tokenize(It.IsAny<string>())).Returns(WhitespaceTokenizer.INSTANCE.tokenize(text));
         _nlpServiceMock.Setup(x => x.Tag((WhitespaceTokenizer.INSTANCE.tokenize(text)))).Returns(tags);
         _sut = new FeatureExtractorService(_nlpServiceMock.Object, null);
         
@@ -102,7 +102,7 @@ public class FeatureExtractorTest
         };
 
 
-        _nlpServiceMock.Setup(x => x.Tokenize(text)).Returns(WhitespaceTokenizer.INSTANCE.tokenize(text));
+        _nlpServiceMock.Setup(x => x.Tokenize(It.IsAny<string>())).Returns(WhitespaceTokenizer.INSTANCE.tokenize(text));
         _csvReader.Setup(x => x.ReadCSV<WordStatistics>(It.IsAny<String>())).Returns(mockedFile);
         _sut = new FeatureExtractorService(_nlpServiceMock.Object, _csvReader.Object);
         
@@ -121,7 +121,7 @@ public class FeatureExtractorTest
             new WordStatistics() { aoa = 25, word = "QUICK" }
         };
 
-        _nlpServiceMock.Setup(x => x.Tokenize(text)).Returns(WhitespaceTokenizer.INSTANCE.tokenize(text));
+        _nlpServiceMock.Setup(x => x.Tokenize(It.IsAny<string>())).Returns(WhitespaceTokenizer.INSTANCE.tokenize(text));
         _csvReader.Setup(x => x.ReadCSV<WordStatistics>(It.IsAny<string>())).Returns(mockedFile);
         _sut = new FeatureExtractorService(_nlpServiceMock.Object, _csvReader.Object);
 

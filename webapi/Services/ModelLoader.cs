@@ -6,8 +6,13 @@ public class ModelLoader
     {
     }
 
-    public torch.nn.Module<torch.Tensor, torch.Tensor> loadModule(torch.nn.Module<torch.Tensor, torch.Tensor> module, string modelPath)
+    public virtual torch.nn.Module<torch.Tensor, torch.Tensor> loadModule(torch.nn.Module<torch.Tensor, torch.Tensor> module, string modelPath)
     {
         return (torch.nn.Module<torch.Tensor, torch.Tensor>)module.load(modelPath);
+    }
+
+    public virtual void save(torch.nn.Module<torch.Tensor, torch.Tensor> model, string path)
+    {
+        model.save(path);
     }
 }

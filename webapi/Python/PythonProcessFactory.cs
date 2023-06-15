@@ -27,6 +27,6 @@ public class PythonProcessFactory
         Process process = new Process();
         process.StartInfo = startInfo;
 
-        return new PythonProcess(process);
+        return new PythonProcess(new ProcessWrapper(process));
     }
 }

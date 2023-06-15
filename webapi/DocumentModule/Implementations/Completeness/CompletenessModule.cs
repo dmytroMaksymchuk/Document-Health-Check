@@ -13,9 +13,11 @@ using webapi.DocumentModule.Implementations.FormalStyle.PythonModel;
 using webapi.DocumentParsers;
 using webapi.Python;
 using HandlebarsDotNet;
+using webapi.Attributes;
 
 namespace webapi.DocumentModule.Implementations.Completeness
 {
+    [DocumentModule]
     public class CompletenessModule : IModule
     {
         public string Name => "Completeness";
@@ -48,7 +50,7 @@ namespace webapi.DocumentModule.Implementations.Completeness
             return response;
         }
         
-        private ModuleResponse EvaluateHeadings(DocumentParser doc)
+        public ModuleResponse EvaluateHeadings(DocumentParser doc)
         {
             string[] expectedHeadings = documentProperties.GetSection("O500").Get<string[]>();
             string[] foundHeadings = doc.GetHeadingsWithLevel(0).Concat(doc.GetHeadingsWithLevel(1)).ToArray();
@@ -80,7 +82,7 @@ namespace webapi.DocumentModule.Implementations.Completeness
             return new ModuleResponse("Headings", new decimal(score*100), null, forFeedback.ToString());
         }
 
-        private ModuleResponse EvaluateMetaData(DocumentParser doc)
+        public ModuleResponse EvaluateMetaData(DocumentParser doc)
         {
             var metaData = doc.GetTitlePageMetaData();
             var documentHistory = doc.GetDocumentHistoryTable();
@@ -148,10 +150,10 @@ namespace webapi.DocumentModule.Implementations.Completeness
             return new ModuleResponse("MetaData", new decimal(score), null, stringWriter.ToString()); 
         }
 
-        private double CheckVersion(string data, double latestVersion, ref string feedback)
+        public double CheckVersion(string data, double latestVersion, ref string feedback)
         {
             double score = 0;
-            var version = data[8..];
+            var version = data[9..];
             if (version.isEmpty())
             {
                 feedback += "Version is not set. \n";
@@ -185,7 +187,7 @@ namespace webapi.DocumentModule.Implementations.Completeness
             return score;
         }
 
-        private double CheckDocumentHistory(List<IEnumerable<string>> table, ref string feedback)
+        public double CheckDocumentHistory(List<IEnumerable<string>> table, ref string feedback)
         {
             double score = 0;
             if(table == null || table.Count == 0) return score;
@@ -208,7 +210,7 @@ namespace webapi.DocumentModule.Implementations.Completeness
             return score;
 
         }
-        private double GetLastVersionFromHistory(List<IEnumerable<string>> table)
+        public double GetLastVersionFromHistory(List<IEnumerable<string>> table)
         {
             if (table == null || table.Count == 0) return -1;
             for (var i = table.Count - 1; i > 0; i--)

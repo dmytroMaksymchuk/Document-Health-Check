@@ -1,4 +1,7 @@
-﻿using webapi.Data.DTO;
+﻿using DocumentFormat.OpenXml.Presentation;
+using Microsoft.AspNetCore.Html;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using webapi.Data.DTO;
 using webapi.DocumentParsers;
 using static TorchSharp.torch;
 
@@ -18,7 +21,7 @@ public abstract class AbstractTorchSharpModule : IModule
     /// <inheritdoc />
     public abstract List<string> AcceptedDocumentTypes { get; }
 
-
+    private ModelLoader _modelLoader;
     /// <summary>
     /// Path of where the machine learning model that is used by the module is located
     /// </summary>
@@ -34,6 +37,7 @@ public abstract class AbstractTorchSharpModule : IModule
     /// </summary>
     protected AbstractTorchSharpModule(ModelLoader modelLoader)
     {
+        this._modelLoader = modelLoader;
         try
         {
             Model = modelLoader.loadModule(GetModel(), ModelPath);
@@ -66,7 +70,7 @@ public abstract class AbstractTorchSharpModule : IModule
     /// </summary>
     public void Save()
     {
-        Model.save(ModelPath);
+        _modelLoader.save(Model, ModelPath);
     }
-
+    
 }
