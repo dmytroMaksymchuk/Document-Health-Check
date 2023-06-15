@@ -46,6 +46,8 @@ public class FormalStyleModule : IModule
         {
             return new ModuleResponse("formal style", new decimal(0.0));
         }
+        
+        var forFeedback = new Dictionary<float, (string, string)>();
 
         using PythonProcess p = PythonProcess.createProcess(EvaluateScriptPath);
         p.Start();
@@ -54,13 +56,35 @@ public class FormalStyleModule : IModule
             var par1 = paragraphs.ElementAt(i);
 
             Score s = p.Interact<Score>(par1);
+            if (s.score < 6.0f)
+            {
+                forFeedback.Add(s.score, (s.correctedParagraph, par1));
+            }
             score += s.score;
         }
 
         var finalScore = (score / paragraphs.Count()) * 10;
-        return new ModuleResponse(this.Name, new decimal(finalScore));
+        
+        
+        return new ModuleResponse(this.Name, new decimal(finalScore), null, ConstructFeedback(forFeedback));
     }
 
+    private string ConstructFeedback(Dictionary<float, (string, string)> forFeedback)
+    {
+        var sortedForFeedback = from entry in forFeedback orderby entry.Key select entry;
+        var paragraphFeedback = sortedForFeedback.Take(5)
+            .ToDictionary(
+                kvp => kvp.Value.Item1,  
+                kvp => kvp.Value.Item2);
+        try
+        {
+            return FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.feedbackFormalStyle, paragraphFeedback);
+        } catch (Exception e)
+        {
+            return "Error while constructing feedback. \n";
+        }
+    }
+    
     /// <summary>
     /// The used machine learning model for this module is not able to be trained
     /// at the moment.

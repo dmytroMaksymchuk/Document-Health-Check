@@ -78,11 +78,10 @@ namespace webapi.DocumentModule.Implementations.Completeness
 
             score /= expectedHeadings.Length;
 
-            FeedbackConstructor feedbackConstructor = new FeedbackConstructor();
             string feedback = "";
             try
             {
-                feedback = feedbackConstructor.ConstructFeedbackHeadingMatching(forFeedback);
+                feedback = FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.feedbackHeadingMatching, forFeedback);
             }
             catch (Exception e)
             {
@@ -153,11 +152,10 @@ namespace webapi.DocumentModule.Implementations.Completeness
                 }
             }
 
-            var feedbackConstructor = new FeedbackConstructor();
             string feedback = "";
             try
             {
-                feedback = feedbackConstructor.ConstructFeedbackMetaData(feedbackRemarks);
+                feedback = FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.feedbackMetaData, feedbackRemarks);
             }
             catch (Exception e)
             {

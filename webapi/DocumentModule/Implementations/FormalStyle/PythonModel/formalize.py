@@ -4,8 +4,10 @@ import json
 
 from torchmetrics.functional import word_error_rate
 from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
+
 tokenizer = AutoTokenizer.from_pretrained("prithivida/informal_to_formal_styletransfer")
 model = AutoModelForSeq2SeqLM.from_pretrained("prithivida/informal_to_formal_styletransfer")
+
 
 def formalize(sentence):
     input_ids = tokenizer.encode(sentence, return_tensors="pt")
@@ -25,6 +27,7 @@ if __name__ == '__main__':
         text = sys.stdin.readline().strip().strip('\"|\'')
         if text == "quit":
             exit(0)
+        correctedParagraph = ""
         sentences = text.split(".")
         if len(sentences[-1]) == 0:
             sentences = sentences[:-1]
@@ -33,8 +36,10 @@ if __name__ == '__main__':
         for sentence in sentences:
             sentence += "."
             # calculate word error rate
-            wer = word_error_rate(sentence, formalize(sentence)).item()
+            correctedSentence = formalize(sentence)
+            correctedParagraph += correctedSentence + " "
+            wer = word_error_rate(sentence, correctedSentence).item()
             average_wer += wer
         score = map_wer_to_grade(average_wer / len(sentences))
-        scoreDict = {"score": score}
+        scoreDict = {"score": score, "correctedParagraph": correctedParagraph}
         print(json.dumps(scoreDict), flush=True)

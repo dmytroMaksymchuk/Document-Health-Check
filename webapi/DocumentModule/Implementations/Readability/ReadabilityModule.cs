@@ -88,11 +88,10 @@ public class ReadabilityModule : AbstractTorchSharpModule
 
         var sortedFeedback = from entry in forFeedback orderby entry.Key.Length descending select entry;
         
-        FeedbackConstructor feedbackConstructor = new FeedbackConstructor();
         string feedback = "";
         try
         {
-            feedback = feedbackConstructor.ConstructFeedbackReadability(sortedFeedback.Take(5).ToDictionary(pair => pair.Key, pair => pair.Value));
+            feedback = FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.feedbackReadability, sortedFeedback.Take(5).ToDictionary(pair => pair.Key, pair => pair.Value));
         } catch (Exception e)
         {
             feedback = "Error while constructing feedback. \n";
@@ -102,6 +101,7 @@ public class ReadabilityModule : AbstractTorchSharpModule
         List<ModuleResponse> subModule = new List<ModuleResponse>() { new("Difficulty class 0~9", new decimal(readability / totalLength))};
         return new ModuleResponse(Name, new decimal(score), subModule, feedback); 
     }
+    
 
     /// <summary>
     /// Getter for the readability machine learning model
