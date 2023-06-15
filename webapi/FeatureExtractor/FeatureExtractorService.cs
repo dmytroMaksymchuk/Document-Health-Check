@@ -66,7 +66,7 @@ public class FeatureExtractorService
     /// </summary>
     /// <param name="text">The text to parse to individual words</param>
     /// <returns>The array of words</returns>
-    public string[] ToWords(string text)
+    public virtual string[] ToWords(string text)
     {
         Regex regexPunctuation = new Regex(@"\p{P}");
         return _NLPservice.Tokenize(regexPunctuation.Replace(text, ""));
@@ -78,7 +78,7 @@ public class FeatureExtractorService
     /// </summary>
     /// <param name="word">The word to process</param>
     /// <returns>The number of syllables in the given word</returns>
-    public float GetNumberOfSyllablesEnglish(string word)
+    public virtual float GetNumberOfSyllablesEnglish(string word)
     {
         int wordLength = word.Length;
         int syllableCount = 0;
@@ -123,7 +123,7 @@ public class FeatureExtractorService
     /// </summary>
     /// <param name="text">The text to process</param>
     /// <returns>The FleschKincaid metric for the given text</returns>
-    public float FleschKincaid(string text)
+    public virtual float FleschKincaid(string text)
     {
         text = text.Replace("\n", "");
         Regex regexSentences = new Regex(@"\.");
@@ -140,7 +140,7 @@ public class FeatureExtractorService
     /// </summary>
     /// <param name="text">The text to process</param>
     /// <returns>The non modal verbs ratio metric for the given text</returns>
-    public float NonModalVerbsRatio(string text)
+    public virtual float NonModalVerbsRatio(string text)
     {
         text = text.Replace("\n", "");
         string[] words = ToWords(text);
@@ -155,7 +155,7 @@ public class FeatureExtractorService
     /// </summary>
     /// <param name="text">The text to process</param>
     /// <returns>The GunningFog metric for the given text</returns>
-    public float GunningFog(string text)
+    public virtual float GunningFog(string text)
     {
         text = text.Replace("\n", "");
         Regex regexSentences = new Regex(@"\.");
@@ -172,7 +172,7 @@ public class FeatureExtractorService
     /// </summary>
     /// <param name="text">The text to process</param>
     /// <returns>The familiarity metric for the given text</returns>
-    public float Familiarity(string text)
+    public virtual float Familiarity(string text)
     {
         text = text.Replace("\n", "");
         string[] words = ToWords(text);
@@ -205,7 +205,7 @@ public class FeatureExtractorService
     /// </summary>
     /// <param name="text">The text to process</param>
     /// <returns>The age of of acquisition metric for the given text</returns>
-    public float AgeOfAcquisition(string text)
+    public virtual float AgeOfAcquisition(string text)
     {
         text = text.Replace("\n", "");
         string[] words = ToWords(text);
@@ -233,7 +233,7 @@ public class FeatureExtractorService
     /// </summary>
     /// <param name="text">The text to process</param>
     /// <returns>The ModifierVariety metric for the given text</returns>
-    public float ModifierVariety(string text)
+    public virtual float ModifierVariety(string text)
     {
         text = text.Replace("\n", "");
         string[] tags = _NLPservice.Tag(_NLPservice.Tokenize(text));

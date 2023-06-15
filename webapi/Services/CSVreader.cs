@@ -23,7 +23,7 @@ public class CSVreader
     /// <typeparam name="T">DataType to read</typeparam>
     /// <returns>A list of the read datatypes</returns>
     /// <exception cref="ReadFeatureExtractionException">When the given file is not parseable, not found or the DataType is not valid</exception>
-    public IEnumerable<T> ReadCSV<T>(string filename)
+    public virtual IEnumerable<T> ReadCSV<T>(string filename)
     {
         try
         {

@@ -23,6 +23,11 @@ public class CompletenessModule : IModule
     public readonly string duplicationScriptPath = "./DocumentModule/Implementations/DuplicationDetection/PythonModel/evaluate.py";
     public readonly float similarity_threshold = 0.4f;
 
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="processFactory"></param>
+    /// <param name="configurationBuilder"></param>
     public CompletenessModule(PythonProcessFactory processFactory, ConfigurationBuilder configurationBuilder)
     {
         this._processFactory = processFactory;
@@ -31,6 +36,11 @@ public class CompletenessModule : IModule
             .Build();
     }
 
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="doc"></param>
+    /// <returns></returns>
     public ModuleResponse Evaluate(DocumentParser doc)
     {
         var headingResponse = EvaluateHeadings(doc);
@@ -44,8 +54,13 @@ public class CompletenessModule : IModule
 
         return response;
     }
-        
-    private ModuleResponse EvaluateHeadings(DocumentParser doc)
+     
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="doc"></param>
+    /// <returns></returns>
+    public ModuleResponse EvaluateHeadings(DocumentParser doc)
     {
         string[] expectedHeadings = documentProperties.GetSection("O500").Get<string[]>();
         string[] foundHeadings = doc.GetHeadingsWithLevel(0).Concat(doc.GetHeadingsWithLevel(1)).ToArray();
@@ -77,7 +92,12 @@ public class CompletenessModule : IModule
         return new ModuleResponse("Headings", new decimal(score*100), null, forFeedback.ToString());
     }
 
-    private ModuleResponse EvaluateMetaData(DocumentParser doc)
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="doc"></param>
+    /// <returns></returns>
+    public ModuleResponse EvaluateMetaData(DocumentParser doc)
     {
         var metaData = doc.GetTitlePageMetaData();
         var documentHistory = doc.GetDocumentHistoryTable();
@@ -145,10 +165,17 @@ public class CompletenessModule : IModule
         return new ModuleResponse("MetaData", new decimal(score), null, stringWriter.ToString()); 
     }
 
-    private double CheckVersion(string data, double latestVersion, ref string feedback)
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="data"></param>
+    /// <param name="latestVersion"></param>
+    /// <param name="feedback"></param>
+    /// <returns></returns>
+    public double CheckVersion(string data, double latestVersion, ref string feedback)
     {
         double score = 0;
-        var version = data[8..];
+        var version = data[9..];
         if (version.isEmpty())
         {
             feedback += "Version is not set. \n";
@@ -182,7 +209,13 @@ public class CompletenessModule : IModule
         return score;
     }
 
-    private double CheckDocumentHistory(List<IEnumerable<string>> table, ref string feedback)
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="table"></param>
+    /// <param name="feedback"></param>
+    /// <returns></returns>
+    public double CheckDocumentHistory(List<IEnumerable<string>> table, ref string feedback)
     {
         double score = 0;
         if(table == null || table.Count == 0) return score;
@@ -205,7 +238,13 @@ public class CompletenessModule : IModule
         return score;
 
     }
-    private double GetLastVersionFromHistory(List<IEnumerable<string>> table)
+
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="table"></param>
+    /// <returns></returns>
+    public double GetLastVersionFromHistory(List<IEnumerable<string>> table)
     {
         if (table == null || table.Count == 0) return -1;
         for (var i = table.Count - 1; i > 0; i--)
@@ -232,4 +271,5 @@ public class CompletenessModule : IModule
     public void Train()
     {
     }
+
 }

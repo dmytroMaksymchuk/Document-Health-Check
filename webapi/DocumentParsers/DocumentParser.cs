@@ -30,7 +30,7 @@ public abstract class DocumentParser
         this._file = file;
         this.DocumentType = documentType;
     }
-
+    protected DocumentParser() {}
     /// <summary>
     /// Get a list of all the paragraphs in a document
     /// </summary>

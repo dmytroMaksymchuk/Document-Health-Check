@@ -27,45 +27,18 @@ namespace webapi.Python
     /// </summary>
     public class PythonProcess: IDisposable
     {
-        private Process process;
+        private ProcessWrapper? process;
 
-        private string outputBuffer;
-        private string errorBuffer;
-        private AutoResetEvent finishedResponding;
+        private string? outputBuffer;
+        private string? errorBuffer;
+        private AutoResetEvent? finishedResponding;
 
-        public PythonProcess(Process process)
+        public PythonProcess(ProcessWrapper process)
         {
             this.process = process;
             this.finishedResponding = new AutoResetEvent(false);
         }
 
-        /// <summary>
-        /// Factory method to create a Python Process
-        /// </summary>
-        /// <param name="scriptPath">path to the python script file</param>
-        /// <param name="arguments">give program arguments to the python script</param>
-        /// <returns>A PythonProcess object that can run the specified script</returns>
-        public static PythonProcess createProcess(string scriptPath, params string[] arguments)
-        {
-            string pythonPath = "py";
-            scriptPath = arguments.Aggregate(scriptPath, (acc, cur) => acc + " " + JsonConvert.SerializeObject(cur));
-
-            ProcessStartInfo startInfo = new ProcessStartInfo()
-            {
-                FileName = pythonPath,
-                Arguments = scriptPath,
-                RedirectStandardInput = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
-
-            Process process = new Process();
-            process.StartInfo = startInfo;
-
-            return new PythonProcess(process);
-        }
 
         /// <summary>
         /// Runs the python process
@@ -153,7 +126,7 @@ namespace webapi.Python
             return returnObj;
         }
 
-        private void HandlePythonOutput(string output)
+        public void HandlePythonOutput(string output)
         {
             if (!string.IsNullOrEmpty(output))
             { 
@@ -162,7 +135,7 @@ namespace webapi.Python
             }
         }
 
-        private void HandlePythonError(string error)
+        public void HandlePythonError(string error)
         {
             if (!string.IsNullOrEmpty(error))
             {
@@ -170,7 +143,7 @@ namespace webapi.Python
             }
         }
 
-        private void HandleScriptExit()
+        public void HandleScriptExit()
         {
             if (process.ExitCode != 0)
             {
