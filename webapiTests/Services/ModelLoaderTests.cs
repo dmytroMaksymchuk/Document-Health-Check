@@ -1,5 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-using Moq;
+﻿using Moq;
 using static TorchSharp.torch;
 using webapi.Services;
 
