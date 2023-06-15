@@ -1,9 +1,4 @@
-using System.Reflection;
-using Microsoft.OpenApi.Models;
-using webapi.Attributes;
 using webapi.DocumentModule;
-using webapi.Exceptions.ExceptionFilters;
-using webapi.FeatureExtractor;
 using webapi.Services;
 
 namespace webapi;
@@ -29,7 +24,8 @@ class Program
             AppContext.SetData("train", true);
 
             IServiceCollection services = new ServiceCollection();
-            AddModules(services);
+            var startup = new Startup();
+            startup.AddModules(services);
             IServiceProvider provider = services.BuildServiceProvider();
 
             var moduleService = new ModuleService(provider.GetServices<IModule>());
@@ -41,71 +37,11 @@ class Program
         {
             AppContext.SetData("train", false);
             var builder = WebApplication.CreateBuilder(args);
-
-            // Add beans
-            AddModules(builder.Services);
-            builder.Services.AddSingleton<DocumentService>();
-            builder.Services.AddSingleton<ModuleService>();
-            builder.Services.AddSingleton<FeatureExtractorService>();
-            builder.Services.AddSingleton<NLPService>();
-            builder.Services.AddSingleton<CSVreader>();
-            builder.Services.AddSingleton<ModelLoader>();
-            builder.Services.AddSingleton<PythonProcessFactory>();
-            
-            builder.Services.AddControllers(options =>
-            {
-                options.Filters.Add<UncaughtExceptionFilter>(); // Register the filter
-            });
-            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-            builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen(c =>
-            {
-                c.SwaggerDoc("v1", new OpenApiInfo
-                {
-                    Title = "Document health check",
-                    Version = "v1"
-                });
-                var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
-                var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
-                c.IncludeXmlComments(xmlPath);
-            });
-
+            var startup = new Startup(builder.Configuration);
+            startup.ConfigureServices(builder.Services);
             var app = builder.Build();
-
-            // Configure the HTTP request pipeline.
-            if (app.Environment.IsDevelopment())
-            {
-                app.UseSwagger();
-                app.UseSwaggerUI();
-            }
-
-
-            app.UseHttpsRedirection();
-
-            app.UseAuthorization();
-
-            app.MapControllers();
-
-            app.Run();
+            startup.Configure(app, builder.Environment);
         }
     }
 
-    /// <summary>
-    /// Gathers all the modules, creates singleton instances for them and adds them
-    /// to the services of the application so they can found via dependency injection
-    /// </summary>
-    /// <param name="services">The serviceCollection to add the modules to</param>
-    private static void AddModules(IServiceCollection services)
-    {
-        foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
-        {
-            foreach (Type type in assembly.GetTypes())
-            {
-                if (type.GetCustomAttribute<DocumentModuleAttribute>() != null)
-                {
-                    services.AddSingleton(typeof(IModule), type);
-                }
-            }
-        }
-    }
 }
