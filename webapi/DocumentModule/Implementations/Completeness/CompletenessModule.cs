@@ -1,4 +1,5 @@
-﻿using ikvm.extensions;
+﻿using System.Globalization;
+using ikvm.extensions;
 using Microsoft.AspNetCore.Html;
 using webapi.Attributes;
 using webapi.Data.DTO;
@@ -186,8 +187,7 @@ public class CompletenessModule : IModule
         double versionNumber;
         try
         {
-            version = version.Replace(".", ",");
-            versionNumber = Convert.ToDouble(version);
+            versionNumber = Convert.ToDouble(version, new CultureInfo("en-US"));
         }
         catch (Exception e)
         {
@@ -195,12 +195,19 @@ public class CompletenessModule : IModule
             return score;
         }
 
-        if (versionNumber >= 1) score += 5;
+        if (versionNumber >= 1)
+        {
+            score += 5;
+        }
         else
         {
             feedback += "Version is not greater than 1. \n";
         }
-        if (versionNumber == latestVersion) score += 10;
+
+        if (versionNumber == latestVersion)
+        {
+            score += 10;
+        }
         else
         {
             feedback += "Version does not match the latest version in document history. \n";
