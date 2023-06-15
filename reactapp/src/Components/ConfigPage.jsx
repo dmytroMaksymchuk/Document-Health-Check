@@ -75,15 +75,13 @@ const ConfigPage = (props) => {
         <div className="row pt-5 justify-content-between">
             {contextHolder}
             <div className="col-4 d-flex flex-column align-items-center justify-content-center">
-                <div className="d-flex flex-column align-items-center">
                     <Upload
-                        listType="picture-card"
+                        listType="picture"
                         fileList={fileList}
                         disabled={true}
-                        className="custom-upload"
+                        className="w-100 mb-5"
                     >
                     </Upload>
-                </div>
                 <Button isEnabled={true} onClick={handleSubmit} loading={mutation.isLoading}>Check</Button>
             </div>
             <div className="col-8 d-flex flex-column align-items-center justify-content-start mt-4">

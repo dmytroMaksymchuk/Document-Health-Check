@@ -32,7 +32,7 @@ code {
     max-height: 40rem;
 }
 
-.custom-upload .ant-upload-list-picture-card .ant-upload-list-item {
-    width: 120px;
+.custom-upload {
+    width: 0;
     height: 120px;
 }
