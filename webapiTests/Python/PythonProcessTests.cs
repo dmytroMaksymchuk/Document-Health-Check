@@ -1,6 +1,5 @@
 ﻿using webapi.Python;
 using Moq;
-using webapi.Data.Entities;
 using webapi.Exceptions;
 
 namespace webapiTests.Python;

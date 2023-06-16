@@ -262,7 +262,7 @@ public class CompletenessModule : IModule
             try
             {
                 lastVersion = lastVersion.Replace(".", ",");
-                lastVersionNum = Convert.ToDouble(lastVersion);
+                lastVersionNum = Convert.ToDouble(lastVersion, new CultureInfo("en-US"));
             }
             catch (Exception e) {}
 
