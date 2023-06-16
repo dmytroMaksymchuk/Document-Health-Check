@@ -191,8 +191,8 @@ public class CompletenessModule : IModule
             double versionNumber;
             try
             {
-                version = version.Replace(".", ",");
-                versionNumber = Convert.ToDouble(version);
+                version = version.Replace(",", ".");
+                versionNumber = Convert.ToDouble(version, new CultureInfo("en-US"));
             }
             catch (Exception e)
             {
