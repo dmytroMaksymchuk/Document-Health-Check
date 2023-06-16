@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:7.0
+FROM mcr.microsoft.com/dotnet/sdk:7.0 AS dotnet
 
 RUN apt-get update
 RUN apt-get install -y python3.11
