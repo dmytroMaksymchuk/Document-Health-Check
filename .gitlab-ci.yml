@@ -3,13 +3,6 @@ stages:
   - build
   - test
 
-before_script:
-  - 'apt-get update - apt-get install docker -y'
-  - 'dotnet restore webapi'
-  - 'export DOTNET_CLI_TELEMETRY_OPTOUT=1'
-  - 'export PATH=$PATH:$HOME/.dotnet/tools'
-  - 'dotnet tool install dotnet-reportgenerator-globaltool --global || echo "DRG already installed."'
-
 build:
   services:
     - docker:dind
