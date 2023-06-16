@@ -4,11 +4,23 @@ using Newtonsoft.Json;
 
 namespace webapi.Python;
 
+/// <summary>
+/// Factory for easily creating python processes ou of python script files
+/// </summary>
 public class PythonProcessFactory
 {
+    /// <summary>
+    /// Constructor for the PythonProcessFactory
+    /// </summary>
     public PythonProcessFactory() {}
 
-    public PythonProcess build(string scriptPath, params string[] arguments)
+    /// <summary>
+    /// Creates a ew python process from the given python script
+    /// </summary>
+    /// <param name="scriptPath">The location of where the to be executed python script is stored</param>
+    /// <param name="arguments">The arguments of the python script</param>
+    /// <returns></returns>
+    public PythonProcess Build(string scriptPath, params string[] arguments)
     {
         string pythonPath = "py";
         scriptPath = arguments.Aggregate(scriptPath, (acc, cur) => acc + " " + JsonConvert.SerializeObject(cur));

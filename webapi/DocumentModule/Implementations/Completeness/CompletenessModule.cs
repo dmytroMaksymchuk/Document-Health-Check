@@ -69,7 +69,7 @@ public class CompletenessModule : IModule
         List<string> forFeedback = new List<string>();
         float score = 0;
 
-        using PythonProcess process = _processFactory.build(duplicationScriptPath);
+        using PythonProcess process = _processFactory.Build(duplicationScriptPath);
         process.Start();
         foreach (String expectedHeading in expectedHeadings)
         {

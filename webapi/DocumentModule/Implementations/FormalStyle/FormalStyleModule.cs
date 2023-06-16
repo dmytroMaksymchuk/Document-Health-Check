@@ -48,7 +48,7 @@ public class FormalStyleModule : IModule
             return new ModuleResponse("formal style", new decimal(0.0));
         }
 
-        using PythonProcess p = _processFactory.build(EvaluateScriptPath);
+        using PythonProcess p = _processFactory.Build(EvaluateScriptPath);
         p.Start();
         for (int i = 0; i < paragraphs.Count(); i++)
         {

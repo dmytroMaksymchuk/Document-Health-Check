@@ -53,7 +53,7 @@ public class DuplicationDetectionModule : IModule
         double score = 0.0;
         int n = paragraphs.Count();
 
-        using PythonProcess process = _processFactory.build(EvaluateScriptPath);
+        using PythonProcess process = _processFactory.Build(EvaluateScriptPath);
         process.Start();
         for (int i = 0; i < n; i++)
         {
@@ -76,7 +76,7 @@ public class DuplicationDetectionModule : IModule
     /// </summary>
     public void Train()
     {
-        using PythonProcess process = _processFactory.build("./DocumentModule/Implementations/DuplicationDetection/PythonModel/train.py");
+        using PythonProcess process = _processFactory.Build("./DocumentModule/Implementations/DuplicationDetection/PythonModel/train.py");
         process.Start().Wait();
     }
 }
