@@ -46,12 +46,14 @@ const Progress = () => {
             <div className="row mt-5">
                 <Steps current={current} items={items} className="col"/>
             </div>
-            <div className="row d-flex flex-column" style={{ flexGrow: 1 }}>
+            <div className="row">
                 <div className="my-5">
                     {current > 0 && (
-                        <BackButton onClick={prev}/>
+                        <BackButton onClick={prev} />
                     )}
                 </div>
+            </div>
+            <div className="row d-flex flex-column" style={{ flexGrow: 1 }}>
                     {steps[current].content}
             </div>
         </div>
