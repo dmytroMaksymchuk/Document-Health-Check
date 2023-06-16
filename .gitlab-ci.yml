@@ -23,8 +23,6 @@ build:
 
 test:
   stage: test
-  needs: 
-    - build
   coverage: '/TOTAL_COVERAGE=(\d+.\d+)/'
   script:
     - dotnet test --collect:"XPlat Code Coverage"
