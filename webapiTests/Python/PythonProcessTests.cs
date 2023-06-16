@@ -1,9 +1,7 @@
-﻿using jdk.nashorn.@internal.parser;
-using webapi.Python;
+﻿using webapi.Python;
 using Moq;
-using Newtonsoft.Json;
+using webapi.Data.Entities;
 using webapi.Exceptions;
-using JsonSerializer = System.Text.Json.JsonSerializer;
 
 namespace webapiTests.Python;
 
@@ -105,24 +103,25 @@ public class PythonProcessTests
     }
 
     [TestMethod]
-    public void GetIntFromOutputTest()
+    public void GetStatsFromOutputTest()
     {
-        string time = @"{ ""Time"": ""2015-10-28T14:05:22.0091621+00:00"" }";
-        string timeHere = """
+        string stats = """
             {
-              "Time": "2015-10-28T15:05:22.0091621+01:00"
+              "fam": 3,
+              "aoa": 2,
+              "word": "wow"
             }
             """;
 
         var mockProcess = new Mock<ProcessWrapper>(null);
         var pythonProcess = new PythonProcess(mockProcess.Object)
         {
-            OutputBuffer = time
+            OutputBuffer = stats
         };
 
         var result = pythonProcess.GetFromOutput<object>();
 
-        Assert.AreEqual(timeHere, result.ToString());
+        Assert.AreEqual(stats, result.ToString());
         Assert.AreEqual(pythonProcess.OutputBuffer, "");
     }
 
@@ -162,10 +161,11 @@ public class PythonProcessTests
     [TestMethod]
     public async Task ReadTest()
     {
-        string time = @"{ ""Time"": ""2015-10-28T14:05:22.0091621+00:00"" }";
-        string timeHere = """
+        string stats = """
             {
-              "Time": "2015-10-28T15:05:22.0091621+01:00"
+              "fam": 3,
+              "aoa": 2,
+              "word": "wow"
             }
             """;
 
@@ -176,10 +176,10 @@ public class PythonProcessTests
         };
 
         var async = pythonProcess.Read<object>();
-        pythonProcess.HandlePythonOutput(time);
+        pythonProcess.HandlePythonOutput(stats);
         await async;
 
-        Assert.AreEqual(timeHere, async.Result.ToString());
+        Assert.AreEqual(stats, async.Result.ToString());
         Assert.AreEqual(pythonProcess.OutputBuffer, "");
     }
 
