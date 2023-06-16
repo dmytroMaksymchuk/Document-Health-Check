@@ -27,6 +27,21 @@ public class ReadabilityModuleTests
         _featureExtractor = new Mock<FeatureExtractorService>(null, null);
     }
 
+    [TestMethod]
+    public void FieldsTest()
+    {
+        _sut = new ReadabilityModule(_featureExtractor.Object, _csvReader.Object, _modelLoader.Object);
+        
+        Assert.IsNotNull(_sut);
+        Assert.AreEqual("Readability", _sut.Name);
+        CollectionAssert.AreEquivalent(new[] {"ALL"}, _sut.AcceptedDocumentTypes);
+        Assert.AreEqual("./Data/PyTorch/Readability.model.bin", _sut.ModelPath);
+
+        _sut.ModelPath = "";
+
+        Assert.AreEqual("", _sut.ModelPath);
+    }
+
     public static IEnumerable<object[]> EvaluateData()
     {
         return new[]
@@ -101,8 +116,6 @@ public class ReadabilityModuleTests
 
         
         _sut = new ReadabilityModule(_featureExtractor.Object, _csvReader.Object, _modelLoader.Object);
-        
-        
     }
 
 }

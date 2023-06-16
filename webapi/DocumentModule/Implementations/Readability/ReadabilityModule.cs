@@ -1,9 +1,6 @@
 ﻿using System.Globalization;
-using System.Text.Encodings.Web;
 using System.Text.RegularExpressions;
-using CsvHelper;
 using CsvHelper.Configuration;
-using Microsoft.AspNetCore.Html;
 using TorchSharp;
 using webapi.Attributes;
 using webapi.Data.DTO;
@@ -38,7 +35,11 @@ public class ReadabilityModule : AbstractTorchSharpModule
     /// </summary>
     public override string ModelPath { get; set; } = "./Data/PyTorch/Readability.model.bin";
 
-    public CSVreader _csVreader;
+    /// <summary>
+    /// Reader for CSV files
+    /// </summary>
+    private readonly CSVreader _CSVreader;
+
     /// <summary>
     /// Recommended Readability difficulty level
     /// </summary>
@@ -49,12 +50,21 @@ public class ReadabilityModule : AbstractTorchSharpModule
     /// </summary>
     public string TrainingData { get; set; }= "./Data/cear.csv";
 
-    public FeatureExtractorService _featureExtractor;
+    /// <summary>
+    /// The featureExtractionService for extracting features out of text
+    /// </summary>
+    private readonly FeatureExtractorService _featureExtractor;
 
+    /// <summary>
+    /// constructor for the readability module
+    /// </summary>
+    /// <param name="featureExtractor">The featureExtractionService that helps with extracting useful metrics out of text</param>
+    /// <param name="csvReader">A CSV reader for reading statistics about words outCSV files</param>
+    /// <param name="modelLoader">Loader for loading the machine learning model</param>
     public ReadabilityModule(FeatureExtractorService featureExtractor, CSVreader csvReader, ModelLoader modelLoader) : base(modelLoader)
     {
         _featureExtractor = featureExtractor;
-        _csVreader = csvReader;
+        _CSVreader = csvReader;
     }
     
     /// <summary>
@@ -107,7 +117,7 @@ public class ReadabilityModule : AbstractTorchSharpModule
 
         int n = 4000;
         
-        IEnumerable<ReadabilityStatistics> records = _csVreader.ReadCSV<ReadabilityStatistics>(TrainingData);
+        IEnumerable<ReadabilityStatistics> records = _CSVreader.ReadCSV<ReadabilityStatistics>(TrainingData);
         
         int index = 0;
         Tensor[] x = records.Select(row =>
