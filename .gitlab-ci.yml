@@ -10,7 +10,7 @@ build image:
     - docker:dind
   script:
     - echo image
-    - docker login gitlab.ewi.tudelft.nl:4242
+    - echo "$REGISTRY_PASSWORD" | docker login --password-stdin -u "$REGISTRY_USER" -- "$CI_REGISTRY"
     - docker build -t $CI_REGISTERY_IMAGE .
     - docker push $CI_REGISTERY_IMAGE
 
