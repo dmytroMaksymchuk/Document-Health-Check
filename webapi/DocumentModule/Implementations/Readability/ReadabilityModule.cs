@@ -74,16 +74,19 @@ public class ReadabilityModule : AbstractTorchSharpModule
     /// <returns>A moduleResponse that holds the readability score of the document</returns>
     public override ModuleResponse Evaluate(DocumentParser parser)
     {
+        var forFeedback = new Dictionary<string, string>();
         float readability = 0.0f;
         int totalLength = 0;
         var paragraphs = parser.GetParagraphs();
         foreach (var par in paragraphs)
         {
             Tensor input = TextToTensor(par);
-
             Tensor output = Model.forward(input).argmax() + 1;
-            readability += output.ToScalar().ToSingle() * par.Count();
+            var outputClass = output.ToScalar().ToSingle();
+            readability += outputClass * par.Count();
             totalLength += par.Count();
+            
+            if (outputClass > CorrectReadability + 1) forFeedback.Add(par, "The paragraph is too difficult to read: " + outputClass);
         }
 
 
@@ -94,11 +97,25 @@ public class ReadabilityModule : AbstractTorchSharpModule
         {
             score = 0;
         }
-        
-        return new ModuleResponse(Name, new decimal(score), null, null); 
-    }
 
-    /// <summary> 
+        var sortedFeedback = from entry in forFeedback orderby entry.Key.Length descending select entry;
+        
+        string feedback = "";
+        try
+        {
+            feedback = FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.feedbackReadability, sortedFeedback.Take(5).ToDictionary(pair => pair.Key, pair => pair.Value));
+        } catch (Exception e)
+        {
+            feedback = "Error while constructing feedback. \n";
+        }
+        
+        
+        List<ModuleResponse> subModule = new List<ModuleResponse>() { new("Difficulty class 0~9", new decimal(readability / totalLength))};
+        return new ModuleResponse(Name, new decimal(score), subModule, feedback); 
+    }
+    
+
+    /// <summary>
     /// Getter for the readability machine learning model
     /// </summary>
     /// <returns></returns>

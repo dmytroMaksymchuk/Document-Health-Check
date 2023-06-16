@@ -50,13 +50,17 @@ public class ReadabilityModuleTests
             {
                 0.0f,
                 0.0f,
-                new ModuleResponse("Readability", new decimal(100 - Math.Pow(55.0f, 1.35f)), new List<ModuleResponse>(), null), // Under 0 score
+                new ModuleResponse("Readability", new decimal(100 - Math.Pow(55.0f, 1.35f)), new List<ModuleResponse>(), """
+                <div class="entry">                  <h2>Readability feedback</h2>                  <h3>Problematic paragraphs: </h3>                  <div class="body">                    <ul class="par_list">                    </ul>                  </div>                </div>
+                """), // Under 0 score
             },
             new object[]
             {
                 0.5f,
                 1.0f,
-                new ModuleResponse("Readability", new decimal(100 - Math.Pow(55.0, 1.35f)), new List<ModuleResponse>(), null),
+                new ModuleResponse("Readability", new decimal(100 - Math.Pow(55.0, 1.35f)), new List<ModuleResponse>(), """
+                <div class="entry">                  <h2>Readability feedback</h2>                  <h3>Problematic paragraphs: </h3>                  <div class="body">                    <ul class="par_list">                    </ul>                  </div>                </div>
+                """),
             }
         };
     }
@@ -95,6 +99,7 @@ public class ReadabilityModuleTests
 
        var response = _sut.Evaluate(documentParserMock.Object);
        Assert.AreEqual(expected.Name, response.Name);
+       Console.WriteLine(response.Response);
        Assert.AreEqual(expected.Response, response.Response);
     }
 

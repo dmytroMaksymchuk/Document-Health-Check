@@ -1,5 +1,6 @@
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
+using jdk.nashorn.@internal.ir;
 using webapi.Attributes;
 using webapi.Exceptions;
 
@@ -86,12 +87,11 @@ public class WordDocumentParser : DocumentParser
     /// Returns null if it does not exist</returns>
     public KeyValuePair<string, string>? GetPlainParagraph(Paragraph p)
     {
+        if (p.InnerText.Length == 0)
+            return null;
+        
         string text = p.InnerText;
-        if (p.InnerText.Length > 0)
-        {
-            return new KeyValuePair<string, string>("paragraph", text);
-        }
-
+        if(text.Split(".").Length > 1) return new KeyValuePair<string, string>("paragraph", text);
         return null;
     }
 

@@ -1,0 +1,9 @@
+{
+  "token": {
+    "colorPrimary": "#040038",
+    "fontSize": 15,
+    "borderRadius": 10,
+    "wireframe": false,
+    "colorPrimaryBg": "#e5e1f0"
+  }
+}

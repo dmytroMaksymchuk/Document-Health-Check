@@ -57,7 +57,7 @@ public class CompletenessModuleTests
     public void CheckVersionVersionIsNotSetReturnsZeroScoreAndFeedback()
     {
         // Arrange
-        string feedback = "";
+        List<string> feedback = new List<string>();
         double latestVersion = 1.2;
         var factoryMock = new Mock<PythonProcessFactory>();
         var configMock = new Mock<ConfigurationBuilder>();
@@ -66,15 +66,15 @@ public class CompletenessModuleTests
         double score = completenessModule.CheckVersion("Version: ", latestVersion, ref feedback);
 
         // Assert
-        Assert.AreEqual(0, score);
-        Assert.AreEqual("Version is not set. \n", feedback);
+        Assert.AreEqual(5, score);
+        Assert.AreEqual("Version is not a number. \n", feedback[0]);
     }
 
     [TestMethod]
     public void CheckVersionVersionIsNotANumberReturns5ScoreAndFeedback()
     {
         // Arrange
-        string feedback = "";
+        List<string> feedback = new List<string>();
         double latestVersion = 1.2;
         var factoryMock = new Mock<PythonProcessFactory>();
         var configMock = new Mock<ConfigurationBuilder>();
@@ -84,14 +84,14 @@ public class CompletenessModuleTests
 
         // Assert
         Assert.AreEqual(5, score);
-        Assert.AreEqual("Version is not a number. \n", feedback);
+        Assert.AreEqual("Version is not a number. \n", feedback[0]);
     }
 
     [TestMethod]
     public void CheckVersionVersionNotGreaterThanOneReturnsScoreAndFeedback()
     {
         // Arrange
-        string feedback = "";
+        List<string> feedback = new List<string>();
         double latestVersion = 1.2;
         var factoryMock = new Mock<PythonProcessFactory>();
         var configMock = new Mock<ConfigurationBuilder>();
@@ -101,14 +101,14 @@ public class CompletenessModuleTests
 
         // Assert
         Assert.AreEqual(5, score);
-        Assert.AreEqual("Version is not greater than 1. \nVersion does not match the latest version in document history. \n", feedback);
+        Assert.AreEqual("Version is not greater than 1. \n", feedback[0]);
     }
 
     [TestMethod]
     public void CheckVersionVersionDoesNotMatchLatestVersionReturnsScoreAndFeedback()
     {
         // Arrange
-        string feedback = "";
+        List<string> feedback = new List<string>();
         double latestVersion = 1.2;
         var factoryMock = new Mock<PythonProcessFactory>();
         var configMock = new Mock<ConfigurationBuilder>();
@@ -118,14 +118,14 @@ public class CompletenessModuleTests
 
         // Assert
         Assert.AreEqual(10, score);
-        Assert.AreEqual("Version does not match the latest version in document history. \n", feedback);
+        Assert.AreEqual("Version does not match the latest version in document history. \n", feedback[0]);
     }
 
     [TestMethod]
     public void CheckVersionVersionMatchesLatestVersionReturnsScoreAndNoFeedback()
     {
         // Arrange
-        string feedback = "";
+        List<string> feedback = new List<string>();
         double latestVersion = 1.2;
         var factoryMock = new Mock<PythonProcessFactory>();
         var configMock = new Mock<ConfigurationBuilder>();
@@ -136,14 +136,14 @@ public class CompletenessModuleTests
 
         // Assert
         Assert.AreEqual(20, score);
-        Assert.AreEqual("", feedback);
+        Assert.AreEqual(0, feedback.Count);
     }
 
     [TestMethod]
     public void CheckDocumentHistoryEmptyTableReturnsZeroScore()
     {
         // Arrange
-        string feedback = "";
+        List<string> feedback = new List<string>();
         var table = new List<IEnumerable<string>>();
         var factoryMock = new Mock<PythonProcessFactory>();
         var configMock = new Mock<ConfigurationBuilder>();

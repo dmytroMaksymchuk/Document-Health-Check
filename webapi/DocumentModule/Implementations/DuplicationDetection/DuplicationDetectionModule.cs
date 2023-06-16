@@ -52,6 +52,7 @@ public class DuplicationDetectionModule : IModule
         var paragraphs = parser.GetParagraphs();
         double score = 0.0;
         int n = paragraphs.Count();
+        var forFeedback = new List<(float Similarity, string Paragraph1, string Paragraph2)>();
 
         using PythonProcess process = _processFactory.Build(EvaluateScriptPath);
         process.Start();
@@ -62,15 +63,37 @@ public class DuplicationDetectionModule : IModule
                 var par1 = paragraphs.ElementAt(i);
                 var par2 = paragraphs.ElementAt(j);
 
-                score += process.Interact<SimilarityDTO>(par1, par2).similarity;
+                float similarity = process.Interact<SimilarityDTO>(par1, par2).similarity;
+                score += similarity;
+                if (similarity > 0.5) forFeedback.Add((similarity, par1, par2));
             }
         }
 
         var averageScore = score / (n * (n - 1) / 2);
         double mapScore = (1 - Math.Pow((averageScore + 1) / 2, Math.E)) * 100;
-
-        return new ModuleResponse(this.Name, new decimal(mapScore));
+        
+        return new ModuleResponse(this.Name, new decimal(mapScore), null, ConstructFeedback(forFeedback));
     }
+
+    private string ConstructFeedback(List<(float Similarity, string Paragraph1, string Paragraph2)> forFeedback)
+    {
+        var sortedForFeedback = forFeedback.OrderByDescending(x => x.Similarity)
+            .Select(x => new
+            {
+                Similarity = x.Similarity,
+                Paragraph1 = x.Paragraph1,
+                Paragraph2 = x.Paragraph2
+            }).Take(5)
+            .ToList();
+        try
+        {
+            return FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.feedbackDuplication, sortedForFeedback);
+        } catch (Exception e)
+        {
+            return "Error while constructing feedback. \n";
+        }
+    }
+    
     /// <summary>
     /// Trains the machine learning model for a specified dataset
     /// </summary>

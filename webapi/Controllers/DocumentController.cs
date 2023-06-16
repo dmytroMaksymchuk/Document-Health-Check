@@ -87,4 +87,30 @@ public class DocumentController : ControllerBase
         }
         
     }
+
+    /// <summary>
+    /// Endpoint for checking whether a specific document can be parsed
+    /// </summary>
+    /// <returns> Status code 200 if a parser is found </returns>
+    /// <remarks>
+    /// Perform a sample POST request
+    ///     
+    ///     POST /document
+    ///     
+    /// Upload a file
+    /// </remarks>
+    [HttpPost("isValidFile")]
+    public ActionResult IsValidFile(IFormFile file)
+    {
+        try
+        {
+            Boolean result = _documentService.IsValidFile(file);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
+        }
+
+        return StatusCode(StatusCodes.Status200OK, true);
+    }
 }
