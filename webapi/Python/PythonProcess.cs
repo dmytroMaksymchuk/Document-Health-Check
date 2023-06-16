@@ -26,16 +26,35 @@ namespace webapi.Python;
 /// </summary>
 public class PythonProcess: IDisposable
 {
-    private ProcessWrapper? process;
+    /// <summary>
+    /// Wrapper for the python process itself
+    /// </summary>
+    private readonly ProcessWrapper? _process;
 
-    private string? outputBuffer;
-    private string? errorBuffer;
-    private AutoResetEvent? finishedResponding;
+    /// <summary>
+    /// Indicates if the python process has responded or not
+    /// </summary>
+    private readonly AutoResetEvent? _finishedResponding;
 
+    /// <summary>
+    /// The output buffer of the python process
+    /// </summary>
+    internal string? OutputBuffer;
+
+    /// <summary>
+    /// The error buffer of the process
+    /// </summary>
+    internal string? ErrorBuffer;
+    
+
+    /// <summary>
+    /// Creates a new python process
+    /// </summary>
+    /// <param name="process">The process that is the the running python script</param>
     public PythonProcess(ProcessWrapper process)
     {
-        this.process = process;
-        this.finishedResponding = new AutoResetEvent(false);
+        this._process = process;
+        this._finishedResponding = new AutoResetEvent(false);
     }
 
 
@@ -45,17 +64,17 @@ public class PythonProcess: IDisposable
     /// <returns>A Task that completes when the process exits</returns>
     public Task Start()
     {
-        process.OutputDataReceived += (sender, e) => HandlePythonOutput(e.Data);
-        process.ErrorDataReceived += (sender, e) => HandlePythonError(e.Data);
-        process.Exited += (sender, e) => HandleScriptExit();
+        _process.OutputDataReceived += (sender, e) => HandlePythonOutput(e.Data);
+        _process.ErrorDataReceived += (sender, e) => HandlePythonError(e.Data);
+        _process.Exited += (sender, e) => HandleScriptExit();
             
-        outputBuffer = "";
-        errorBuffer = "";
+        OutputBuffer = "";
+        ErrorBuffer = "";
 
-        process.Start();
-        process.BeginOutputReadLine();
-        process.BeginErrorReadLine();
-        return process.WaitForExitAsync();
+        _process.Start();
+        _process.BeginOutputReadLine();
+        _process.BeginErrorReadLine();
+        return _process.WaitForExitAsync();
     }
 
     /// <summary>
@@ -75,11 +94,11 @@ public class PythonProcess: IDisposable
     /// Write to the process' stdin
     /// </summary>
     /// <param name="args">Objects that will be serialized to json and sent to the process' stdin</param>
-    public void Write(params Object[] args)
+    public void Write(params object[] args)
     {
         var input = args.Aggregate("", (acc, cur) => acc + " " + JsonConvert.SerializeObject(cur));
 
-        StreamWriter standardInput = process.StandardInput;
+        StreamWriter standardInput = _process.StandardInput;
         standardInput.WriteLine(input);
         standardInput.Flush();
     }
@@ -93,7 +112,7 @@ public class PythonProcess: IDisposable
     {
         return Task.Run(() =>
         {
-            finishedResponding.WaitOne();
+            _finishedResponding.WaitOne();
             return GetFromOutput<TResult>();
         });
     }
@@ -103,10 +122,10 @@ public class PythonProcess: IDisposable
     /// </summary>
     public void Stop()
     {
-        StreamWriter standardInput = process.StandardInput;
+        StreamWriter standardInput = _process.StandardInput;
         standardInput.WriteLine("quit");
         standardInput.Flush();
-        process.WaitForExit();
+        _process.WaitForExit();
     }
 
     /// <summary>
@@ -117,36 +136,52 @@ public class PythonProcess: IDisposable
     /// <exception cref="ArgumentException">Thrown when buffer is empty</exception>
     public T? GetFromOutput<T>()
     {
-        if (string.IsNullOrEmpty(outputBuffer))
+        if (string.IsNullOrEmpty(OutputBuffer))
+        {
             throw new ArgumentException("Cannot convert empty output to Object");
+        }
 
-        T? returnObj = JObject.Parse(outputBuffer).ToObject<T>();
-        outputBuffer = "";
+        T? returnObj = JObject.Parse(OutputBuffer).ToObject<T>();
+        OutputBuffer = "";
         return returnObj;
     }
 
+    /// <summary>
+    /// Handles the output of the python process in string format
+    /// Adds the output to the buffer and indicates that the python script has responded
+    /// </summary>
+    /// <param name="output">The output of the python process</param>
     public void HandlePythonOutput(string output)
     {
         if (!string.IsNullOrEmpty(output))
         { 
-            outputBuffer += output;
-            finishedResponding.Set();
+            OutputBuffer += output;
+            _finishedResponding.Set();
         }
     }
 
+    /// <summary>
+    /// Handles the errors thrown by the python process in string format
+    /// Adds the error to the buffer
+    /// </summary>
+    /// <param name="error">The error thrown by the python process</param>
     public void HandlePythonError(string error)
     {
         if (!string.IsNullOrEmpty(error))
         {
-            errorBuffer += error;
+            ErrorBuffer += error;
         }
     }
 
+    /// <summary>
+    /// Handles the exiting of the python process
+    /// </summary>
+    /// <exception cref="PythonScriptException">When the python script has not ended normally</exception>
     public void HandleScriptExit()
     {
-        if (process.ExitCode != 0)
+        if (_process.ExitCode != 0)
         {
-            throw new PythonScriptException(errorBuffer);
+            throw new PythonScriptException(ErrorBuffer);
         }
     }
 
@@ -155,7 +190,7 @@ public class PythonProcess: IDisposable
     /// </summary>
     public void Dispose()
     {
-        process.Dispose();
-        finishedResponding.Dispose();
+        _process.Dispose();
+        _finishedResponding.Dispose();
     }
 }
