@@ -51,7 +51,7 @@ namespace webapi.DocumentModule.Implementations.Completeness
         
         private ModuleResponse EvaluateHeadings(DocumentParser doc)
         {
-            string[] expectedHeadings = documentProperties.GetSection("O500").Get<string[]>();
+            string[] expectedHeadings = documentProperties.GetSection(doc.DocumentType).Get<string[]>();
             string[] foundHeadings = doc.GetHeadingsWithLevel(0).Concat(doc.GetHeadingsWithLevel(1)).ToArray();
 
             List<string> forFeedback = new List<string>();
