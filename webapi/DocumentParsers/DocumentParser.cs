@@ -17,7 +17,7 @@ public abstract class DocumentParser
     /// <summary>
     /// The type of the document in the parser
     /// </summary>
-    private string DocumentType { get; }
+    public string DocumentType { get; }
 
     /// <summary>
     /// Constructor for parsers, where the file is already included for all specific parsers.
