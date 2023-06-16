@@ -22,9 +22,15 @@ public class FeatureExtractorService
     /// </summary>
     private const string Mrc2FilePath = "Data/mrc2.csv";
 
-    private NLPService? _NLPservice;
+    /// <summary>
+    /// Natural language processing service which handles the taggers and tokenizers
+    /// </summary>
+    private readonly NLPService? _NLPservice;
 
-    private CSVreader? _csvReader;
+    /// <summary>
+    /// Reader for CSV files
+    /// </summary>
+    private readonly CSVreader? _csvReader;
 
     /// <summary>
     /// Dictionary holding mappings between a word and its features
@@ -46,13 +52,27 @@ public class FeatureExtractorService
     /// </summary>
     private readonly HashSet<string> NonModalVerbs = new() {"VB", "VBD", "VBG", "VBN", "VBP", "VBZ"};
 
+    /// <summary>
+    /// Enumerable for caching the gathered wordStatistics form the CSV file
+    /// </summary>
     private IEnumerable<WordStatistics>? _wordStatistics;
 
+    /// <summary>
+    /// Constructor for the featureExtractionService
+    /// </summary>
+    /// <param name="nlpService">The natural language processing service for taggers and tokenizers</param>
+    /// <param name="csvReader">A CSV reader for reading CSV files</param>
     public FeatureExtractorService(NLPService? nlpService, CSVreader? csvReader)
     {
         _NLPservice = nlpService;
         _csvReader = csvReader;
     }
+
+    /// <summary>
+    /// Getter for the wordStatistics that are stored in th CSV file
+    /// Caches the results because reading the CSV is a costly and slow operation
+    /// </summary>
+    /// <returns>All the wordStatistics in the CSV file</returns>
     private IEnumerable<WordStatistics> GetWordStatistics()
     {
         if (_wordStatistics == null)
