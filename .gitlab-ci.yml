@@ -10,7 +10,7 @@ build image:
     - docker:dind
   script:
     - echo image
-    - echo "$CI_REGISTERY_PASSWORD" | docker login -u "$CI_REGISTERY_USER" "$CI_REGISTERY" --password-stdin
+    - echo $CI_REGISTERY_PASSWORD | docker login -u $CI_REGISTERY_USER $CI_REGISTERY --password-stdin
     - docker build -t $CI_REGISTERY_IMAGE .
     - docker push $CI_REGISTERY_IMAGE
 
