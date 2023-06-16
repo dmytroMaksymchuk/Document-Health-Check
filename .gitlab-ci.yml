@@ -11,6 +11,7 @@ build image:
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
   script:
+    - echo image
     - echo $CI_REGISTERY_PASSWORD | docker login -u $CI_REGISTERY_USER $CI_REGISTERY --password-stdin
     - docker build -t $CI_REGISTERY_IMAGE .
     - docker push $CI_REGISTERY_IMAGE
@@ -19,6 +20,7 @@ build:
  image: $CI_REGISTERY_IMAGE
  stage: build
  script:
+   - echo build
    - 'dotnet restore webapi'
    - 'export DOTNET_CLI_TELEMETRY_OPTOUT=1'
    - 'export PATH=$PATH:$HOME/.dotnet/tools'
@@ -30,6 +32,7 @@ test:
   stage: test
   coverage: '/TOTAL_COVERAGE=(\d+.\d+)/'
   script:
+    - echo test
     - 'dotnet restore webapi'
     - 'export DOTNET_CLI_TELEMETRY_OPTOUT=1'
     - 'export PATH=$PATH:$HOME/.dotnet/tools'
