@@ -1,30 +1,39 @@
-image: docker
 stages:
+  - build image
   - build
   - test
 
-before_script:
-  - 'dotnet restore webapi'
-  - 'export DOTNET_CLI_TELEMETRY_OPTOUT=1'
-  - 'export PATH=$PATH:$HOME/.dotnet/tools'
-  - 'dotnet tool install dotnet-reportgenerator-globaltool --global || echo "DRG already installed."'
-
-build:
+build image:
+  image: docker
+  stage: build image
   services:
     - docker:dind
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
-  stage: build
   script:
+    - 'dotnet restore webapi'
+    - 'export DOTNET_CLI_TELEMETRY_OPTOUT=1'
+    - 'export PATH=$PATH:$HOME/.dotnet/tools'
+    - 'dotnet tool install dotnet-reportgenerator-globaltool --global || echo "DRG already installed."'
     - echo $CI_REGISTERY_PASSWORD | docker login -u $CI_REGISTERY_USER $CI_REGISTERY --password-stdin
     - docker build -t $CI_REGISTERY_IMAGE .
     - docker push $CI_REGISTERY_IMAGE
-    - 'dotnet build webapi'
+
+build:
+ image: $CI_REGISTERY_IMAGE
+ stage: build
+ script:
+  - 'dotnet build webapi'
 
 test:
+  image: $CI_REGISTERY_IMAGE
   stage: test
   coverage: '/TOTAL_COVERAGE=(\d+.\d+)/'
   script:
+    - 'dotnet restore webapi'
+    - 'export DOTNET_CLI_TELEMETRY_OPTOUT=1'
+    - 'export PATH=$PATH:$HOME/.dotnet/tools'
+    - 'dotnet tool install dotnet-reportgenerator-globaltool --global || echo "DRG already installed."'
     - dotnet test --collect:"XPlat Code Coverage"
     - reportgenerator -reports:"**/coverage.cobertura.xml" -targetdir:"." -reporttypes:"cobertura"
     - COVERAGE_VALUE=$(grep -oPm 1 'line-rate="\K([0-9.]+)' "./Cobertura.xml")
