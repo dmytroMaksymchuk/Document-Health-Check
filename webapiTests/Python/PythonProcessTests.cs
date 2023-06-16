@@ -1,5 +1,6 @@
 ﻿using webapi.Python;
 using Moq;
+using webapi.Data.Entities;
 using webapi.Exceptions;
 
 namespace webapiTests.Python;
@@ -104,10 +105,10 @@ public class PythonProcessTests
     [TestMethod]
     public void GetStatsFromOutputTest()
     {
-        string stats = """
+        string statsString = """
             {
-              "fam": 3,
               "aoa": 2,
+              "fam": 3,
               "word": "wow"
             }
             """;
@@ -115,12 +116,12 @@ public class PythonProcessTests
         var mockProcess = new Mock<ProcessWrapper>(null);
         var pythonProcess = new PythonProcess(mockProcess.Object)
         {
-            OutputBuffer = stats
+            OutputBuffer = statsString
         };
 
-        var result = pythonProcess.GetFromOutput<object>();
+        var result = pythonProcess.GetFromOutput<WordStatistics>();
 
-        Assert.AreEqual(stats, result.ToString());
+        Assert.AreEqual("wow", result.word);
         Assert.AreEqual(pythonProcess.OutputBuffer, "");
     }
 
@@ -160,10 +161,10 @@ public class PythonProcessTests
     [TestMethod]
     public async Task ReadTest()
     {
-        string stats = """
+        string statsString = """
             {
-              "fam": 3,
               "aoa": 2,
+              "fam": 3,
               "word": "wow"
             }
             """;
@@ -174,11 +175,11 @@ public class PythonProcessTests
             OutputBuffer = ""
         };
 
-        var async = pythonProcess.Read<object>();
-        pythonProcess.HandlePythonOutput(stats);
+        var async = pythonProcess.Read<WordStatistics>();
+        pythonProcess.HandlePythonOutput(statsString);
         await async;
 
-        Assert.AreEqual(stats, async.Result.ToString());
+        Assert.AreEqual(2, async.Result.aoa);
         Assert.AreEqual(pythonProcess.OutputBuffer, "");
     }
 
