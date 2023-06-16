@@ -11,10 +11,6 @@ build image:
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
   script:
-    - 'dotnet restore webapi'
-    - 'export DOTNET_CLI_TELEMETRY_OPTOUT=1'
-    - 'export PATH=$PATH:$HOME/.dotnet/tools'
-    - 'dotnet tool install dotnet-reportgenerator-globaltool --global || echo "DRG already installed."'
     - echo $CI_REGISTERY_PASSWORD | docker login -u $CI_REGISTERY_USER $CI_REGISTERY --password-stdin
     - docker build -t $CI_REGISTERY_IMAGE .
     - docker push $CI_REGISTERY_IMAGE
@@ -23,7 +19,11 @@ build:
  image: $CI_REGISTERY_IMAGE
  stage: build
  script:
-  - 'dotnet build webapi'
+   - 'dotnet restore webapi'
+   - 'export DOTNET_CLI_TELEMETRY_OPTOUT=1'
+   - 'export PATH=$PATH:$HOME/.dotnet/tools'
+   - 'dotnet tool install dotnet-reportgenerator-globaltool --global || echo "DRG already installed."'
+   - 'dotnet build webapi'
 
 test:
   image: $CI_REGISTERY_IMAGE
