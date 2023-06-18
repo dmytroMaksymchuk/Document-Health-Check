@@ -20,7 +20,7 @@ public class DuplicationDetectionModule : IModule
     /// <summary>
     /// Path to the python script for evaluating the document on the duplication criteria
     /// </summary>
-    private const string EvaluateScriptPath = "./DocumentModule/Implementations/DuplicationDetection/PythonModel/evaluate.py";
+    private const string EvaluateScriptPath = "./DocumentModule/Implementations/DuplicationDetection/PythonModel/spacy_evaluate.py";
 
     /// <summary>
     /// Path to the python script for training the machine learning model
