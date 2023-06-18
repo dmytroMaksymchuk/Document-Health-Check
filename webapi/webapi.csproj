@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <StartupObject></StartupObject>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
 
   <ItemGroup>
