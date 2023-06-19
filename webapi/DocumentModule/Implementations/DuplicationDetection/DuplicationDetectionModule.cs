@@ -20,22 +20,26 @@ public class DuplicationDetectionModule : IModule
     /// <summary>
     /// Path to the python script for evaluating the document on the duplication criteria
     /// </summary>
-    private const string EvaluateScriptPath = "./DocumentModule/Implementations/DuplicationDetection/PythonModel/spacy_evaluate.py";
+    private const string EvaluateScriptPath = "./DocumentModule/Implementations/DuplicationDetection/PythonModel/evaluate.py";
 
     /// <summary>
     /// Path to the python script for training the machine learning model
     /// </summary>
     private const string TrainScriptPath = "./DocumentModule/Implementations/DuplicationDetection/PythonModel/train.py";
 
+    private PythonProcessFactory _processFactory;
+    
     /// <inheritdoc />
-    public string Name { get; } = "Duplication Detection";
+    public string Name { get; } = "DuplicationDetection";
     /// <inheritdoc />
     public List<string> AcceptedDocumentTypes { get; } = new() {"ALL"};
 
     /// <summary>
     /// Constructor for the duplication module
     /// </summary>
-    public DuplicationDetectionModule() : base() {
+    public DuplicationDetectionModule(PythonProcessFactory processFactory) : base()
+    {
+        this._processFactory = processFactory;
     }
 
     /// <summary>
@@ -51,12 +55,12 @@ public class DuplicationDetectionModule : IModule
 
         if (n < 2)
         {
-            return new ModuleResponse(this.Name, new decimal(100), null, "Too few paragraphs to detect duplication");
+            return new ModuleResponse(this.Name, new decimal(100), "Too few paragraphs to detect duplication");
         }
 
         var forFeedback = new List<(float Similarity, string Paragraph1, string Paragraph2)>();
 
-        using PythonProcess process = PythonProcess.createProcess(EvaluateScriptPath);
+        using PythonProcess process = _processFactory.Build(EvaluateScriptPath);
         process.Start();
         for (int i = 0; i < n; i++)
         {
@@ -87,13 +91,8 @@ public class DuplicationDetectionModule : IModule
                 Paragraph2 = x.Paragraph2
             }).Take(5)
             .ToList();
-        try
-        {
-            return FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.feedbackDuplication, sortedForFeedback);
-        } catch (Exception e)
-        {
-            return "Error while constructing feedback. \n";
-        }
+        
+       return FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.feedbackDuplication, sortedForFeedback);
     }
     
     /// <summary>
@@ -101,7 +100,7 @@ public class DuplicationDetectionModule : IModule
     /// </summary>
     public void Train()
     {
-        using PythonProcess process = PythonProcess.createProcess("./DocumentModule/Implementations/DuplicationDetection/PythonModel/train.py");
+        using PythonProcess process = _processFactory.Build("./DocumentModule/Implementations/DuplicationDetection/PythonModel/train.py");
         process.Start().Wait();
     }
 }

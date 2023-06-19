@@ -1,4 +1,4 @@
-using HandlebarsDotNet;
+﻿using HandlebarsDotNet;
 
 namespace webapi.DocumentModule;
 
@@ -6,7 +6,7 @@ public static class FeedbackConstructor
 {
     public const string feedbackMetaData =
             @"<div class=""entry"">
-                  <h2>MetaData feedback</h2>
+                  <h2>Metadata feedback</h2>
                   <div class=""body"">
                     <ul class=""remark_list"">
                         {{#each this}}
@@ -19,6 +19,7 @@ public static class FeedbackConstructor
     public const string feedbackHeadingMatching =
             @"<div class=""entry"">
                   <h2>Heading Matching feedback</h2>
+                  {{#if this}}
                   <h3>The document is missing the following headings: </h3>
                   <div class=""body"">
                     <ul class=""heading_list"">
@@ -27,11 +28,20 @@ public static class FeedbackConstructor
                         {{/each}}
                     </ul>
                   </div>
+                {{else}}
+                <h5>All expected sections were found.</h5>
+                {{/if}}
+                </div>";
+    public const string errorHeadingMatching = 
+            @"<div class=""entry"">
+                  <h2>Heading Matching feedback</h2>
+                  <h5>Cannot infer the type of deliverable</h5>
                 </div>";
 
     public const string feedbackReadability =
-            @"<div class=""entry"">
+            @"<div class=""entry"">  
                   <h2>Readability feedback</h2>
+                  {{#if this}}
                   <h3>Problematic paragraphs: </h3>
                   <div class=""body"">
                     <ul class=""par_list"">
@@ -40,6 +50,9 @@ public static class FeedbackConstructor
                         {{/each}}
                     </ul>
                   </div>
+                  {{else}}
+                  <h5>No issues regarding Readability were found.</h5>  
+                  {{/if}}  
                 </div>";
 
     public const string feedbackDuplication = 
@@ -60,6 +73,7 @@ public static class FeedbackConstructor
     public const string feedbackFormalStyle = 
         @"<div class=""entry"">
                   <h2>Formal Style Feedback</h2>
+                  {{#if this}}
                   <h3>Problematic Paragraphs:</h3>
                   <div class=""body"">
                     <ul class=""par_list"">
@@ -68,7 +82,11 @@ public static class FeedbackConstructor
                         {{/each}}
                     </ul>
                   </div>
+                  {{else}}
+                  <h5>No informal paragraphs were found.</h5>
+                  {{/if}}
                 </div>";
+
     public static string HandlebarsCompile(string source, dynamic data)
     {
         var template = Handlebars.Compile(source);

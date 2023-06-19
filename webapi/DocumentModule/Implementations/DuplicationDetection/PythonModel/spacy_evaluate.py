@@ -2,7 +2,7 @@ import spacy
 import sys
 import json 
 
-nlp = spacy.load('en_core_web_sm')
+nlp = spacy.load('en_core_web_lg')
 
 while True:
     input_data = sys.stdin.readline().strip().split('\" \"')

@@ -1,9 +1,6 @@
 ﻿using System.Globalization;
-using System.Text.Encodings.Web;
 using System.Text.RegularExpressions;
-using CsvHelper;
 using CsvHelper.Configuration;
-using Microsoft.AspNetCore.Html;
 using TorchSharp;
 using webapi.Attributes;
 using webapi.Data.DTO;
@@ -11,6 +8,7 @@ using webapi.Data.Entities;
 using webapi.DocumentModule.AbstractModules.TorchSharp;
 using webapi.DocumentParsers;
 using webapi.FeatureExtractor;
+using webapi.Services;
 using static TorchSharp.torch;
 
 namespace webapi.DocumentModule.Implementations.Readability;
@@ -38,6 +36,11 @@ public class ReadabilityModule : AbstractTorchSharpModule
     public override string ModelPath { get; set; } = "./Data/PyTorch/Readability.model.bin";
 
     /// <summary>
+    /// Reader for CSV files
+    /// </summary>
+    private readonly CSVreader _CSVreader;
+
+    /// <summary>
     /// Recommended Readability difficulty level
     /// </summary>
     private const float CorrectReadability = 6.5f;
@@ -48,11 +51,22 @@ public class ReadabilityModule : AbstractTorchSharpModule
     public string TrainingData { get; set; }= "./Data/cear.csv";
 
     /// <summary>
-    /// Constructor of the readability module
-    /// Follows the same construction as the abstract parent
+    /// The featureExtractionService for extracting features out of text
     /// </summary>
-    public ReadabilityModule() : base() { }
+    private readonly FeatureExtractorService _featureExtractor;
 
+    /// <summary>
+    /// constructor for the readability module
+    /// </summary>
+    /// <param name="featureExtractor">The featureExtractionService that helps with extracting useful metrics out of text</param>
+    /// <param name="csvReader">A CSV reader for reading statistics about words outCSV files</param>
+    /// <param name="modelLoader">Loader for loading the machine learning model</param>
+    public ReadabilityModule(FeatureExtractorService featureExtractor, CSVreader csvReader, ModelLoader modelLoader) : base(modelLoader)
+    {
+        _featureExtractor = featureExtractor;
+        _CSVreader = csvReader;
+    }
+    
     /// <summary>
     /// Evaluates the document on the criteria of the readability module
     /// </summary>
@@ -66,8 +80,6 @@ public class ReadabilityModule : AbstractTorchSharpModule
         var paragraphs = parser.GetParagraphs();
         foreach (var par in paragraphs)
         {
-            Console.WriteLine(par);
-            Console.WriteLine("----------------");
             Tensor input = TextToTensor(par);
             Tensor output = Model.forward(input).argmax() + 1;
             var outputClass = output.ToScalar().ToSingle();
@@ -121,15 +133,9 @@ public class ReadabilityModule : AbstractTorchSharpModule
         var config = new CsvConfiguration(CultureInfo.InvariantCulture) { Delimiter = ";", MissingFieldFound = null };
 
         int n = 4000;
-        IEnumerable<ReadabilityStatistics> records;
-        using (var streamReader = new StreamReader(TrainingData))
-        {
-            using (var csvReader = new CsvReader(streamReader, config))
-            {
-                records = csvReader.GetRecords<ReadabilityStatistics>().ToList().Take(n);
-            }
-        }
-
+        
+        IEnumerable<ReadabilityStatistics> records = _CSVreader.ReadCSV<ReadabilityStatistics>(TrainingData);
+        
         int index = 0;
         Tensor[] x = records.Select(row =>
         {
@@ -215,12 +221,12 @@ public class ReadabilityModule : AbstractTorchSharpModule
     public virtual Tensor TextToTensor(string str)
     {
         return tensor(new[] {
-                FeatureExtractorService.FleschKincaid(str),
-                FeatureExtractorService.GunningFog(str),
-                FeatureExtractorService.ModifierVariety(str),
-                FeatureExtractorService.NonModalVerbsRatio(str),
-                FeatureExtractorService.AgeOfAcquisition(str),
-                FeatureExtractorService.Familiarity(str)
+                _featureExtractor.FleschKincaid(str),
+                _featureExtractor.GunningFog(str),
+                _featureExtractor.ModifierVariety(str),
+                _featureExtractor.NonModalVerbsRatio(str),
+                _featureExtractor.AgeOfAcquisition(str),
+                _featureExtractor.Familiarity(str)
             }, requires_grad: true
         );
     }

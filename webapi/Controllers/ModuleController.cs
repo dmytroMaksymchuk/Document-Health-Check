@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using webapi.Data.DTO;
 using webapi.Exceptions;
 using webapi.Exceptions.ExceptionFilters;
 using webapi.Services;

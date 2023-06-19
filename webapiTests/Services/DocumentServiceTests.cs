@@ -14,13 +14,23 @@ public class DocumentServiceTests
 
     private DocumentService _sut;
     private Mock<ModuleService> _mockModuleService;
+    private List<IModule> _moduleList;
+    private HashSet<IModule> _availableModules;
 
-    [TestInitialize()]
+        [TestInitialize()]
     public void Before()
     {
-        _mockModuleService = new Mock<ModuleService>();
+        Mock<IModule> module1Mock = new Mock<IModule>();
+        Mock<IModule> module2Mock = new Mock<IModule>();
+
+        module1Mock.Setup(x => x.Name).Returns("m1");
+        module2Mock.Setup(x => x.Name).Returns("m2");
+        _moduleList = new List<IModule> { module1Mock.Object, module2Mock.Object };
+        _availableModules = _moduleList.ToHashSet();
+
+        _mockModuleService = new Mock<ModuleService>(_moduleList);
         _sut = new DocumentService(_mockModuleService.Object);
-        _mockModuleService.Setup(x => x.FindAvailableModules()).Returns(new HashSet<IModule>());
+        _mockModuleService.Setup(x => x.FindAvailableModules(_moduleList)).Returns(_availableModules);
     }
 
     [TestMethod()]
@@ -44,7 +54,7 @@ public class DocumentServiceTests
         });
 
         Assert.AreEqual(ex.Message, "No compatible parser found");
-        Assert.AreEqual(ex.InnerException.Message, "Parser could not open the file - x.docx, it is most likely corrupted.");
+        Assert.AreEqual(ex.InnerException.Message, "Parser could not open the file - \"x.docx\", it is most likely corrupted.");
     }
 
     [TestMethod()]
@@ -108,7 +118,7 @@ public class DocumentServiceTests
     }
 
     [TestMethod()]
-    public void FIndAvailableModulesnNoneTest()
+    public void FIndAvailableModulesNoneTest()
     {
         Mock<IFormFile> file = new Mock<IFormFile>();
         Mock<IModule> module = new Mock<IModule>();
