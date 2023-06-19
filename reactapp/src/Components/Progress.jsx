@@ -4,7 +4,7 @@ import { useState } from 'react';
 import StartPage from './StartPage';
 import ConfigPage from './ConfigPage';
 import ResultPage from './ResultPage';
-import Button from './Button';
+import BackButton from './BackButton';
 
 const Progress = () => {
 
@@ -19,12 +19,12 @@ const Progress = () => {
         },
         {
             title: 'Select criteria to evaluate on',
-            content: <ConfigPage nextPage={() => next()} prevPage={() => prev()} getFile={() => file}
+            content: <ConfigPage nextPage={() => next()} getFile={() => file}
                 saveResult={(calculated_result) => setResult(calculated_result)} />,
         },
         {
             title: 'Receive score',
-            content: <ResultPage nextPage={() => next()} prevPage={() => prev()} getResult={() => result} />,
+            content: <ResultPage getResult={() => result} />,
         },
     ];
 
@@ -46,15 +46,15 @@ const Progress = () => {
             <div className="row mt-5">
                 <Steps current={current} items={items} className="col"/>
             </div>
-            <div className="row d-flex flex-column" style={{ flexGrow: 1 }}>
+            <div className="row">
                 <div className="my-5">
                     {current > 0 && (
-                        <Button isEnabled={true} onClick={prev}>Back</Button>
+                        <BackButton onClick={prev} />
                     )}
                 </div>
-                <div className="">
+            </div>
+            <div className="row d-flex flex-column" style={{ flexGrow: 1 }}>
                     {steps[current].content}
-                </div>
             </div>
         </div>
     );

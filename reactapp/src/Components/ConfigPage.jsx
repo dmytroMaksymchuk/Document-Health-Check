@@ -75,7 +75,7 @@ const ConfigPage = (props) => {
     }
     
     return (
-        <section className="d-flex align-items-center">
+        <section className="d-flex flex-wrap align-items-center">
             {contextHolder}
             <div className="col-4 d-flex flex-column align-items-center justify-content-center">
                 <Upload
@@ -89,9 +89,10 @@ const ConfigPage = (props) => {
             </div>
             <div className="col-8 d-flex flex-column align-items-end justify-content-center mt-4">
                 <SelectModules getFile={props.getFile} ref={formRef} />
-                <Alert className="" message="weights should add up to 100" type="warning" showIcon closable />
             </div>
-            
+            <div className="d-flex justify-content-end mt-3" style={{flexGrow: 1}}>
+                <Alert message="weights should add up to 100" type="warning" showIcon closable />
+            </div>
         </section>
     );
 };

@@ -30,13 +30,16 @@ const PostFileAndWeights =
 
         const response = fetch('/api/document', { method: 'POST', body: formData });
 
-        const data = response.then((res) => {
+        const data = response.then(async (res) => {
             if (res.ok) {
                 return res.json()
             }
-            else
-                throw new Error(res.statusText)
+            else { 
+                let err_text = await res.text()
+                throw new Error(err_text)
+            }
         });
+           
 
         return data;
 
