@@ -44,11 +44,11 @@ public static class FeedbackConstructor
                   {{#if this}}
                   <h3>Problematic paragraphs: </h3>
                   <div class=""body"">
-                    <ul class=""par_list"">
+                    <ol class=""par_list"">
                         {{#each this}}
-                        <li><p>{{@value}}</p> <p>{{@key}}</p> </li>
+                        <li><p>{{@key}}</p> </li>
                         {{/each}}
-                    </ul>
+                    </ol>
                   </div>
                   {{else}}
                   <h5>No issues regarding Readability were found.</h5>  
@@ -62,9 +62,11 @@ public static class FeedbackConstructor
                   <div class=""body"">
                     <ul class=""par_list"">
                         {{#each this}}
-                        <h4>Similarity is {{Similarity}}</h4>
-                            <p>{{Paragraph1}}</p>
-                            <p>{{Paragraph2}}</p>
+                        <h4>Similarity is {{Similarity}}%</h4>
+                        <ol type=""a"" class=""py-2"">
+                            <li>{{Paragraph1}}</li>
+                            <li>{{Paragraph2}}</li>
+                        </ol>
                         {{/each}}
                     </ul>
                   </div>

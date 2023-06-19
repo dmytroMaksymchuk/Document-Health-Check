@@ -20,7 +20,7 @@ public class DuplicationDetectionModule : IModule
     /// <summary>
     /// Path to the python script for evaluating the document on the duplication criteria
     /// </summary>
-    private const string EvaluateScriptPath = "./DocumentModule/Implementations/DuplicationDetection/PythonModel/evaluation.py";
+    private const string EvaluateScriptPath = "./DocumentModule/Implementations/DuplicationDetection/PythonModel/evaluate.py";
 
     /// <summary>
     /// Path to the python script for training the machine learning model
@@ -78,7 +78,7 @@ public class DuplicationDetectionModule : IModule
         var averageScore = score / (n * (n - 1) / 2);
         double mapScore = (1 - Math.Pow((averageScore + 1) / 2, Math.E)) * 100;
         
-        return new ModuleResponse(this.Name, new decimal(mapScore), null, ConstructFeedback(forFeedback));
+        return new ModuleResponse(this.Name, new decimal(mapScore), ConstructFeedback(forFeedback));
     }
 
     private string ConstructFeedback(List<(float Similarity, string Paragraph1, string Paragraph2)> forFeedback)
@@ -86,7 +86,7 @@ public class DuplicationDetectionModule : IModule
         var sortedForFeedback = forFeedback.OrderByDescending(x => x.Similarity)
             .Select(x => new
             {
-                Similarity = x.Similarity,
+                Similarity = Math.Round((x.Similarity+1) * 50, 1),
                 Paragraph1 = x.Paragraph1,
                 Paragraph2 = x.Paragraph2
             }).Take(5)

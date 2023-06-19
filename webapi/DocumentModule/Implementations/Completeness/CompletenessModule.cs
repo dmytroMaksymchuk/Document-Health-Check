@@ -63,7 +63,7 @@ public class CompletenessModule : IModule
         if (expectedHeadings == null)
             return new ModuleResponse("Headings", 0, FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.errorHeadingMatching, ""));
 
-        string[] foundHeadings = doc.GetHeadingsWithLevel(0).Concat(doc.GetHeadingsWithLevel(1)).ToArray();
+        string[] foundHeadings = doc.GetHeadingsWithLevel(1).Concat(doc.GetHeadingsWithLevel(2)).ToArray();
 
         List<string> forFeedback = new List<string>();
         float score = 0;
