@@ -8,6 +8,15 @@ const ShowFeedback = (props) => {
     let feedbackModules = []
     let i = 0;
 
+    const unload_feedback = (module_response) => {
+        if (module_response.response)
+            return module_response.response
+        else {
+            let feedback = []
+            for (const sub of module_response.subModules)
+        }
+    }
+
     for (var moduleFeedback of props.feedback) {
         feedbackModules.push(
             {
@@ -18,7 +27,7 @@ const ShowFeedback = (props) => {
                         <div className="h5">{moduleFeedback.score}</div>
                     </div>
                     ),
-                children: <div className="box-contents">{moduleFeedback.response ? parse(moduleFeedback.response) : <div>No feedback</div>}</div>
+                children: <div className="box-contents">{moduleFeedback.response ? parse(unload_feedback(moduleFeedback)) : <div>No feedback</div>}</div>
             })
     }
     
