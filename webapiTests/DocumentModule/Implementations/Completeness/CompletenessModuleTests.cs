@@ -51,7 +51,7 @@ public class CompletenessModuleTests
 
         // Assert
         Assert.AreEqual("MetaData", result.Name);
-        Assert.AreEqual(85, result.Score);
+        Assert.AreEqual(100, result.Score);
     }
     [TestMethod]
     public void CheckVersionVersionIsNotSetReturnsZeroScoreAndFeedback()
@@ -101,7 +101,7 @@ public class CompletenessModuleTests
 
         // Assert
         Assert.AreEqual(5, score);
-        Assert.AreEqual("Version is not greater than 1. \n", feedback[0]);
+        Assert.AreEqual("Version does not match the latest version in document history. \n", feedback[0]);
     }
 
     [TestMethod]
@@ -117,7 +117,7 @@ public class CompletenessModuleTests
         double score = completenessModule.CheckVersion("Version: 1.1", latestVersion, ref feedback);
 
         // Assert
-        Assert.AreEqual(10, score);
+        Assert.AreEqual(5, score);
         Assert.AreEqual("Version does not match the latest version in document history. \n", feedback[0]);
     }
 

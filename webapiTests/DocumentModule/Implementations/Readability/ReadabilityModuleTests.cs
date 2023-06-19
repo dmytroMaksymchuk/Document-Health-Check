@@ -51,7 +51,7 @@ public class ReadabilityModuleTests
                 0.0f,
                 0.0f,
                 new ModuleResponse("Readability", new decimal(100 - Math.Pow(55.0f, 1.35f)), new List<ModuleResponse>(), """
-                <div class="entry">                  <h2>Readability feedback</h2>                  <h3>Problematic paragraphs: </h3>                  <div class="body">                    <ul class="par_list">                    </ul>                  </div>                </div>
+                <div class="entry">                    <h2>Readability feedback</h2>                  <h5>No issues regarding Readability were found.</h5>                  </div>
                 """), // Under 0 score
             },
             new object[]
@@ -59,7 +59,7 @@ public class ReadabilityModuleTests
                 0.5f,
                 1.0f,
                 new ModuleResponse("Readability", new decimal(100 - Math.Pow(55.0, 1.35f)), new List<ModuleResponse>(), """
-                <div class="entry">                  <h2>Readability feedback</h2>                  <h3>Problematic paragraphs: </h3>                  <div class="body">                    <ul class="par_list">                    </ul>                  </div>                </div>
+                <div class="entry">                    <h2>Readability feedback</h2>                  <h5>No issues regarding Readability were found.</h5>                  </div>
                 """),
             }
         };

@@ -20,7 +20,7 @@ public class CompletenessModule : IModule
     public List<string> AcceptedDocumentTypes => new() { "ALL" };
     private PythonProcessFactory _processFactory;
     public IConfiguration documentProperties;
-    public readonly string duplicationScriptPath = "./DocumentModule/Implementations/DuplicationDetection/PythonModel/spacy_evaluate.py";
+    public readonly string duplicationScriptPath = "./DocumentModule/Implementations/DuplicationDetection/PythonModel/sentence_transformer.py";
 
     /// <summary>
     /// 
