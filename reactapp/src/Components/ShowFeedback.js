@@ -10,10 +10,13 @@ const ShowFeedback = (props) => {
 
     const unload_feedback = (module_response) => {
         if (module_response.response)
-            return module_response.response
+            return [module_response.response]
         else {
             let feedback = []
-            for (const sub of module_response.subModules)
+            for (const sub of module_response.subModules) {
+                feedback.push(unload_feedback(sub))
+            }
+            return feedback;
         }
     }
 
@@ -27,7 +30,7 @@ const ShowFeedback = (props) => {
                         <div className="h5">{moduleFeedback.score}</div>
                     </div>
                     ),
-                children: <div className="box-contents">{moduleFeedback.response ? parse(unload_feedback(moduleFeedback)) : <div>No feedback</div>}</div>
+                children: <div className="box-contents">{parse(unload_feedback(moduleFeedback).join())}</div>
             })
     }
     

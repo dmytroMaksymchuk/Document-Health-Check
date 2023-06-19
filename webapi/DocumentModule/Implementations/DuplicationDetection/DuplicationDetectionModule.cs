@@ -48,6 +48,12 @@ public class DuplicationDetectionModule : IModule
         var paragraphs = parser.GetParagraphs();
         double score = 0.0;
         int n = paragraphs.Count();
+
+        if (n < 2)
+        {
+            return new ModuleResponse(this.Name, new decimal(100), null, "Too few paragraphs to detect duplication");
+        }
+
         var forFeedback = new List<(float Similarity, string Paragraph1, string Paragraph2)>();
 
         using PythonProcess process = PythonProcess.createProcess(EvaluateScriptPath);
