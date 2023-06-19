@@ -27,15 +27,19 @@ public class DuplicationDetectionModule : IModule
     /// </summary>
     private const string TrainScriptPath = "./DocumentModule/Implementations/DuplicationDetection/PythonModel/train.py";
 
+    private PythonProcessFactory _processFactory;
+    
     /// <inheritdoc />
-    public string Name { get; } = "Duplication Detection";
+    public string Name { get; } = "DuplicationDetection";
     /// <inheritdoc />
     public List<string> AcceptedDocumentTypes { get; } = new() {"ALL"};
 
     /// <summary>
     /// Constructor for the duplication module
     /// </summary>
-    public DuplicationDetectionModule() : base() {
+    public DuplicationDetectionModule(PythonProcessFactory processFactory) : base()
+    {
+        this._processFactory = processFactory;
     }
 
     /// <summary>
@@ -50,7 +54,7 @@ public class DuplicationDetectionModule : IModule
         int n = paragraphs.Count();
         var forFeedback = new List<(float Similarity, string Paragraph1, string Paragraph2)>();
 
-        using PythonProcess process = PythonProcess.createProcess(EvaluateScriptPath);
+        using PythonProcess process = _processFactory.Build(EvaluateScriptPath);
         process.Start();
         for (int i = 0; i < n; i++)
         {
@@ -95,7 +99,7 @@ public class DuplicationDetectionModule : IModule
     /// </summary>
     public void Train()
     {
-        using PythonProcess process = PythonProcess.createProcess("./DocumentModule/Implementations/DuplicationDetection/PythonModel/train.py");
+        using PythonProcess process = _processFactory.Build("./DocumentModule/Implementations/DuplicationDetection/PythonModel/train.py");
         process.Start().Wait();
     }
 }

@@ -30,7 +30,7 @@ public abstract class DocumentParser
         this._file = file;
         this.DocumentType = documentType;
     }
-
+    protected DocumentParser() {}
     /// <summary>
     /// Get a list of all the paragraphs in a document
     /// </summary>
@@ -51,12 +51,6 @@ public abstract class DocumentParser
     public abstract IEnumerable<string> GetHeadingsWithLevel(int level);
 
     /// <summary>
-    /// Get The first row of the first table in the document
-    /// </summary>
-    /// <returns>The list of text in the first row in the first table of the document</returns>
-    public abstract IEnumerable<string> GetFirstTableFirstRow();
-
-    /// <summary>
     /// Get all text in the document as plain text with joined with their original type
     /// </summary>
     /// <returns>A list of keyValue pairs where all the text in a document is stored as plain text with its key being the original type</returns>
@@ -68,6 +62,10 @@ public abstract class DocumentParser
     /// <returns>A list of table fields - Version, Status, Approver, Author</returns>
     public abstract IEnumerable<string> GetTitlePageMetaData();
     
+    /// <summary>
+    /// Gets the documentHistory table from the document
+    /// </summary>
+    /// <returns>The documentHistory table</returns>
     public abstract List<IEnumerable<string>> GetDocumentHistoryTable();
     
     //TODO: add more methods here

@@ -16,7 +16,7 @@
 
 *.tokens
 *.zip
-*.docx
+.docx
 # Build results
 [Dd]ebug/
 [Dd]ebugPublic/

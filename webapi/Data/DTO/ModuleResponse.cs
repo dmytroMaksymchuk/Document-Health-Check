@@ -26,7 +26,7 @@ public class ModuleResponse
     /// <summary>
     /// The list of subModules of the moduleResponse
     /// </summary>
-    public List<ModuleResponse> SubModules { get; set; }
+    public List<ModuleResponse>? SubModules { get; set; }
 
     /// <summary>
     /// Constructor for a moduleResponse with an empty list of submodules
@@ -61,7 +61,7 @@ public class ModuleResponse
     /// <param name="name">The name of the moduleResponse</param>
     /// <param name="score">The score of the parameter that the moduleResponse describes</param>
     /// <param name="subModules">The list of submodules</param>
-    public ModuleResponse(string name, decimal score, List<ModuleResponse> subModules, string response)
+    public ModuleResponse(string name, decimal score, List<ModuleResponse> subModules, string? response)
     {
         Name = name;
         Score = score;
@@ -121,6 +121,7 @@ public class ModuleResponse
 
         return Name.Equals(other.Name) &&
                Score.Equals(other.Score) &&
+               Response == other.Response &&
                SubModules.SequenceEqual(other.SubModules);
     }
 

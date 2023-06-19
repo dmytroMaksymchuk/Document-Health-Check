@@ -1,50 +1,59 @@
-﻿using DocumentFormat.OpenXml.Office2021.Drawing.Livefeed;
-using System.Linq;
-using System.Text.Encodings.Web;
+﻿using System.Globalization;
 using ikvm.extensions;
-using java.awt;
 using Microsoft.AspNetCore.Html;
-using Microsoft.Identity.Json.Schema;
-using Microsoft.Identity.Json.Utilities;
-using Microsoft.IdentityModel.Tokens;
+using webapi.Attributes;
 using webapi.Data.DTO;
 using webapi.DocumentModule.Implementations.DuplicationDetection;
-using webapi.DocumentModule.Implementations.FormalStyle.PythonModel;
 using webapi.DocumentParsers;
 using webapi.Python;
 using HandlebarsDotNet;
 using webapi.Attributes;
 
-namespace webapi.DocumentModule.Implementations.Completeness
+namespace webapi.DocumentModule.Implementations.Completeness;
+
+/// <summary>
+/// 
+/// </summary>
+[DocumentModule]
+public class CompletenessModule : IModule
 {
-    [DocumentModule]
-    public class CompletenessModule : IModule
+    /// <inheritdoc />
+    public string Name => "Completeness";
+
+    public List<string> AcceptedDocumentTypes => new() { "ALL" };
+    private PythonProcessFactory _processFactory;
+    public IConfiguration documentProperties;
+    public readonly string duplicationScriptPath = "./DocumentModule/Implementations/DuplicationDetection/PythonModel/evaluate.py";
+    public readonly float similarity_threshold = 0.4f;
+
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="processFactory"></param>
+    /// <param name="configurationBuilder"></param>
+    public CompletenessModule(PythonProcessFactory processFactory, ConfigurationBuilder configurationBuilder)
     {
-        public string Name => "Completeness";
-
-        public List<string> AcceptedDocumentTypes => new() { "ALL" };
-
-        public IConfiguration documentProperties;
-        public readonly string duplicationScriptPath = "./DocumentModule/Implementations/DuplicationDetection/PythonModel/evaluate.py";
-        public readonly float similarity_threshold = 0.4f;
-
-        public CompletenessModule()
-        {
-            this.documentProperties = new ConfigurationBuilder()
+        this._processFactory = processFactory;
+        this.documentProperties = configurationBuilder
             .AddJsonFile("./Data/documentproperties.json", optional: true, reloadOnChange: true)
             .Build();
-        }
+    }
 
-        public ModuleResponse Evaluate(DocumentParser doc)
-        {
-            var headingResponse = EvaluateHeadings(doc);
-            var metadataResponse = EvaluateMetaData(doc);
-            decimal avg = headingResponse.Score * 0.75m + metadataResponse.Score * 0.25m;
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="doc"></param>
+    /// <returns></returns>
+    public ModuleResponse Evaluate(DocumentParser doc)
+    {
+        var headingResponse = EvaluateHeadings(doc);
+        var metadataResponse = EvaluateMetaData(doc);
+        decimal avg = headingResponse.Score * 0.75m + metadataResponse.Score * 0.25m;
 
 
-            var response = new ModuleResponse(Name, avg);
-            response.AddSubModule(headingResponse);
-            response.AddSubModule(metadataResponse);
+        var response = new ModuleResponse(Name, avg);
+        response.AddSubModule(headingResponse);
+        response.AddSubModule(metadataResponse);
 
             return response;
         }
@@ -54,29 +63,29 @@ namespace webapi.DocumentModule.Implementations.Completeness
             string[] expectedHeadings = documentProperties.GetSection(doc.DocumentType).Get<string[]>();
             string[] foundHeadings = doc.GetHeadingsWithLevel(0).Concat(doc.GetHeadingsWithLevel(1)).ToArray();
 
-            List<string> forFeedback = new List<string>();
-            float score = 0;
+        List<string> forFeedback = new List<string>();
+        float score = 0;
 
-            using PythonProcess process = PythonProcess.createProcess(duplicationScriptPath);
-            process.Start();
-            foreach (String expectedHeading in expectedHeadings)
+        using PythonProcess process = _processFactory.Build(duplicationScriptPath);
+        process.Start();
+        foreach (String expectedHeading in expectedHeadings)
+        {
+            float max_similarity = -1;
+            foreach (string heading in foundHeadings)
             {
-                float max_similarity = -1;
-                foreach (string heading in foundHeadings)
-                {
-                    SimilarityDTO d = process.Interact<SimilarityDTO>(expectedHeading, heading);
+                SimilarityDTO d = process.Interact<SimilarityDTO>(expectedHeading, heading);
 
-                    max_similarity = Math.Max(max_similarity, d.similarity);
-                }
-
-                if (max_similarity >= similarity_threshold)
-                    score++;
-                else
-                    forFeedback.Add(expectedHeading);
-
+                max_similarity = Math.Max(max_similarity, d.similarity);
             }
 
-            score /= expectedHeadings.Length;
+            if (max_similarity >= similarity_threshold)
+                score++;
+            else
+                forFeedback.Add(expectedHeading);
+
+        }
+
+        score /= expectedHeadings.Length;
 
             string feedback = "";
             try
@@ -91,7 +100,7 @@ namespace webapi.DocumentModule.Implementations.Completeness
             return new ModuleResponse("Headings", new decimal(score*100), null, feedback);
         }
 
-        private ModuleResponse EvaluateMetaData(DocumentParser doc)
+        internal ModuleResponse EvaluateMetaData(DocumentParser doc)
         {
             var metaData = doc.GetTitlePageMetaData();
             var documentHistory = doc.GetDocumentHistoryTable();
@@ -107,13 +116,16 @@ namespace webapi.DocumentModule.Implementations.Completeness
 
             score += CheckDocumentHistory(documentHistory, ref feedbackRemarks);
             var latestVersion = GetLastVersionFromHistory(documentHistory);
+            if (metaData == null)
+            {
+                metaData = new List<string>();
+            }
 
             foreach (var data in metaData)
             {
                 if (data.StartsWith("Version:"))
                 {
                     score += CheckVersion(data, latestVersion, ref feedbackRemarks);
-
                 }
                 else if (data.StartsWith("Status:"))
                 {
@@ -165,7 +177,7 @@ namespace webapi.DocumentModule.Implementations.Completeness
             return new ModuleResponse("MetaData", new decimal(score), null, feedback); 
         }
 
-        private double CheckVersion(string data, double latestVersion, ref List<string> feedback)
+        internal double CheckVersion(string data, double latestVersion, ref List<string> feedback)
         {
             double score = 0;
             var version = data[8..];
@@ -179,8 +191,8 @@ namespace webapi.DocumentModule.Implementations.Completeness
             double versionNumber;
             try
             {
-                version = version.Replace(".", ",");
-                versionNumber = Convert.ToDouble(version);
+                version = version.Replace(",", ".");
+                versionNumber = Convert.ToDouble(version, new CultureInfo("en-US"));
             }
             catch (Exception e)
             {
@@ -199,13 +211,19 @@ namespace webapi.DocumentModule.Implementations.Completeness
                 feedback.Add("Version does not match the latest version in document history. \n");
             }
 
-            return score;
-        }
+        return score;
+    }
 
-        private double CheckDocumentHistory(List<IEnumerable<string>> table, ref List<string> feedback)
-        {
-            double score = 0;
-            if(table == null || table.Count == 0) return score;
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="table"></param>
+    /// <param name="feedback"></param>
+    /// <returns></returns>
+    public double CheckDocumentHistory(List<IEnumerable<string>> table, ref List<string> feedback)
+    {
+        double score = 0;
+        if(table == null || table.Count == 0) return score;
             
             if(table[0].ElementAt(0).StartsWith("Vers") && table[0].ElementAt(1).StartsWith("Date") &&
                table[0].ElementAt(2).StartsWith("Author") && table[0].ElementAt(3).StartsWith("Status") &&
@@ -221,34 +239,42 @@ namespace webapi.DocumentModule.Implementations.Completeness
                 return score;
             }
 
-            score += 15;
-            return score;
+        score += 15;
+        return score;
 
-        }
-        private double GetLastVersionFromHistory(List<IEnumerable<string>> table)
-        {
-            if (table == null || table.Count == 0) return -1;
-            for (var i = table.Count - 1; i > 0; i--)
-            {
-                var lastVersion = table[i].ElementAt(0);
-                if (table[i].ElementAt(3) != "Completed" && table[i].ElementAt(3) != "Reviewed") continue;
-                double lastVersionNum = -1;
-                try
-                {
-                    lastVersion = lastVersion.Replace(".", ",");
-                    lastVersionNum = Convert.ToDouble(lastVersion);
-                }
-                catch (Exception e) {}
-
-                return lastVersionNum;
-            }
-
-            return -1;
-        }
-
-        public void Train()
-        {
-            throw new NotImplementedException();
-        }
     }
+
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="table"></param>
+    /// <returns></returns>
+    public double GetLastVersionFromHistory(List<IEnumerable<string>> table)
+    {
+        if (table == null || table.Count == 0) return -1;
+        for (var i = table.Count - 1; i > 0; i--)
+        {
+            var lastVersion = table[i].ElementAt(0);
+            if (table[i].ElementAt(3) != "Completed" && table[i].ElementAt(3) != "Reviewed") continue;
+            double lastVersionNum = -1;
+            try
+            {
+                lastVersion = lastVersion.Replace(",", ".");
+                lastVersionNum = Convert.ToDouble(lastVersion, new CultureInfo("en-US"));
+            }
+            catch (Exception e) {}
+
+            return lastVersionNum;
+        }
+
+        return -1;
+    }
+
+    /// <summary>
+    /// 
+    /// </summary>
+    public void Train()
+    {
+    }
+
 }

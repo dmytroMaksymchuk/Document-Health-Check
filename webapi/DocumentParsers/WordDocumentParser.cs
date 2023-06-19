@@ -1,4 +1,3 @@
-using System.Collections;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
 using jdk.nashorn.@internal.ir;
@@ -40,49 +39,25 @@ public class WordDocumentParser : DocumentParser
             _file = WordprocessingDocument.Open(stream, false);
         } catch (Exception ex)
         {
-            throw new CorruptedFileException("Parser could not open the file - " + file.FileName +
-                                             ", it is most likely corrupted.");
+            throw new CorruptedFileException("Parser could not open the file - \"" + file.FileName + "\", it is most likely corrupted.");
         }
     }
 
-    /// <summary>
-    /// Get a list of all the paragraphs in a document
-    /// </summary>
-    /// <returns>The list of all paragraphs in the document</returns>
+    /// <inheritdoc />
     public override IEnumerable<string> GetParagraphs()
     {
         return JustText().Where(e => e.Key.Equals("paragraph")).Select(e => e.Value);
     }
 
-    /// <summary>
-    /// Get a list of all the headings in a document
-    /// </summary>
-    /// <returns>The list of all headings in the document</returns>
+    /// <inheritdoc />
     public override IEnumerable<string> GetHeadings()
     {
         return JustText().Where(e => e.Key.StartsWith("heading")).Select(e => e.Value);
     }
 
-    /// <summary>
-    /// Get a list of all headings with a specific level of indent
-    /// </summary>
-    /// <returns>The list of all headings in the document</returns>
     public override IEnumerable<string> GetHeadingsWithLevel(int level)
     {
         return JustText().Where(e => e.Key.StartsWith("heading"+level)).Select(e => e.Value);
-    }
-
-    /// <summary>
-    /// Get The first row of the first table in the document
-    /// </summary>
-    /// <returns>The list of text in the first row in the first table of the document</returns>
-    public override IEnumerable<string> GetFirstTableFirstRow()
-    {
-        var tables = _file.MainDocumentPart.Document.Body.Elements<Table>();
-        // get a first column of the first table
-        var table = tables.First();
-        var rows = table.Elements<TableRow>();
-        return rows.Select(row => row.InnerText);
     }
 
     /// <summary>
@@ -137,9 +112,12 @@ public class WordDocumentParser : DocumentParser
                 string text = p.InnerText;
 
                 if (p.InnerText.Length > 0)
+                {
                     return new KeyValuePair<string, string>("heading" + level, text);
+                }
             }
         }
+
         return null;
     }
 
@@ -161,30 +139,43 @@ public class WordDocumentParser : DocumentParser
 
                 string text = p.InnerText;
                 if (p.InnerText.Length > 0)
+                {
                     return new KeyValuePair<string, string>("list" + level, text);
+                }
             }
         }
 
         return null;
     }
 
+
+    /// <inheritdoc />
     public override IEnumerable<string> GetTitlePageMetaData()
     {
         var tables = _file.MainDocumentPart.Document.Body.Elements<Table>();
         if (!tables.Any())
+        {
             return null;
+        }
+
         var rows = tables.First().Elements<TableRow>();
         if (rows.Count() != 4)
+        {
             return null;
+        }
 
         return rows.Select(row => row.InnerText);
     }
 
+    /// <inheritdoc />
     public override List<IEnumerable<string>> GetDocumentHistoryTable()
     {
         var tables = _file.MainDocumentPart.Document.Body.Elements<Table>();
-        if(!tables.Any())
+        if (!tables.Any())
+        { 
             return null;
+        }
+
         var rows = tables.ElementAt(1).Elements<TableRow>();
         List<IEnumerable<string>> data = new List<IEnumerable<string>>();
         foreach (var row in rows)
