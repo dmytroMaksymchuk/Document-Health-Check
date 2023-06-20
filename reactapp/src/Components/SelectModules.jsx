@@ -104,7 +104,7 @@ const SelectModules = forwardRef((props, _ref) => {
     return (
         <div className="w-75 weight-form-background p-5">
             <div className="d-flex flex-column mb-5">
-                <h3 id="textStyle" className="mb-5">
+                <h3 id="textStyle" className="mb-5 underline">
                     Available Criteria
                 </h3>
                 <div id="submitForm" className="align-self-end">
