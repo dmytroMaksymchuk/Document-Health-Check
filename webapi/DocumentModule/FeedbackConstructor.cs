@@ -64,8 +64,8 @@ public static class FeedbackConstructor
                         {{#each this}}
                         <h4>Similarity is {{Similarity}}%</h4>
                         <ol type=""a"" class=""py-2"">
-                            <li>{{Paragraph1}}</li>
-                            <li>{{Paragraph2}}</li>
+                            <li class=""py-2"">{{Paragraph1}}</li>
+                            <li class=""py-2"">{{Paragraph2}}</li>
                         </ol>
                         {{/each}}
                     </ul>

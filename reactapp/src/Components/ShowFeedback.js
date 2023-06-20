@@ -27,7 +27,7 @@ const ShowFeedback = (props) => {
                 label: (
                     <div className='d-flex flex-row justify-content-between align-items-center'>
                         <span className='h5'>{moduleFeedback.name}</span>
-                        <div className="h5">{moduleFeedback.score}</div>
+                        <div className="h5">{moduleFeedback.score.toFixed(0)} / 100</div>
                     </div>
                     ),
                 children: <div className="box-contents">{parse(unload_feedback(moduleFeedback))}</div>

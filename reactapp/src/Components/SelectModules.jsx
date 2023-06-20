@@ -46,24 +46,33 @@ const SelectModules = forwardRef((props, _ref) => {
         const newForm = ({
             ...form,
             [name]: {
-                value: form[name].checked ? 100 / (nrOfChecked + 1) : 0,
+                value: 0,
                 checked: !form[name].checked
             }
         })
 
-        setForm(newForm);
+        let whole = 0
+        if (newForm[name].checked)
+            whole = 100 / (nrOfChecked + 1)
+        else
+            whole = 100 / (nrOfChecked - 1)
+        whole = Math.floor(whole)
 
+        let rest = 100 % whole 
+
+        let first = true
         for (var key in newForm) {
-            var newValue;
-            if (newForm[key].checked && newForm[name].checked) 
-               newValue = newForm[key].checked ? 100 / (nrOfChecked + 1) : 0
-            else 
-                newValue = newForm[key].checked ? 100 / (nrOfChecked - 1) : 0
-            newForm[key].value = newValue;
+            if (newForm[key].checked) {
+                newForm[key].value = whole;
+                if (first) {
+                    newForm[key].value += rest;
+                    first = false;
+                }
+            }
         }
 
         setForm(newForm);
-
+        setNrOfChecked()
     }
 
     const updateWeight = (name, val) => {

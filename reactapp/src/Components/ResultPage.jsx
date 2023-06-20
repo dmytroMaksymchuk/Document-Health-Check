@@ -14,7 +14,7 @@ const ResultPage = (props) => {
                 </div>
                 <div className="col-6 d-flex justify-content-end align-items-center">
                     <h3>
-                        {JSON.stringify(res.score)}
+                        {res.score.toFixed(2)} / 100
                     </h3>
                 </div>
             </div>

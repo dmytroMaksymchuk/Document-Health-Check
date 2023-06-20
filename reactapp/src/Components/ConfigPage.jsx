@@ -77,6 +77,9 @@ const ConfigPage = (props) => {
     return (
         <section className="d-flex flex-wrap align-items-center">
             {contextHolder}
+            <div className="col-8 d-flex flex-column align-items-start justify-content-center mt-4">
+                <SelectModules getFile={props.getFile} ref={formRef} />
+            </div>
             <div className="col-4 d-flex flex-column align-items-center justify-content-center">
                 <Upload
                     listType="picture"
@@ -87,10 +90,8 @@ const ConfigPage = (props) => {
                 </Upload>
                 <Button isEnabled={true} onClick={handleSubmit} loading={mutation.isLoading}>Check</Button>
             </div>
-            <div className="col-8 d-flex flex-column align-items-end justify-content-center mt-4">
-                <SelectModules getFile={props.getFile} ref={formRef} />
-            </div>
-            <div className="d-flex justify-content-end mt-3" style={{flexGrow: 1}}>
+            
+            <div className="d-flex justify-content-start mt-3" style={{flexGrow: 1}}>
                 <Alert message="weights should add up to 100" type="warning" showIcon closable />
             </div>
         </section>
