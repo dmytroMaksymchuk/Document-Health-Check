@@ -10,17 +10,15 @@ const SelectModules = forwardRef((props, _ref) => {
 
     const { isLoading, isError, isSuccess, data, error } = useQuery('getAllModules', () => DocumentClient.GetAvailableModules(props.getFile()));
     const [form, setForm] = useState({})
-    let nrOfChecked = 0
+    const [nrOfChecked, setNrOfChecked] = useState(0)
 
     useEffect(() => {
 
+        let checkedCount = 0;
         for (var key in form)
             if (form[key].checked)
-                nrOfChecked++;
-            else
-                nrOfChecked--;
-
-        console.log(nrOfChecked)
+                checkedCount++;
+        setNrOfChecked(checkedCount); 
 
     }, [form])
 
@@ -44,13 +42,28 @@ const SelectModules = forwardRef((props, _ref) => {
     }
 
     const toggle = (name) => {
-        setForm({
+
+        const newForm = ({
             ...form,
             [name]: {
-                value: form[name].value,
+                value: form[name].checked ? 100 / (nrOfChecked + 1) : 0,
                 checked: !form[name].checked
             }
         })
+
+        setForm(newForm);
+
+        for (var key in newForm) {
+            var newValue;
+            if (newForm[key].checked && newForm[name].checked) 
+               newValue = newForm[key].checked ? 100 / (nrOfChecked + 1) : 0
+            else 
+                newValue = newForm[key].checked ? 100 / (nrOfChecked - 1) : 0
+            newForm[key].value = newValue;
+        }
+
+        setForm(newForm);
+
     }
 
     const updateWeight = (name, val) => {
