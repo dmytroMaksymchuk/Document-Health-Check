@@ -1,4 +1,6 @@
 image : mcr.microsoft.com/dotnet/sdk:7.0
+include:
+  - template: Jobs/SAST.gitlab-ci.yml
 stages:
   - build
   - test
