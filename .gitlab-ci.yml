@@ -50,3 +50,6 @@ security-code-scan-sast:
 
 dependency_scanning:
   stage: security
+  script:
+    -'dotnet restore webapi'
+    
