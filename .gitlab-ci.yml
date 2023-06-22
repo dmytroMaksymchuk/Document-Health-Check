@@ -17,10 +17,14 @@ build:
 
 test:
   stage: test
-  dependencies: 
+  needs: 
     - build
   coverage: '/TOTAL_COVERAGE=(\d+.\d+)/'
   script:
+    - 'dotnet restore webapi'
+    - 'export DOTNET_CLI_TELEMETRY_OPTOUT=1'
+    - 'export PATH=$PATH:$HOME/.dotnet/tools'
+    - 'dotnet tool install dotnet-reportgenerator-globaltool --global || echo "DRG already installed."'
     - dotnet test --collect:"XPlat Code Coverage"
     - reportgenerator -reports:"**/coverage.cobertura.xml" -targetdir:"." -reporttypes:"cobertura"
     - COVERAGE_VALUE=$(grep -oPm 1 'line-rate="\K([0-9.]+)' "./Cobertura.xml")
