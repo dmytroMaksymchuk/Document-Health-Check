@@ -52,6 +52,12 @@ public class DuplicationDetectionModule : IModule
         var paragraphs = parser.GetParagraphs();
         double score = 0.0;
         int n = paragraphs.Count();
+
+        if (n < 2)
+        {
+            return new ModuleResponse(this.Name, new decimal(100), "Too few paragraphs to detect duplication");
+        }
+
         var forFeedback = new List<(float Similarity, string Paragraph1, string Paragraph2)>();
 
         using PythonProcess process = _processFactory.Build(EvaluateScriptPath);
@@ -72,7 +78,7 @@ public class DuplicationDetectionModule : IModule
         var averageScore = score / (n * (n - 1) / 2);
         double mapScore = (1 - Math.Pow((averageScore + 1) / 2, Math.E)) * 100;
         
-        return new ModuleResponse(this.Name, new decimal(mapScore), null, ConstructFeedback(forFeedback));
+        return new ModuleResponse(this.Name, new decimal(mapScore), ConstructFeedback(forFeedback));
     }
 
     private string ConstructFeedback(List<(float Similarity, string Paragraph1, string Paragraph2)> forFeedback)
@@ -80,18 +86,13 @@ public class DuplicationDetectionModule : IModule
         var sortedForFeedback = forFeedback.OrderByDescending(x => x.Similarity)
             .Select(x => new
             {
-                Similarity = x.Similarity,
+                Similarity = Math.Round((x.Similarity+1) * 50, 1),
                 Paragraph1 = x.Paragraph1,
                 Paragraph2 = x.Paragraph2
             }).Take(5)
             .ToList();
-        try
-        {
-            return FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.feedbackDuplication, sortedForFeedback);
-        } catch (Exception e)
-        {
-            return "Error while constructing feedback. \n";
-        }
+        
+       return FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.feedbackDuplication, sortedForFeedback);
     }
     
     /// <summary>

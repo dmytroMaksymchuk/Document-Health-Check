@@ -48,7 +48,7 @@ public class FormalStyleModule : IModule
             return new ModuleResponse("formal style", new decimal(0.0));
         }
         
-        var forFeedback = new Dictionary<float, (string, string)>();
+        var forFeedback = new List<(float, (string, string))>();
 
         using PythonProcess p = _processFactory.Build(EvaluateScriptPath);
         p.Start();
@@ -56,12 +56,12 @@ public class FormalStyleModule : IModule
         {
             var par1 = paragraphs.ElementAt(i);
 
-            Score s = p.Interact<Score>(par1);
-            if (s.score < 6.0f)
+            ParagraphScore s = p.Interact<ParagraphScore>(par1);
+            if (s.Score < 6.0f)
             {
-                forFeedback.Add(s.score, (s.correctedParagraph, par1));
+                forFeedback.Add((s.Score, (s.CorrectedParagraph, par1)));
             }
-            score += s.score;
+            score += s.Score;
         }
 
         var finalScore = (score / paragraphs.Count()) * 10;
@@ -70,13 +70,13 @@ public class FormalStyleModule : IModule
         return new ModuleResponse(this.Name, new decimal(finalScore), null, ConstructFeedback(forFeedback));
     }
 
-    private string ConstructFeedback(Dictionary<float, (string, string)> forFeedback)
+    private string ConstructFeedback(List<(float, (string, string))> forFeedback)
     {
-        var sortedForFeedback = from entry in forFeedback orderby entry.Key select entry;
+        var sortedForFeedback = from entry in forFeedback orderby entry.Item1 select entry;
         var paragraphFeedback = sortedForFeedback.Take(5)
             .ToDictionary(
-                kvp => kvp.Value.Item1,  
-                kvp => kvp.Value.Item2);
+                kvp => kvp.Item2.Item1,  
+                kvp => kvp.Item2.Item2);
         try
         {
             return FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.feedbackFormalStyle, paragraphFeedback);

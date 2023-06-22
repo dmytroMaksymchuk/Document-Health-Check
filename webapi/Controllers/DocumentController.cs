@@ -106,7 +106,7 @@ public class DocumentController : ControllerBase
         {
             Boolean result = _documentService.IsValidFile(file);
         }
-        catch (Exception ex)
+        catch (ApiException ex)
         {
             return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
         }

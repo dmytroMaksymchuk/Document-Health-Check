@@ -11,29 +11,17 @@ const buttonStyle = {
 }
 
 const PrimaryButton = (props) => {
-
-    const [loadings, setLoadings] = useState([]);
-    const enterLoading = (index) => {
-        props.nextPage()
-
-        setLoadings((prevLoadings) => {
-            const newLoadings = [...prevLoadings];
-            newLoadings[index] = true;
-            return newLoadings;
-        });
-
-        setTimeout(() => {
-            setLoadings((prevLoadings) => {
-                const newLoadings = [...prevLoadings];
-                newLoadings[index] = false;
-                return newLoadings;
-            });
-        }, 6000);
-    };
-
+   
     return (
         <Space wrap>
-            <Button type="primary" shape="round" size="large" loading={loadings[0]} onClick={() => enterLoading(0)} style={buttonStyle}>Continue</Button>
+            <Button type="primary" shape="round" size="large" loading={props.loading} disabled={!props.isEnabled}
+                onClick={(event) => {
+                    if (props.onClick != undefined)
+                        props.onClick(event)
+                }}
+                style={buttonStyle}>
+                {props.children}
+            </Button>
         </Space>
     );
 };

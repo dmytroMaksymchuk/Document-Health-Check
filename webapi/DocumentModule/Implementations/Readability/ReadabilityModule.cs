@@ -74,7 +74,7 @@ public class ReadabilityModule : AbstractTorchSharpModule
     /// <returns>A moduleResponse that holds the readability score of the document</returns>
     public override ModuleResponse Evaluate(DocumentParser parser)
     {
-        var forFeedback = new Dictionary<string, string>();
+        var forFeedback = new List<(string, string)>();
         float readability = 0.0f;
         int totalLength = 0;
         var paragraphs = parser.GetParagraphs();
@@ -86,7 +86,7 @@ public class ReadabilityModule : AbstractTorchSharpModule
             readability += outputClass * par.Count();
             totalLength += par.Count();
             
-            if (outputClass > CorrectReadability + 1) forFeedback.Add(par, "The paragraph is too difficult to read: " + outputClass);
+            if (outputClass > CorrectReadability + 1) forFeedback.Add((par, "The paragraph is too difficult to read: " + outputClass));
         }
 
 
@@ -98,12 +98,12 @@ public class ReadabilityModule : AbstractTorchSharpModule
             score = 0;
         }
 
-        var sortedFeedback = from entry in forFeedback orderby entry.Key.Length descending select entry;
+        var sortedFeedback = from entry in forFeedback orderby entry.Item1.Length descending select entry;
         
         string feedback = "";
         try
         {
-            feedback = FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.feedbackReadability, sortedFeedback.Take(5).ToDictionary(pair => pair.Key, pair => pair.Value));
+            feedback = FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.feedbackReadability, sortedFeedback.Take(5).ToDictionary(pair => pair.Item1, pair => pair.Item2));
         } catch (Exception e)
         {
             feedback = "Error while constructing feedback. \n";

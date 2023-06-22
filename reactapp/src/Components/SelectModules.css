@@ -1,0 +1,18 @@
+.module-container {
+  margin-bottom: 2vh;
+  width: 80%
+}
+
+.round-checkbox {
+    width: 2vh;
+    height: 2vh;
+    margin-right: 10px;
+    border-radius: 50%;
+}
+
+.module-input {
+  width: 50px;
+  padding: 1px;
+  align-self: center;
+  margin-left: auto;
+}

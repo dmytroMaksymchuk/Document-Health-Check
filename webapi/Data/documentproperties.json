@@ -1,14 +1,14 @@
 {
   "O0500": [
-    "Architectural aims and framework",
-    "Architectural model",
-    "Use case view",
-    "Logical view",
-    "Process view",
-    "Implementation view",
-    "Deployment view",
-    "Data view",
-    "Security view",
+    "Introduction",
+    "Architectural goals and constraints",
+    "Use case perspective",
+    "Logical perspective",
+    "Process perspective",
+    "Implementation perspective",
+    "Deployment perspective",
+    "Data perspective",
+    "Security perspective",
     "3rd Party Components"
   ]
 }

@@ -1,4 +1,4 @@
-html, body {
+html, body, #root {
     height: 100%;
 }
 
@@ -16,6 +16,30 @@ code {
     monospace;
 }
 
-.pageContent {
-    margin-top: 5% !important;
+.primary-bg {
+    background-color: #040038;
+}
+
+#submitForm {
+    width: 85%;
+}
+
+.underline::after {
+    background-color: #E35F52;
+    display: block;
+    content: "";
+    width: 5rem;
+    height: 2px;
+    margin-top: 0.5rem;
+}
+
+.weight-form-background {
+    background-color: rgb(237, 237, 237);
+    border-radius: 1.5rem;
+    max-height: 40rem;
+}
+
+.custom-upload {
+    width: 0;
+    height: 120px;
 }

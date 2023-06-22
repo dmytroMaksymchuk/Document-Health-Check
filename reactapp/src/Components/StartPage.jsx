@@ -5,7 +5,7 @@ import DragDropFile from './DragDropFile';
 const StartPage = (props) => {
     return (
         <section className="d-flex align-items-center">
-            <div className="container-lg">
+            <div className="w-100">
                 <div className="row">
                     <div className="col d-flex justify-content-center mt-5">
                         <h2>
@@ -19,13 +19,13 @@ const StartPage = (props) => {
                     </div>                    
                 </div>
                 <div className="row my-5">
-                    <div className="col d-flex justify-content-center align-items-center">  
-                        <DragDropFile />
+                    <div className="col d-flex justify-content-center align-items-center" style={{width: "100%"}}>
+                        <DragDropFile saveFile={props.saveFile} />
                     </div>
                 </div>
                 <div className="row">
                     <div className="col d-flex justify-content-center align-items-center">
-                        <Button nextPage={props.nextPage} />
+                        <Button onClick={(e) => props.nextPage()} isEnabled={props.getFile() != null}>Continue</Button>
                     </div>
                 </div>
             </div>            
