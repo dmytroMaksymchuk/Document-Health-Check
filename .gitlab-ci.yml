@@ -1,23 +1,23 @@
 image : mcr.microsoft.com/dotnet/sdk:7.0
-include:
-  - template: Jobs/SAST.gitlab-ci.yml
 stages:
   - build
   - test
 
-before_script:
-  - 'dotnet restore webapi'
-  - 'export DOTNET_CLI_TELEMETRY_OPTOUT=1'
-  - 'export PATH=$PATH:$HOME/.dotnet/tools'
-  - 'dotnet tool install dotnet-reportgenerator-globaltool --global || echo "DRG already installed."'
+include:
+  - template: Jobs/SAST.gitlab-ci.yml
+
 build:
- stage: build
- script:
-  - 'dotnet build webapi'
+  stage: build
+  script:
+    - 'dotnet restore webapi'
+    - 'export DOTNET_CLI_TELEMETRY_OPTOUT=1'
+    - 'export PATH=$PATH:$HOME/.dotnet/tools'
+    - 'dotnet tool install dotnet-reportgenerator-globaltool --global || echo "DRG already installed."'
+    - 'dotnet build webapi'
 
 test:
   stage: test
-  needs: 
+  dependencies: 
     - build
   coverage: '/TOTAL_COVERAGE=(\d+.\d+)/'
   script:
@@ -36,3 +36,7 @@ test:
       coverage_report:
         coverage_format: cobertura
         path: webapiTests/TestResults/*/coverage.cobertura.xml
+
+security-code-scan-sast:
+  variables:
+    SAST_ANALYZER_IMAGE_TAG: 3 
