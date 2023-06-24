@@ -62,7 +62,7 @@ public class PythonProcess: IDisposable
     /// Runs the python process
     /// </summary>
     /// <returns>A Task that completes when the process exits</returns>
-    public Task Start()
+    public virtual Task Start()
     {
         _process.OutputDataReceived += (sender, e) => HandlePythonOutput(e.Data);
         _process.ErrorDataReceived += (sender, e) => HandlePythonError(e.Data);
@@ -84,7 +84,7 @@ public class PythonProcess: IDisposable
     /// <typeparam name="TResult">Type of the object returned by the script</typeparam>
     /// <param name="args">arguments to write to the script stdin</param>
     /// <returns>The serialized object from the script's response</returns>
-    public TResult? Interact<TResult>(params Object[] args)
+    public virtual TResult? Interact<TResult>(params Object[] args)
     {
         Write(args);
         return Read<TResult>().Result;
@@ -188,7 +188,7 @@ public class PythonProcess: IDisposable
     /// <summary>
     /// Disposes the process and the closes the monitoring of the process' stdout
     /// </summary>
-    public void Dispose()
+    public virtual void Dispose()
     {
         _process.Dispose();
         _finishedResponding.Dispose();

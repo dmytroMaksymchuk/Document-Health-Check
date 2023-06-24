@@ -18,7 +18,7 @@ namespace webapi.DocumentModule.Implementations.FormalStyle;
 public class FormalStyleModule : IModule
 {
     /// <inheritdoc />
-    public string Name { get; } = "FormalStyle";
+    public string Name { get; } = "Formal Style";
 
     private const string EvaluateScriptPath = "./DocumentModule/Implementations/FormalStyle/PythonModel/formalize.py";
     private PythonProcessFactory _processFactory;
