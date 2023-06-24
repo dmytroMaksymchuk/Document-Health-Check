@@ -45,7 +45,7 @@ public class FormalStyleModule : IModule
         var paragraphs = parser.GetParagraphs();
         if(!paragraphs.Any())
         {
-            return new ModuleResponse("formal style", new decimal(0.0));
+            return new ModuleResponse(this.Name, new decimal(0.0));
         }
         
         var forFeedback = new List<(float, (string, string))>();

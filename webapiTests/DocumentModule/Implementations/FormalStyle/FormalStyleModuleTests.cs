@@ -30,7 +30,7 @@ public class FormalStyleModuleTests
         ModuleResponse res = _sut.Evaluate(parser.Object);
 
         Assert.IsNotNull(res);
-        Assert.AreEqual("formal style", res.Name);
+        Assert.AreEqual("Formal Style", res.Name);
         Assert.AreEqual(new decimal(0.0), res.Score);
     }
 
