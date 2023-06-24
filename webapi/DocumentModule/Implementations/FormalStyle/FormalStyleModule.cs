@@ -70,6 +70,11 @@ public class FormalStyleModule : IModule
         return new ModuleResponse(this.Name, new decimal(finalScore), null, ConstructFeedback(forFeedback));
     }
 
+    /// <summary>
+    /// Constructs the feedback after evaluation
+    /// </summary>
+    /// <param name="forFeedback">The feedback object to populate</param>
+    /// <returns>The compiled feedback</returns>
     private string ConstructFeedback(List<(float, (string, string))> forFeedback)
     {
         var sortedForFeedback = from entry in forFeedback orderby entry.Item1 select entry;
@@ -92,6 +97,6 @@ public class FormalStyleModule : IModule
     /// </summary>
     public void Train()
     {
-        // Fine tuning could be done here
+        // Fine tuning could be done here if a custom machine learning model is used
     }
 }
