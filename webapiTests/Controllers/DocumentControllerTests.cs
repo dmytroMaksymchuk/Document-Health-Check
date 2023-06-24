@@ -97,4 +97,34 @@ public class DocumentControllerTests
         Assert.AreEqual(response.StatusCode,  400);
     }
 
+    [TestMethod]
+    public void IsValidFileTest()
+    {
+        FormFile file = new FormFile(Stream.Null, 0, 0, "x", "wow");
+        file.Headers = new HeaderDictionary();
+        file.ContentType = "application/vnd.openxmlformats-officedocument.incorrect.processingml.document";
+
+        _mockDocumentService.Setup(x => x.IsValidFile(file)).Returns(true);
+
+        ObjectResult response = (ObjectResult)_sut.IsValidFile(file);
+        Assert.IsNotNull(response);
+        Assert.AreEqual(response.StatusCode, 200);
+    }
+
+    [TestMethod]
+    public void IsNotValidFileTest()
+    {
+        FormFile file = new FormFile(Stream.Null, 0, 0, "x", "wow");
+        file.Headers = new HeaderDictionary();
+        file.ContentType = "application/vnd.openxmlformats-officedocument.incorrect.processingml.document";
+
+        _mockDocumentService.Setup(x => x.IsValidFile(file)).Throws<ApiException>(() => new UnsupportedFileTypeException("79"));
+
+        ObjectResult response = (ObjectResult)_sut.IsValidFile(file);
+
+        Assert.IsNotNull(response);
+        Assert.AreEqual(response.StatusCode, 400);
+        Assert.AreEqual(response.Value, "79");
+    }
+
 }

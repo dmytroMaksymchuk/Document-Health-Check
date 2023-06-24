@@ -79,7 +79,7 @@ public class FormalStyleModule : IModule
                 kvp => kvp.Item2.Item2);
         try
         {
-            return FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.feedbackFormalStyle, paragraphFeedback);
+            return FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.FeedbackFormalStyle, paragraphFeedback);
         } catch (Exception e)
         {
             return "Error while constructing feedback. \n";

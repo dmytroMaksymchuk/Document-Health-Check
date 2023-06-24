@@ -92,7 +92,7 @@ public class DuplicationDetectionModule : IModule
             }).Take(5)
             .ToList();
         
-       return FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.feedbackDuplication, sortedForFeedback);
+       return FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.FeedbackDuplication, sortedForFeedback);
     }
     
     /// <summary>

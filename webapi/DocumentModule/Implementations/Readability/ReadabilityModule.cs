@@ -103,7 +103,7 @@ public class ReadabilityModule : AbstractTorchSharpModule
         string feedback = "";
         try
         {
-            feedback = FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.feedbackReadability, sortedFeedback.Take(5).ToDictionary(pair => pair.Item1, pair => pair.Item2));
+            feedback = FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.FeedbackReadability, sortedFeedback.Take(5).ToDictionary(pair => pair.Item1, pair => pair.Item2));
         } catch (Exception e)
         {
             feedback = "Error while constructing feedback. \n";

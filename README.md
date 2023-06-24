@@ -1,74 +1,283 @@
 # Document Health Check
 
-
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.ewi.tudelft.nl/cse2000-software-project/2022-2023-q4/cluster19/document-health-check/document-health-check.git
-git branch -M main
-git push -uf origin main
-```
-
-## Integrate with your tools
-
-- [ ] [Set up project integrations](https://gitlab.ewi.tudelft.nl/cse2000-software-project/2022-2023-q4/cluster19/document-health-check/document-health-check/-/settings/integrations)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Automatically merge when pipeline succeeds](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thank you to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
+![coverage](https://gitlab.ewi.tudelft.nl/cse2000-software-project/2022-2023-q4/cluster19/document-health-check/document-health-check/badges/dev/coverage.svg)
 
 ## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Document Health Check is a proof-of-concept tool that aims to provide a way to automatically determine the maintainability of a document. The maintainability is scored based on certain pre-made [modules](#modules) but is easily [extendable](#how-to-add-modules)
+) with new ones.  
 
 ## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+To use this application there are a few prerequisits to keep in mind:
+- [.NET 7.0 or later](#installing-net)
+- [Python 3](#installing-python)
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+When all these requirements are satisfied, information on running the project can be found at the [Usage section](#how-to-use)
 
+### Installing .NET
+For windows .NET can be downloaded [here](https://dotnet.microsoft.com/en-us/download)  
+For linux (using APT) run:
+```bash
+sudo apt-get install dotnet-runtime-7.0 dotnet-sdk-7.0
+```
+Afterwards the necessary dependencies can be download by navigating to the project root and running:
+```
+dotnet restore
+```
+
+### Installing Python
+The python runtime environment can be downloaded from the microsoft store on windows.  
+For linux (using APT) run:
+``` 
+sudo apt install python3
+```
+After this the necessary dependencies can be downloaded by navigating to the {root}/webapi/ directory and running:
+```
+pip install -r Requirements.txt
+```
+
+
+## How to use
+To launch the application containing the document processing logic run the following command in the {root}/webapi/ directory:
+```
+dotnet run
+```
+
+The application now exposes the following [endpoints](#endpoints):
+- [submit](#submit)
+- [getModules](#getmodules)
+
+### Usage control flow
+First a [get request](#getmodules-get-apimodule) is made to fetch the available modules. The response will be a JSON list of strings representing the names of the modules that are available for selection.  
+
+After this a document can be submitted and a subset of available modules should be selected.
+
+To do this we make a [post request](#submit-post-apidocument).
+
+This post request will inform you of the score your document received and how the weighted module components weighed into that final score.
+
+## Endpoints
+Communication with the application is
+ done through the following RESTful API endpoints. 
+
+---
+### submit (POST /api/document)
+
+This endpoint is used to submit a document for evaluation. This endpoint takes 2 body parameters:
+- A File, specifically any file type as supported by the concrete DocumentParser implementations
+- A mapping of (ModuleName -> Weight): This mapping is used to select which modules to score the given file on, and with what weights.  
+
+Example request body:
+
+![example-request-body](/resources/example-post-body.png)
+
+Example response body:  
+
+![example-response-body](/resources/example-post-response.png)  
+
+Some important constraints to keep in mind is that the weights of all the selected modules should add up to 1 and the names given in the "moduleWeights" section should exactly match those queried in the [get request](#getmodules-get-apimodule).
+
+---
+
+### getModules (GET /api/module)
+The getModules endpoint is used to query the system for which modules are currently loaded and can be used for evaluating documents.
+
+This endpoint takes no parameters.
+
+Example response body:
+
+![example-response-body](/resources/example-get.png)
+
+---
+Further detailed reading on the RESTful API endpoints can be done [here](www.google.nl)
+
+## Modules
+Out-of-the-box the following 4 modules are included:
+- Readability
+- Consiceness
+- Consistancy
+- Completeness
+
+### Readability
+This module uses a [multinomial logistic regression](https://en.wikipedia.org/wiki/Multinomial_logistic_regression) model to assign a grade level to  an arbitrary piece of English text. This grade is mapped to a score between 0 and 10 based on emperical model performance on Netcompany documents.  
+This model is trained on the [CLEAR](https://github.com/scrosseye/CLEAR-Corpus) dataset.
+
+### Additional training
+To train the readability module yourself small modifications might be necesarry depending on how you want to approacht this.
+
+One option would be to replace the cear.csv file located in ```webapi/Data``` and making sure your data has the same formatting as what is in there.
+
+A more customizable and hands-on approach is to create a DTO (like the cearModel.cs) conforming to a csv file with training text and corresonding label data and then in the train() method applying the following change.
+```
+using (var streamReader = new StreamReader("./Data/cear.csv"))
+...
+records = csvReader.GetRecords<CearModel>().ToList().Take(N);
+```
+To
+```
+using (var streamReader = new StreamReader("<Path to new CSV>"))
+...
+records = csvReader.GetRecords<YourModel>().ToList().Take(N);
+```
+
+And subsequently changing the following code to respect the naming convention of your DTO's fields.
+
+```
+Tensor[] X = records.Select(row =>
+{
+    Console.WriteLine(index++);
+    return Text2Tensor(row.Excerpt); 
+    // Change Excerpt to reflect naming of your DTO training text field.
+}).ToArray();
+```
+
+And 
+
+```
+// Change LexileBand to reflect naming of your DTO's label field
+if (float.TryParse(row.LexileBand, out float number))
+```
+
+After these changes are applied the training itself can be initiated by running the following:
+
+```
+dotnet run train Readability
+```
+
+The benefit of changing the model in this way is that our defined feature extraction methods in ```FeatureExtractorService.cs``` are reused.
+
+### Consiceness
+There are two machine learning models, that together, determine the consiceness score of a document:
+- Duplication detection
+- Writing style assessment
+
+#### Duplication detection
+To detect semantic duplication within a document we trained a [SkipGram](https://towardsdatascience.com/skip-gram-nlp-context-words-prediction-algorithm-5bbf34f84e0c) [subsampling](https://en.wikipedia.org/wiki/Sampling_(statistics)) word2vec model.
+This model compares the semantic similarity between words by representing them as N-dimensional vectors (where N is a hyperparameter set at 300).
+Based on the amount of semantic duplication in a document a final scored is determined based on penelization.
+This model is trained on the [WikiText-103 dataset](https://paperswithcode.com/dataset/wikitext-103).
+
+### Additional training
+Since the duplication detection model is unsupervised one needs only add more data, no labeling is required.
+
+To train the duplication model on more data you only need to add more .docx documents inside of the ``webapi/DocumentModule/Implementations/DuplicationDetection/PythonModel/documents`` directory.
+
+Afterwards training can be started by running 
+```
+dotnet run train Consistency
+```
+
+
+#### Writing style assessment.
+
+
+## Adding new modules
+To add new modules a steps need to be followed.
+
+First make a class that will represent your new model, in this example lets call is ``ExampleModule.cs``.
+
+Now a few different paths can be taken depending on what exactly you want your model to do.
+Specifically:
+
+- [Machine learning model with TorchSharp](#machine-learning-model-torchshap)
+- [Machine learning model with Python](#machine-learning-model-python)
+- Anything else
+
+### Machine learning model (TorchShap)
+If you want your model to use machine learning and you want to use TorchSharp you can make ``ExampleModule.cs`` implement the AbstractTorchSharpModule. 
+This interface makes you override the following: 
+- Name of the model (this is used to select a module when evaluating a document)
+- ModelPath (this is where your model will be serialized to and loaded from)
+- Evaluate(DocumentParser) (this is used to evaluate a document)
+- Train() (this is called to train the model)
+
+Extending from this TorchSharp module specifically will give you access to a class field called _model of type ``nn.Module<T,T>``, this is specifically used by TorchSharp to perform machine learning training and inference.
+
+Now to actually make the machine learning model one needs to make a class representing the model architecture, this class should extend from ``nn.Module<T,T>`` and be defined according to the [TorchSharp documentation](https://github.com/dotnet/TorchSharpExamples), altough often the more elaborate [Pytorch documenation](https://pytorch.org/docs/stable/index.html) can also be used.
+
+Given this class representing the model, the Evaluate and Train methods need to be overridden. 
+
+Firstly, the Train method. This method is responsible for taking your defined TorchSharp model, training it and serializing the final model and storing it at the location specified in the ModelPath field. This method can be represented as follows:
+
+```csharp
+public override void Train()
+{
+    this._model = new YourTorchSharpModel();
+
+    var X_train, Y_train = getYourData();
+    var optimizer = new SomeOptimizer(); // From TorchSharp
+
+    for (var epoch in epochs)
+    {
+        using var output = loss.forward(_model.forward(x_train), y_train);
+        output.backward();
+        optimizer.step();
+        optimizer.zero_grad();
+    }
+
+    this.Save() // This is important, and should be included, this makes the evaluate method be able to deserialize the model.
+}
+```
+It is important to note that this is a simplefied example and that depending on our type of machine learning model this might look wildly different, for example if you do unsupervised learning there is no Y_train. For more detail on your specific use case consult the [TorchSharp documentation](https://github.com/dotnet/TorchSharpExamples).
+
+
+Secondly, the Evaluate method. This method recieves a DocumentParser from the application which provides convenience methods to interact with the supplied files. The Evaluate method is responsible for generating a final score, this is done by extracting relevant textual features form the DocumentParser, wrapping these in a TorchSharp Tensor and passing them to your TorchSharp model with ``_model.forward(tensor)``.  
+The evaluate method can be roughly represented as follows:
+```csharp
+public override ModuleResponse Evaluate(DocumentParser parser)
+{
+    var inputTensor = new Tensor(
+        // Your relevant features extracted from the document via the parser
+    );
+
+    var outputTensor = _model.forwad(inputTensor); // Your model's output
+
+    var result; //The resulting score after (possible) post-processing of your outputTensor
+
+    return new ModuleResponse(this.Name, new decimal(result)) // Required by the interface
+}
+```
+Again, keep in mind that this structure might not be applicable to all types of ML models and you are free to discard this structure in favor of something more applicable, this serves only as a simple guide. The only applicable restraint is the return type being ModuleResponse.
+
+### Machine learning model (Python)
+Often time writing a machine learning model in Python is easier than doing it in C# because of type strictness or other convinience features Python might offer.
+For this we have created a way to integrate Python usage into our C# modules.
+
+To use this you first create a module and let it implement the IModule interface, for this interface you have to override the following:
+- Name of the model (this is used to select a module when evaluating a document)
+- Evaluate(DocumentParser) (this is used to evaluate a document)
+- Train() (this is called to train the model)
+
+Note that in some cases the Train() method might not be needed because you for example trained the model seperatly through Python itself, in this case you can make the train method just return instantly. 
+
+The module will look something like this:
+```csharp
+public class ExampleModule : IModule
+{
+    string Name = "Example";
+    private PythonScriptService scriptService;
+    
+    public ExampleModule() : base()
+    {
+        this.scriptService = new PythonScriptService();
+    }
+
+    public ModuleResponse Evaluate(DocumentParser parser)
+    {
+        string path = "python path";
+
+        var input; // input after (possible) pre-processing the parser
+
+        scriptService.InvokePythonScript(path, input...);
+
+        var result = scriptService.GetFromOutput<YourDTO>();
+
+        var output; // output after (possble) post-processing
+
+        return new ModuleResponse(this.Name, new Decimal(output))
+    } 
+} 
+```
+In the above a path to a Python script is defined
 ## Support
 Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
 
