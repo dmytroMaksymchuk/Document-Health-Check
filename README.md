@@ -3,8 +3,7 @@
 ![coverage](https://gitlab.ewi.tudelft.nl/cse2000-software-project/2022-2023-q4/cluster19/document-health-check/document-health-check/badges/dev/coverage.svg)
 
 ## Description
-Document Health Check is a proof-of-concept tool that aims to provide a way to automatically determine the maintainability of a document. The maintainability is scored based on certain pre-made [modules](#modules) but is easily [extendable](#how-to-add-modules)
-) with new ones.  
+Document Health Check is a proof-of-concept tool that aims to provide a way to automatically determine the maintainability of a document. The maintainability is scored based on certain pre-made [modules](#modules) but is easily [extendable](#adding-new-modules)) with new ones.  
 
 ## Requirements
 To use this application the following dependencies are required.
@@ -31,6 +30,7 @@ For linux run:
 ``` bash
 sudo apt install python3
 ```
+Note that for the application to work python needs to be added to the system PATH under the name ```py```.
 After this the necessary dependencies can be downloaded by navigating to the webapi directory and running:
 ```bash
 pip install -r Requirements.txt
@@ -80,7 +80,8 @@ This model is trained on the [WikiText-103 dataset](https://paperswithcode.com/d
 
 ### Completeness
 A document is complete when it contains all necessary information.  
-To detect for this the [duplication detection model](#duplication-detection) is reused. By comparing how similar the contents of a document are to a predefined template, missing sections can be identified. To add custom templates see [here](sfsl)
+To detect for this the [duplication detection model](#duplication-detection) is reused. By comparing how similar the contents of a document are to a predefined template, missing sections can be identified. To add custom templates modify the following file: ```document-health-check/webapi/Data/documentproperties.json```
+
 
 Additionally, static information about a document is checked to see if it conforms to Netcompany guidelines.
 
@@ -110,7 +111,7 @@ Specifically:
 
 - [Machine learning model with TorchSharp](#machine-learning-model-torchshap)
 - [Machine learning model with Python](#machine-learning-model-python)
-- Anything else
+- [Anything else](#anything-else)
 
 ### Machine learning model (TorchSharp)
 If you want your model to use machine learning and you want to use TorchSharp you can make ``ExampleModule.cs`` implement the AbstractTorchSharpModule. 
@@ -216,7 +217,6 @@ The Train method conforms to the same standards as the described Evaluate method
 
 ### Anything else
 Different types of modules can be made in any way imaginable. To make sure your module is still recognized by the system make sure to annotate it with the ```[DocumentModule]``` annotation and that it extends the ```IModule``` interface.
-
 
 ## Authors and acknowledgment
 Show your appreciation to those who have contributed to the project.
