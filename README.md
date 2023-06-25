@@ -219,7 +219,13 @@ The Train method conforms to the same standards as the described Evaluate method
 Different types of modules can be made in any way imaginable. To make sure your module is still recognized by the system, make sure to annotate it with the ```[DocumentModule]``` annotation and that it extends the ```IModule``` interface.
 
 ## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+This project was made possible by Netcompany and we greatly appreciate this opportunity.
+The development was done by the following students:
+- Glenn Weeland
+- Maarten van der Weide
+- Tudor Andrei
+- Dmytro Maksymchuk
+- Ana Batrineanu
 
 ## Project status
 This project was delivered as-is and will no longer be maintained.
