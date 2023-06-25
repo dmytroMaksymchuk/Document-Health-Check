@@ -6,174 +6,104 @@
 Document Health Check is a proof-of-concept tool that aims to provide a way to automatically determine the maintainability of a document. The maintainability is scored based on certain pre-made [modules](#modules) but is easily [extendable](#how-to-add-modules)
 ) with new ones.  
 
-## Installation
-To use this application there are a few prerequisits to keep in mind:
+## Requirements
+To use this application the following dependencies are required.
 - [.NET 7.0 or later](#installing-net)
 - [Python 3](#installing-python)
+- [NodeJS](#installing-nodejs)
 
-When all these requirements are satisfied, information on running the project can be found at the [Usage section](#how-to-use)
+When all these requirements are satisfied, information on running the project can be found in the [usage section](#how-to-use)
 
 ### Installing .NET
 For windows .NET can be downloaded [here](https://dotnet.microsoft.com/en-us/download)  
-For linux (using APT) run:
+For linux run:
 ```bash
-sudo apt-get install dotnet-runtime-7.0 dotnet-sdk-7.0
+sudo apt install dotnet-runtime-7.0 dotnet-sdk-7.0
 ```
 Afterwards the necessary dependencies can be download by navigating to the project root and running:
-```
+```bash
 dotnet restore
 ```
 
 ### Installing Python
 The python runtime environment can be downloaded from the microsoft store on windows.  
-For linux (using APT) run:
-``` 
+For linux run:
+``` bash
 sudo apt install python3
 ```
-After this the necessary dependencies can be downloaded by navigating to the {root}/webapi/ directory and running:
-```
+After this the necessary dependencies can be downloaded by navigating to the webapi directory and running:
+```bash
 pip install -r Requirements.txt
 ```
 
+### Installing NodeJS
+NodeJS can be downloaded [here](https://nodejs.org/en/download) or by running:
+```bash
+sudo apt install nodejs
+```
+Afterwards the necessary dependencies can be downloaded by navigating to the reactapp directory and running:
+```bash
+npm install
+```
 
 ## How to use
-To launch the application containing the document processing logic run the following command in the {root}/webapi/ directory:
+After installing the necessary [requirements](#requirements) the application can be launched.  
+
+The application consists of 2 parts: front- and back-end. These are seperate application that are launched independently of eachother and communicate over HTTP.  
+The front-end is launched by navigating to the reactapp directory and running:
+```bash
+npm start
 ```
+The back-end is launched by navigating to the webapi directory and running:
+```bash
 dotnet run
 ```
-
-The application now exposes the following [endpoints](#endpoints):
-- [submit](#submit)
-- [getModules](#getmodules)
-
-### Usage control flow
-First a [get request](#getmodules-get-apimodule) is made to fetch the available modules. The response will be a JSON list of strings representing the names of the modules that are available for selection.  
-
-After this a document can be submitted and a subset of available modules should be selected.
-
-To do this we make a [post request](#submit-post-apidocument).
-
-This post request will inform you of the score your document received and how the weighted module components weighed into that final score.
-
-## Endpoints
-Communication with the application is
- done through the following RESTful API endpoints. 
-
----
-### submit (POST /api/document)
-
-This endpoint is used to submit a document for evaluation. This endpoint takes 2 body parameters:
-- A File, specifically any file type as supported by the concrete DocumentParser implementations
-- A mapping of (ModuleName -> Weight): This mapping is used to select which modules to score the given file on, and with what weights.  
-
-Example request body:
-
-![example-request-body](/resources/example-post-body.png)
-
-Example response body:  
-
-![example-response-body](/resources/example-post-response.png)  
-
-Some important constraints to keep in mind is that the weights of all the selected modules should add up to 1 and the names given in the "moduleWeights" section should exactly match those queried in the [get request](#getmodules-get-apimodule).
-
----
-
-### getModules (GET /api/module)
-The getModules endpoint is used to query the system for which modules are currently loaded and can be used for evaluating documents.
-
-This endpoint takes no parameters.
-
-Example response body:
-
-![example-response-body](/resources/example-get.png)
-
----
-Further detailed reading on the RESTful API endpoints can be done [here](www.google.nl)
 
 ## Modules
 Out-of-the-box the following 4 modules are included:
 - Readability
-- Consiceness
-- Consistancy
+- Duplication detection
 - Completeness
+- Formal writing style
 
 ### Readability
-This module uses a [multinomial logistic regression](https://en.wikipedia.org/wiki/Multinomial_logistic_regression) model to assign a grade level to  an arbitrary piece of English text. This grade is mapped to a score between 0 and 10 based on emperical model performance on Netcompany documents.  
+This module uses a [multinomial logistic regression](https://en.wikipedia.org/wiki/Multinomial_logistic_regression) model to assign a grade level to an arbitrary piece of English text. This grade is mapped to a score between 0 and 100 based on emperical model performance on Netcompany documents.  
 This model is trained on the [CLEAR](https://github.com/scrosseye/CLEAR-Corpus) dataset.
 
-### Additional training
-To train the readability module yourself small modifications might be necesarry depending on how you want to approacht this.
-
-One option would be to replace the cear.csv file located in ```webapi/Data``` and making sure your data has the same formatting as what is in there.
-
-A more customizable and hands-on approach is to create a DTO (like the cearModel.cs) conforming to a csv file with training text and corresonding label data and then in the train() method applying the following change.
-```
-using (var streamReader = new StreamReader("./Data/cear.csv"))
-...
-records = csvReader.GetRecords<CearModel>().ToList().Take(N);
-```
-To
-```
-using (var streamReader = new StreamReader("<Path to new CSV>"))
-...
-records = csvReader.GetRecords<YourModel>().ToList().Take(N);
-```
-
-And subsequently changing the following code to respect the naming convention of your DTO's fields.
-
-```
-Tensor[] X = records.Select(row =>
-{
-    Console.WriteLine(index++);
-    return Text2Tensor(row.Excerpt); 
-    // Change Excerpt to reflect naming of your DTO training text field.
-}).ToArray();
-```
-
-And 
-
-```
-// Change LexileBand to reflect naming of your DTO's label field
-if (float.TryParse(row.LexileBand, out float number))
-```
-
-After these changes are applied the training itself can be initiated by running the following:
-
-```
-dotnet run train Readability
-```
-
-The benefit of changing the model in this way is that our defined feature extraction methods in ```FeatureExtractorService.cs``` are reused.
-
-### Consiceness
-There are two machine learning models, that together, determine the consiceness score of a document:
-- Duplication detection
-- Writing style assessment
 
 #### Duplication detection
 To detect semantic duplication within a document we trained a [SkipGram](https://towardsdatascience.com/skip-gram-nlp-context-words-prediction-algorithm-5bbf34f84e0c) [subsampling](https://en.wikipedia.org/wiki/Sampling_(statistics)) word2vec model.
-This model compares the semantic similarity between words by representing them as N-dimensional vectors (where N is a hyperparameter set at 300).
+This model compares the semantic similarity between words by representing them as vectors.
 Based on the amount of semantic duplication in a document a final scored is determined based on penelization.
-This model is trained on the [WikiText-103 dataset](https://paperswithcode.com/dataset/wikitext-103).
+This model is trained on the [WikiText-103 dataset](https://paperswithcode.com/dataset/wikitext-103) in addition to Netcompany data.
 
-### Additional training
-Since the duplication detection model is unsupervised one needs only add more data, no labeling is required.
 
-To train the duplication model on more data you only need to add more .docx documents inside of the ``webapi/DocumentModule/Implementations/DuplicationDetection/PythonModel/documents`` directory.
+### Completeness
+A document is complete when it contains all necessary information.  
+To detect for this the [duplication detection model](#duplication-detection) is reused. By comparing how similar the contents of a document are to a predefined template, missing sections can be identified. To add custom templates see [here](sfsl)
 
-Afterwards training can be started by running 
+Additionally, static information about a document is checked to see if it conforms to Netcompany guidelines.
+
+### Formal writing style
+This model assesess the writing style of document and gives a score based on how formal it is.
+This is implemented using a [pre-trained model](https://github.com/PrithivirajDamodaran/Styleformer).
+
+## Training modules
+Modules that use machine learning can be trained additionally. All machine learning modules have a unique Train method that can be invoked by running:
+```bash
+dotnet run train ModuleName
 ```
-dotnet run train Consistency
-```
-
-
-#### Writing style assessment.
-
 
 ## Adding new modules
-To add new modules a steps need to be followed.
+To add new modules the following steps need to be followed.
 
-First make a class that will represent your new model, in this example lets call is ``ExampleModule.cs``.
+First make a class that will represent your new model, in this example lets call is ``ExampleModule.cs``.  
+Add the following annotation to your class. 
+```csharp
+[DocumentModule]
+class yourClass {}
+```
+Adding this dependency makes it so the back-end automatically detects your module and loads it into the appplication and also informs the front-end about this.
 
 Now a few different paths can be taken depending on what exactly you want your model to do.
 Specifically:
@@ -182,7 +112,7 @@ Specifically:
 - [Machine learning model with Python](#machine-learning-model-python)
 - Anything else
 
-### Machine learning model (TorchShap)
+### Machine learning model (TorchSharp)
 If you want your model to use machine learning and you want to use TorchSharp you can make ``ExampleModule.cs`` implement the AbstractTorchSharpModule. 
 This interface makes you override the following: 
 - Name of the model (this is used to select a module when evaluating a document)
@@ -190,6 +120,7 @@ This interface makes you override the following:
 - Evaluate(DocumentParser) (this is used to evaluate a document)
 - Train() (this is called to train the model)
 
+When you are making a TorchSharp module you need to make your constructor take an instance of the ```ModelLoader``` class.
 Extending from this TorchSharp module specifically will give you access to a class field called _model of type ``nn.Module<T,T>``, this is specifically used by TorchSharp to perform machine learning training and inference.
 
 Now to actually make the machine learning model one needs to make a class representing the model architecture, this class should extend from ``nn.Module<T,T>`` and be defined according to the [TorchSharp documentation](https://github.com/dotnet/TorchSharpExamples), altough often the more elaborate [Pytorch documenation](https://pytorch.org/docs/stable/index.html) can also be used.
@@ -247,18 +178,21 @@ To use this you first create a module and let it implement the IModule interface
 - Evaluate(DocumentParser) (this is used to evaluate a document)
 - Train() (this is called to train the model)
 
+When implementing a Python model, constructor needs to take an instance of the ```PythonProcessFactory``` class. This dependency is provided to your constructor and it is used to interface with python.
+
 Note that in some cases the Train() method might not be needed because you for example trained the model seperatly through Python itself, in this case you can make the train method just return instantly. 
 
 The module will look something like this:
 ```csharp
 public class ExampleModule : IModule
 {
-    string Name = "Example";
-    private PythonScriptService scriptService;
+    string Name = "ModuleName";
+
+    private PythonProcessFactory pyFactory;
     
-    public ExampleModule() : base()
+    public ExampleModule(PythonProcessFactory pyFactory) : base()
     {
-        this.scriptService = new PythonScriptService();
+        this.pyFactory = pyFactory;
     }
 
     public ModuleResponse Evaluate(DocumentParser parser)
@@ -267,35 +201,25 @@ public class ExampleModule : IModule
 
         var input; // input after (possible) pre-processing the parser
 
-        scriptService.InvokePythonScript(path, input...);
+        var process = pyFactory.Build(path, input...);
+        process.Start(); // Starts the python
 
-        var result = scriptService.GetFromOutput<YourDTO>();
-
-        var output; // output after (possble) post-processing
+        var output = process.Read<DTO>();
 
         return new ModuleResponse(this.Name, new Decimal(output))
     } 
 } 
 ```
-In the above a path to a Python script is defined
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+In the above example, a python process is invoked by using the Start() method and the output of the python script is read by using the .Read method. Reading the output from a python script requires the python script to print its output in JSON format which the .Read() method consumes according to a specified DTO.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+The Train method conforms to the same standards as the described Evaluate method. By using the ```PythonProcessFactory``` your training can be delegated to any python script in the same way.
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+### Anything else
+Different types of modules can be made in any way imaginable. To make sure your module is still recognized by the system make sure to annotate it with the ```[DocumentModule]``` annotation and that it extends the ```IModule``` interface.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
 
 ## Authors and acknowledgment
 Show your appreciation to those who have contributed to the project.
 
-## License
-For open source projects, say how it is licensed.
-
 ## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+This project was delivered as-is and will no longer be maintained.
