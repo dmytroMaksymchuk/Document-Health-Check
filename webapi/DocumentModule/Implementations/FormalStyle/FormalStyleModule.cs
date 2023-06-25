@@ -18,7 +18,7 @@ namespace webapi.DocumentModule.Implementations.FormalStyle;
 public class FormalStyleModule : IModule
 {
     /// <inheritdoc />
-    public string Name { get; } = "FormalStyle";
+    public string Name { get; } = "Formal Style";
 
     private const string EvaluateScriptPath = "./DocumentModule/Implementations/FormalStyle/PythonModel/formalize.py";
     private PythonProcessFactory _processFactory;
@@ -45,7 +45,7 @@ public class FormalStyleModule : IModule
         var paragraphs = parser.GetParagraphs();
         if(!paragraphs.Any())
         {
-            return new ModuleResponse("formal style", new decimal(0.0));
+            return new ModuleResponse(this.Name, new decimal(0.0));
         }
         
         var forFeedback = new List<(float, (string, string))>();
@@ -70,6 +70,11 @@ public class FormalStyleModule : IModule
         return new ModuleResponse(this.Name, new decimal(finalScore), null, ConstructFeedback(forFeedback));
     }
 
+    /// <summary>
+    /// Constructs the feedback after evaluation
+    /// </summary>
+    /// <param name="forFeedback">The feedback object to populate</param>
+    /// <returns>The compiled feedback</returns>
     private string ConstructFeedback(List<(float, (string, string))> forFeedback)
     {
         var sortedForFeedback = from entry in forFeedback orderby entry.Item1 select entry;
@@ -79,7 +84,7 @@ public class FormalStyleModule : IModule
                 kvp => kvp.Item2.Item2);
         try
         {
-            return FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.feedbackFormalStyle, paragraphFeedback);
+            return FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.FeedbackFormalStyle, paragraphFeedback);
         } catch (Exception e)
         {
             return "Error while constructing feedback. \n";
@@ -92,6 +97,6 @@ public class FormalStyleModule : IModule
     /// </summary>
     public void Train()
     {
-        // Fine tuning could be done here
+        // Fine tuning could be done here if a custom machine learning model is used
     }
 }

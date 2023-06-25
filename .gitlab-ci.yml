@@ -1,17 +1,21 @@
 image : mcr.microsoft.com/dotnet/sdk:7.0
 stages:
   - build
+  - security
   - test
 
-before_script:
-  - 'dotnet restore webapi'
-  - 'export DOTNET_CLI_TELEMETRY_OPTOUT=1'
-  - 'export PATH=$PATH:$HOME/.dotnet/tools'
-  - 'dotnet tool install dotnet-reportgenerator-globaltool --global || echo "DRG already installed."'
+include:
+  - template: Jobs/SAST.gitlab-ci.yml
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+
 build:
- stage: build
- script:
-  - 'dotnet build webapi'
+  stage: build
+  script:
+    - 'dotnet restore webapi'
+    - 'export DOTNET_CLI_TELEMETRY_OPTOUT=1'
+    - 'export PATH=$PATH:$HOME/.dotnet/tools'
+    - 'dotnet tool install dotnet-reportgenerator-globaltool --global || echo "DRG already installed."'
+    - 'dotnet build webapi'
 
 test:
   stage: test
@@ -19,6 +23,10 @@ test:
     - build
   coverage: '/TOTAL_COVERAGE=(\d+.\d+)/'
   script:
+    - 'dotnet restore webapi'
+    - 'export DOTNET_CLI_TELEMETRY_OPTOUT=1'
+    - 'export PATH=$PATH:$HOME/.dotnet/tools'
+    - 'dotnet tool install dotnet-reportgenerator-globaltool --global || echo "DRG already installed."'
     - dotnet test --collect:"XPlat Code Coverage"
     - reportgenerator -reports:"**/coverage.cobertura.xml" -targetdir:"." -reporttypes:"cobertura"
     - COVERAGE_VALUE=$(grep -oPm 1 'line-rate="\K([0-9.]+)' "./Cobertura.xml")
@@ -34,3 +42,14 @@ test:
       coverage_report:
         coverage_format: cobertura
         path: webapiTests/TestResults/*/coverage.cobertura.xml
+
+security-code-scan-sast:
+  stage: security
+  variables:
+    SAST_ANALYZER_IMAGE_TAG: 3 
+
+dependency_scanning:
+  stage: security
+  script:
+    -'dotnet restore webapi'
+    

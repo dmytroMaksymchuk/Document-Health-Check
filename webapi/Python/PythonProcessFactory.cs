@@ -18,8 +18,8 @@ public class PythonProcessFactory
     /// </summary>
     /// <param name="scriptPath">The location of where the to be executed python script is stored</param>
     /// <param name="arguments">The arguments of the python script</param>
-    /// <returns></returns>
-    public PythonProcess Build(string scriptPath, params string[] arguments)
+    /// <returns>A python instance</returns>
+    public virtual PythonProcess Build(string scriptPath, params string[] arguments)
     {
         string pythonPath = "py";
         scriptPath = arguments.Aggregate(scriptPath, (acc, cur) => acc + " " + JsonConvert.SerializeObject(cur));

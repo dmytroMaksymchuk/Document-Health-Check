@@ -104,7 +104,7 @@ public class DocumentController : ControllerBase
     {
         try
         {
-            Boolean result = _documentService.IsValidFile(file);
+            bool result = _documentService.IsValidFile(file);
         }
         catch (ApiException ex)
         {

@@ -30,7 +30,7 @@ public class DuplicationDetectionModule : IModule
     private PythonProcessFactory _processFactory;
     
     /// <inheritdoc />
-    public string Name { get; } = "DuplicationDetection";
+    public string Name { get; } = "Duplication Detection";
     /// <inheritdoc />
     public List<string> AcceptedDocumentTypes { get; } = new() {"ALL"};
 
@@ -71,7 +71,10 @@ public class DuplicationDetectionModule : IModule
 
                 float similarity = process.Interact<SimilarityDTO>(par1, par2).similarity;
                 score += similarity;
-                if (similarity > 0.5) forFeedback.Add((similarity, par1, par2));
+                if (similarity > 0.5)
+                {
+                    forFeedback.Add((similarity, par1, par2));
+                }
             }
         }
 
@@ -92,7 +95,7 @@ public class DuplicationDetectionModule : IModule
             }).Take(5)
             .ToList();
         
-       return FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.feedbackDuplication, sortedForFeedback);
+       return FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.FeedbackDuplication, sortedForFeedback);
     }
     
     /// <summary>
@@ -100,7 +103,7 @@ public class DuplicationDetectionModule : IModule
     /// </summary>
     public void Train()
     {
-        using PythonProcess process = _processFactory.Build("./DocumentModule/Implementations/DuplicationDetection/PythonModel/train.py");
+        using PythonProcess process = _processFactory.Build(TrainScriptPath);
         process.Start().Wait();
     }
 }

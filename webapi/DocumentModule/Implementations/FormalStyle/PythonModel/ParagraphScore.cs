@@ -1,4 +1,6 @@
-﻿namespace webapi.DocumentModule.Implementations.FormalStyle.PythonModel;
+﻿using DocumentFormat.OpenXml.Wordprocessing;
+
+namespace webapi.DocumentModule.Implementations.FormalStyle.PythonModel;
 
 /// <summary>
 /// Data Object for the score of a singular paragraph

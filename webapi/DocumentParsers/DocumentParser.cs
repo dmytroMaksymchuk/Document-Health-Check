@@ -1,4 +1,4 @@
-namespace webapi.DocumentParsers;
+﻿namespace webapi.DocumentParsers;
 
 /// <summary>
 /// Abstract class for a parser with all kinds of ways to parse a document.
@@ -30,7 +30,12 @@ public abstract class DocumentParser
         this._file = file;
         this.DocumentType = documentType;
     }
+
+    /// <summary>
+    /// Parameterless constructor
+    /// </summary>
     protected DocumentParser() {}
+
     /// <summary>
     /// Get a list of all the paragraphs in a document
     /// </summary>

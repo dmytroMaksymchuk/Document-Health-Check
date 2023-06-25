@@ -1,6 +1,5 @@
-using DocumentFormat.OpenXml.Packaging;
+﻿using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
-using jdk.nashorn.@internal.ir;
 using webapi.Attributes;
 using webapi.Exceptions;
 
@@ -55,6 +54,8 @@ public class WordDocumentParser : DocumentParser
         return JustText().Where(e => e.Key.StartsWith("heading")).Select(e => e.Value);
     }
 
+
+    /// <inheritdoc />
     public override IEnumerable<string> GetHeadingsWithLevel(int level)
     {
         return JustText().Where(e => e.Key.StartsWith("heading"+level)).Select(e => e.Value);
