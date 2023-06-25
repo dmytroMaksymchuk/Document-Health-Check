@@ -1,67 +1,47 @@
-using System.Reflection;
+using webapi.DocumentModule;
 using webapi.Services;
 
 namespace webapi;
 
 class Program
 {
+
+    /// <summary>
+    /// Main method of the application
+    ///
+    /// Train:
+    /// Trains all the specified modules if they can be trained
+    ///
+    /// Default:
+    /// Instantiates the main application and runs it
+    /// </summary>
+    /// <param name="args">Arguments of the program, can specify to run the default program or the train program</param>
     static void Main(string[] args)
     {
         if (args.Length > 0 && args[0].Equals("train"))
         {
-            var moduleService = new ModuleService();
+            // this field is accessible from anywhere in the application in case information about the context is needed.
+            AppContext.SetData("train", true);
+
+            IServiceCollection services = new ServiceCollection();
+            var startup = new Startup();
+            startup.AddModules(services);
+            IServiceProvider provider = services.BuildServiceProvider();
+
+            var moduleService = new ModuleService(provider.GetServices<IModule>());
 
             var toBeTrained = args.Skip(1).ToList();
             moduleService.Train(toBeTrained);
-            
-            //this field is accessible from anywhere in the application in case information about the context is needed.
-            AppContext.SetData("train", true);
         }
         else 
         {
             AppContext.SetData("train", false);
             var builder = WebApplication.CreateBuilder(args);
-
-            // Add beans
-            builder.Services.AddSingleton<DocumentService>();
-            builder.Services.AddSingleton<ModuleService>();
-            builder.Services.AddSingleton<PythonScriptService>();
-
-            builder.Services.AddControllers();
-            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-            builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen((c) =>
-            {
-                c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
-                {
-                    Title = "Document health check",
-                    Version = "v1"
-                });
-                var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
-                var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
-                c.IncludeXmlComments(xmlPath);
-            });
-            
-            // Add beans
-            builder.Services.AddTransient<DocumentService>();
-            builder.Services.AddTransient<ModuleService>();
-
+            var startup = new Startup(builder.Configuration);
+            startup.ConfigureServices(builder.Services);
             var app = builder.Build();
-
-            // Configure the HTTP request pipeline.
-            if (app.Environment.IsDevelopment())
-            {
-                app.UseSwagger();
-                app.UseSwaggerUI();
-            }
-
-            app.UseHttpsRedirection();
-
-            app.UseAuthorization();
-
-            app.MapControllers();
-
-            app.Run();
+            startup.Configure(app, builder.Environment);
         }
     }
+
 }

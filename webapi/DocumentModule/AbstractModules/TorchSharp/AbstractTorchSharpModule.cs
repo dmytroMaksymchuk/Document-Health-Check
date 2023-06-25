@@ -1,5 +1,6 @@
 ﻿using webapi.Data.DTO;
 using webapi.DocumentParsers;
+using webapi.Services;
 using static TorchSharp.torch;
 
 namespace webapi.DocumentModule.AbstractModules.TorchSharp;
@@ -12,11 +13,13 @@ namespace webapi.DocumentModule.AbstractModules.TorchSharp;
 public abstract class AbstractTorchSharpModule : IModule
 {
 
-    /// <summary>
-    /// Name of the module
-    /// </summary>
+    /// <inheritdoc />
     public abstract string Name { get; }
 
+    /// <inheritdoc />
+    public abstract List<string> AcceptedDocumentTypes { get; }
+
+    private ModelLoader _modelLoader;
     /// <summary>
     /// Path of where the machine learning model that is used by the module is located
     /// </summary>
@@ -30,11 +33,12 @@ public abstract class AbstractTorchSharpModule : IModule
     /// <summary>
     /// Abstract constructor that automatically loads the machine learning model for the module
     /// </summary>
-    protected AbstractTorchSharpModule()
+    protected AbstractTorchSharpModule(ModelLoader modelLoader)
     {
+        this._modelLoader = modelLoader;
         try
         {
-            Model = Load();
+            Model = modelLoader.LoadModule(GetModel(), ModelPath);
         } catch
         {
             Model = GetModel();
@@ -42,9 +46,9 @@ public abstract class AbstractTorchSharpModule : IModule
     }
 
     /// <summary>
-    /// 
+    /// Getter for the machine learning model
     /// </summary>
-    /// <returns></returns>
+    /// <returns>The machine learning model</returns>
     public abstract nn.Module<Tensor, Tensor> GetModel();
 
     /// <summary>
@@ -58,22 +62,13 @@ public abstract class AbstractTorchSharpModule : IModule
     /// Method for training the machine learning model
     /// </summary>
     public abstract void Train();
-
-    /// <summary>
-    /// Loads the machine learning model from the storage location
-    /// </summary>
-    /// <returns>The machine learning model as an object</returns>
-    public nn.Module<Tensor, Tensor> Load()
-    {
-        return (nn.Module<Tensor, Tensor>)GetModel().load(ModelPath);
-    }
-
+    
     /// <summary>
     /// Method for saving the trained model
     /// </summary>
     public void Save()
     {
-        Model.save(ModelPath);
+        _modelLoader.Save(Model, ModelPath);
     }
-
+    
 }

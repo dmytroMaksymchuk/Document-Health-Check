@@ -16,6 +16,8 @@ public class ModuleResponseTests
             m1, m2
         });
 
+        m3.Response = "79";
+
         Assert.AreEqual(m1, m1);
         Assert.AreEqual(m1, m2);
         Assert.AreNotEqual(m1, null);
@@ -39,6 +41,7 @@ public class ModuleResponseTests
         ModuleResponse m1 = new ModuleResponse("m1", new decimal(44.00));
         m1.Name = "Test";
         m1.Score = new decimal(33.0);
+        m1.Response = "79";
         m1.SubModules = new List<ModuleResponse>
         {
             new ModuleResponse("k", new decimal(22.0))
@@ -46,6 +49,7 @@ public class ModuleResponseTests
 
         Assert.AreEqual(m1.Name, "Test");
         Assert.AreEqual(m1.Score, new decimal(33.0));
+        Assert.AreEqual(m1.Response, "79");
         CollectionAssert.AreNotEquivalent(m1.SubModules, new List<ModuleResponse>());
     }
 

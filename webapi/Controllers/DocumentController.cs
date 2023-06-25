@@ -1,14 +1,16 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using webapi.Data.DTO;
 using webapi.Data.Transferobjects;
+using webapi.Exceptions;
 using webapi.Services;
-
+using webapi.Exceptions.ExceptionFilters;
 namespace webapi.Controllers;
 
 /// <summary>
 /// Controller for all api endpoints that have something to do with handling documents
 /// </summary>
 [ApiController]
+[UncaughtExceptionFilter]
 [Route("api/[Controller]")]
 public class DocumentController : ControllerBase
 {
@@ -53,7 +55,7 @@ public class DocumentController : ControllerBase
         try
         {
             score = _documentService.ProcessFile(file, moduleWeights);
-        } catch (Exception ex)
+        } catch (ApiException ex)
         {
             return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
         }
@@ -61,4 +63,54 @@ public class DocumentController : ControllerBase
         return StatusCode(StatusCodes.Status200OK, score);
     }
 
+    /// <summary>
+    /// Endpoint for getting all the available modules for a specific document
+    /// </summary>
+    /// <returns>The list of the  available modules for the given document</returns>
+    /// <remarks>
+    /// Perform a sample POST request
+    ///     
+    ///     POST /document
+    ///     
+    /// Upload a correct .docx file
+    /// </remarks>
+    [HttpPost("available")]
+    public ActionResult GetAvailableModules(IFormFile file)
+    {
+        try
+        {
+            return StatusCode(StatusCodes.Status200OK, _documentService.FindAvailableModules(file));
+        }
+        catch (ApiException ex)
+        {
+            return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
+        }
+        
+    }
+
+    /// <summary>
+    /// Endpoint for checking whether a specific document can be parsed
+    /// </summary>
+    /// <returns> Status code 200 if a parser is found </returns>
+    /// <remarks>
+    /// Perform a sample POST request
+    ///     
+    ///     POST /document
+    ///     
+    /// Upload a file
+    /// </remarks>
+    [HttpPost("isValidFile")]
+    public ActionResult IsValidFile(IFormFile file)
+    {
+        try
+        {
+            bool result = _documentService.IsValidFile(file);
+        }
+        catch (ApiException ex)
+        {
+            return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
+        }
+
+        return StatusCode(StatusCodes.Status200OK, true);
+    }
 }

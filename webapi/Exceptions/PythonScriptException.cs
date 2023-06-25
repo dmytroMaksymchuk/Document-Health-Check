@@ -1,7 +1,26 @@
 ﻿namespace webapi.Exceptions;
 
-public class PythonScriptException : Exception
+/// <summary>
+/// Exception class for when one of the selected modules was not found or did not exist
+/// </summary>
+public class PythonScriptException : ApiException
 {
+
+    /// <summary>
+    /// Default parameter-less exception constructor
+    /// </summary>
+    public PythonScriptException() { }
+
+    /// <summary>
+    /// Constructor with a custom message
+    /// </summary>
+    /// <param name="message">Custom message to show when this exception is thrown</param>
     public PythonScriptException(string message) : base(message) { }
+
+    /// <summary>
+    /// Constructor with a custom message and an inner exception that invoked the throwing of this exception
+    /// </summary>
+    /// <param name="message">Custom message to show when this exception is thrown</param>
+    /// <param name="innerException">The exception that invoked this exception</param>
     public PythonScriptException(String message, Exception innerException) : base(message, innerException) { }
 }

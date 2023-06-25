@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using webapi.Exceptions;
+using webapi.Exceptions.ExceptionFilters;
 using webapi.Services;
 
 namespace webapi.Controllers;
@@ -8,6 +10,7 @@ namespace webapi.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/[Controller]")]
+[UncaughtExceptionFilter]
 public class ModuleController : ControllerBase
 {
 
@@ -26,13 +29,20 @@ public class ModuleController : ControllerBase
     }
 
     /// <summary>
-    /// Endpoint to get all available modules
+    /// Endpoint to get all modules
     /// </summary>
-    /// <returns>A list of all available modules</returns>
+    /// <returns>A list of all modules</returns>
     [HttpGet]
-    public ActionResult GetModules()
+    public ActionResult GetAllModules()
     {
-        return StatusCode(StatusCodes.Status200OK, _moduleService.AvailableModules);
+        try
+        {
+            return StatusCode(StatusCodes.Status200OK, _moduleService.AvailableModules);
+        }
+        catch (ApiException ex)
+        {
+            return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
+        }
     }
 
 }

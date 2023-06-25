@@ -1,13 +1,14 @@
 ﻿using System.Globalization;
 using System.Text.RegularExpressions;
-using CsvHelper;
 using CsvHelper.Configuration;
 using TorchSharp;
+using webapi.Attributes;
 using webapi.Data.DTO;
 using webapi.Data.Entities;
 using webapi.DocumentModule.AbstractModules.TorchSharp;
 using webapi.DocumentParsers;
 using webapi.FeatureExtractor;
+using webapi.Services;
 using static TorchSharp.torch;
 
 namespace webapi.DocumentModule.Implementations.Readability;
@@ -19,17 +20,25 @@ namespace webapi.DocumentModule.Implementations.Readability;
 /// The farther the difficulty level is off from the recommended level, the
 /// lower the final score gets 
 /// </summary>
-public partial class ReadabilityModule : AbstractTorchSharpModule
+[DocumentModule]
+public class ReadabilityModule : AbstractTorchSharpModule
 {
-    /// <summary>
-    /// Name of the Readability module
-    /// </summary>
+  
+    /// <inheritdoc />
     public override string Name { get; } = "Readability";
+
+    /// <inheritdoc />
+    public override List<string> AcceptedDocumentTypes { get; } = new() {"ALL"};
 
     /// <summary>
     /// Path to the machine learning model for assessing readability
     /// </summary>
     public override string ModelPath { get; set; } = "./Data/PyTorch/Readability.model.bin";
+
+    /// <summary>
+    /// Reader for CSV files
+    /// </summary>
+    private readonly CSVreader _CSVreader;
 
     /// <summary>
     /// Recommended Readability difficulty level
@@ -42,11 +51,22 @@ public partial class ReadabilityModule : AbstractTorchSharpModule
     public string TrainingData { get; set; }= "./Data/cear.csv";
 
     /// <summary>
-    /// Constructor of the readability module
-    /// Follows the same construction as the abstract parent
+    /// The featureExtractionService for extracting features out of text
     /// </summary>
-    public ReadabilityModule() : base() { }
+    private readonly FeatureExtractorService _featureExtractor;
 
+    /// <summary>
+    /// constructor for the readability module
+    /// </summary>
+    /// <param name="featureExtractor">The featureExtractionService that helps with extracting useful metrics out of text</param>
+    /// <param name="csvReader">A CSV reader for reading statistics about words outCSV files</param>
+    /// <param name="modelLoader">Loader for loading the machine learning model</param>
+    public ReadabilityModule(FeatureExtractorService featureExtractor, CSVreader csvReader, ModelLoader modelLoader) : base(modelLoader)
+    {
+        _featureExtractor = featureExtractor;
+        _CSVreader = csvReader;
+    }
+    
     /// <summary>
     /// Evaluates the document on the criteria of the readability module
     /// </summary>
@@ -54,18 +74,19 @@ public partial class ReadabilityModule : AbstractTorchSharpModule
     /// <returns>A moduleResponse that holds the readability score of the document</returns>
     public override ModuleResponse Evaluate(DocumentParser parser)
     {
+        var forFeedback = new List<(string, string)>();
         float readability = 0.0f;
         int totalLength = 0;
         var paragraphs = parser.GetParagraphs();
         foreach (var par in paragraphs)
         {
-            Console.WriteLine(par);
-            Console.WriteLine("----------------");
             Tensor input = TextToTensor(par);
-
             Tensor output = Model.forward(input).argmax() + 1;
-            readability += output.ToScalar().ToSingle() * par.Count();
+            var outputClass = output.ToScalar().ToSingle();
+            readability += outputClass * par.Count();
             totalLength += par.Count();
+            
+            if (outputClass > CorrectReadability + 1) forFeedback.Add((par, "The paragraph is too difficult to read: " + outputClass));
         }
 
 
@@ -77,9 +98,22 @@ public partial class ReadabilityModule : AbstractTorchSharpModule
             score = 0;
         }
 
+        var sortedFeedback = from entry in forFeedback orderby entry.Item1.Length descending select entry;
+        
+        string feedback = "";
+        try
+        {
+            feedback = FeedbackConstructor.HandlebarsCompile(FeedbackConstructor.FeedbackReadability, sortedFeedback.Take(5).ToDictionary(pair => pair.Item1, pair => pair.Item2));
+        } catch (Exception e)
+        {
+            feedback = "Error while constructing feedback. \n";
+        }
+        
+        
         List<ModuleResponse> subModule = new List<ModuleResponse>() { new("Difficulty class 0~9", new decimal(readability / totalLength))};
-        return new ModuleResponse(Name, new decimal(score), subModule); 
+        return new ModuleResponse(Name, new decimal(score), subModule, feedback); 
     }
+    
 
     /// <summary>
     /// Getter for the readability machine learning model
@@ -99,15 +133,9 @@ public partial class ReadabilityModule : AbstractTorchSharpModule
         var config = new CsvConfiguration(CultureInfo.InvariantCulture) { Delimiter = ";", MissingFieldFound = null };
 
         int n = 4000;
-        IEnumerable<ReadabilityStatistics> records;
-        using (var streamReader = new StreamReader(TrainingData))
-        {
-            using (var csvReader = new CsvReader(streamReader, config))
-            {
-                records = csvReader.GetRecords<ReadabilityStatistics>().ToList().Take(n);
-            }
-        }
-
+        
+        IEnumerable<ReadabilityStatistics> records = _CSVreader.ReadCSV<ReadabilityStatistics>(TrainingData);
+        
         int index = 0;
         Tensor[] x = records.Select(row =>
         {
@@ -193,12 +221,12 @@ public partial class ReadabilityModule : AbstractTorchSharpModule
     public virtual Tensor TextToTensor(string str)
     {
         return tensor(new[] {
-                FeatureExtractorService.FleschKincaid(str),
-                FeatureExtractorService.GunningFog(str),
-                FeatureExtractorService.ModifierVariety(str),
-                FeatureExtractorService.NonModalVerbsRatio(str),
-                FeatureExtractorService.AgeOfAcquisition(str),
-                FeatureExtractorService.Familiarity(str)
+                _featureExtractor.FleschKincaid(str),
+                _featureExtractor.GunningFog(str),
+                _featureExtractor.ModifierVariety(str),
+                _featureExtractor.NonModalVerbsRatio(str),
+                _featureExtractor.AgeOfAcquisition(str),
+                _featureExtractor.Familiarity(str)
             }, requires_grad: true
         );
     }

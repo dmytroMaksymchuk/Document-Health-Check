@@ -1,5 +1,6 @@
-using DocumentFormat.OpenXml.Packaging;
+﻿using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
+using webapi.Attributes;
 using webapi.Exceptions;
 
 namespace webapi.DocumentParsers;
@@ -7,6 +8,7 @@ namespace webapi.DocumentParsers;
 /// <summary>
 /// Specific documentParser for Microsoft Word documents (.docx) 
 /// </summary>
+[FileParser("application/vnd.openxmlformats-officedocument.wordprocessingml.document")]
 public class WordDocumentParser : DocumentParser
 {
 
@@ -16,17 +18,13 @@ public class WordDocumentParser : DocumentParser
     private readonly WordprocessingDocument _file;
 
     /// <summary>
-    /// Content type of the FormFile for Microsoft Word documents
-    /// </summary>
-    public override string DocumentContentType { get; }= "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-
-    /// <summary>
     /// Constructor for the parser for Microsoft word documents making the document able to be parsed by openXML
     /// </summary>
     /// <param name="file">The Word document to be parsed</param>
+    /// <param name="documentType">`The documentType of the document</param>
     /// <exception cref="UnsupportedFileTypeException">When the given file is not a word document</exception>
     /// <exception cref="CorruptedFileException">When the given file is corrupted</exception>
-    public WordDocumentParser(IFormFile file) : base(file) 
+    public WordDocumentParser(IFormFile file, string documentType) : base(file, documentType) 
     {
         if (System.IO.Path.GetExtension(file.FileName) != ".docx")
         {
@@ -40,40 +38,27 @@ public class WordDocumentParser : DocumentParser
             _file = WordprocessingDocument.Open(stream, false);
         } catch (Exception ex)
         {
-            throw new CorruptedFileException("Parser could not open the file - " + file.FileName +
-                                             ", it is most likely corrupted.");
+            throw new CorruptedFileException("Parser could not open the file - \"" + file.FileName + "\", it is most likely corrupted.");
         }
     }
 
-    /// <summary>
-    /// Get a list of all the paragraphs in a document
-    /// </summary>
-    /// <returns>The list of all paragraphs in the document</returns>
+    /// <inheritdoc />
     public override IEnumerable<string> GetParagraphs()
     {
         return JustText().Where(e => e.Key.Equals("paragraph")).Select(e => e.Value);
     }
 
-    /// <summary>
-    /// Get a list of all the headings in a document
-    /// </summary>
-    /// <returns>The list of all headings in the document</returns>
+    /// <inheritdoc />
     public override IEnumerable<string> GetHeadings()
     {
         return JustText().Where(e => e.Key.StartsWith("heading")).Select(e => e.Value);
     }
 
-    /// <summary>
-    /// Get The first row of the first table in the document
-    /// </summary>
-    /// <returns>The list of text in the first row in the first table of the document</returns>
-    public override IEnumerable<string> GetFirstTableFirstRow()
+
+    /// <inheritdoc />
+    public override IEnumerable<string> GetHeadingsWithLevel(int level)
     {
-        var tables = _file.MainDocumentPart.Document.Body.Elements<Table>();
-        // get a first column of the first table
-        var table = tables.First();
-        var rows = table.Elements<TableRow>();
-        return rows.Select(row => row.InnerText);
+        return JustText().Where(e => e.Key.StartsWith("heading"+level)).Select(e => e.Value);
     }
 
     /// <summary>
@@ -103,9 +88,11 @@ public class WordDocumentParser : DocumentParser
     /// Returns null if it does not exist</returns>
     public KeyValuePair<string, string>? GetPlainParagraph(Paragraph p)
     {
+        if (p.InnerText.Length == 0)
+            return null;
+        
         string text = p.InnerText;
-        if (p.InnerText.Length > 0)
-            return new KeyValuePair<string, string>("paragraph", text);
+        if(text.Split(".").Length > 1) return new KeyValuePair<string, string>("paragraph", text);
         return null;
     }
 
@@ -126,9 +113,12 @@ public class WordDocumentParser : DocumentParser
                 string text = p.InnerText;
 
                 if (p.InnerText.Length > 0)
+                {
                     return new KeyValuePair<string, string>("heading" + level, text);
+                }
             }
         }
+
         return null;
     }
 
@@ -150,11 +140,53 @@ public class WordDocumentParser : DocumentParser
 
                 string text = p.InnerText;
                 if (p.InnerText.Length > 0)
+                {
                     return new KeyValuePair<string, string>("list" + level, text);
+                }
             }
         }
 
         return null;
+    }
+
+
+    /// <inheritdoc />
+    public override IEnumerable<string> GetTitlePageMetaData()
+    {
+        var tables = _file.MainDocumentPart.Document.Body.Elements<Table>();
+        if (!tables.Any())
+        {
+            return null;
+        }
+
+        var rows = tables.First().Elements<TableRow>();
+        if (rows.Count() != 4)
+        {
+            return null;
+        }
+
+        return rows.Select(row => row.InnerText);
+    }
+
+    /// <inheritdoc />
+    public override List<IEnumerable<string>> GetDocumentHistoryTable()
+    {
+        var tables = _file.MainDocumentPart.Document.Body.Elements<Table>();
+        if (!tables.Any())
+        { 
+            return null;
+        }
+
+        var rows = tables.ElementAt(1).Elements<TableRow>();
+        List<IEnumerable<string>> data = new List<IEnumerable<string>>();
+        foreach (var row in rows)
+        {
+            var cells = row.Elements<TableCell>();
+            var cellData = cells.Select(cell => cell.InnerText);
+            data.Add(cellData);
+        }
+
+        return data;
     }
 
 }

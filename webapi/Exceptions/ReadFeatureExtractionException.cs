@@ -3,7 +3,7 @@
 /// <summary>
 /// Exception class for when the application was not able to read features from a dataset
 /// </summary>
-public class ReadFeatureExtractionException : Exception
+public class ReadFeatureExtractionException : ApiException
 {
 
     /// <summary>

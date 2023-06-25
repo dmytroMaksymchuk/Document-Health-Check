@@ -21,41 +21,31 @@ public class ModuleService
     public static readonly decimal Percentile = new decimal(0.01);
 
     /// <summary>
-    /// Directory where all available module can be found
-    /// </summary>
-    private const string ModuleDirectory = "webapi.DocumentModule.Implementations";
-
-    /// <summary>
     /// Constructor for the moduleService
     /// Finds all available modules on startup of the service
     /// </summary>
-    public ModuleService()
+    public ModuleService(IEnumerable<IModule> modules)
     {
-        AvailableModules = FindAvailableModules();
+        AvailableModules = FindAvailableModules(modules);
     }
 
     /// <summary>
     /// Finds all available modules in the directory via reflection.
+    /// A module is a class that implements the IModule interface and has the DocumentModule Attribute
     /// </summary>
+    /// <param name="modules">The modules that were found on startup</param>
     /// <returns>A set of the found modules</returns>
     /// <exception cref="DuplicateModuleException">When two or more modules are found with a duplicate name</exception>
-    public HashSet<IModule> FindAvailableModules()
+    public virtual HashSet<IModule> FindAvailableModules(IEnumerable<IModule> modules)
     {
-        Type[] classNames = AppDomain.CurrentDomain.GetAssemblies()
-            .SelectMany(t => t.GetTypes()
-                .Where(t => t.IsClass && t.Namespace != null &&
-                            t.Namespace.StartsWith(ModuleDirectory) &&
-                            t.Name.EndsWith("Module") 
-                )).ToArray();
+        HashSet<IModule> result = modules.ToHashSet();
 
-        var listOfModules = classNames.Select(t => (IModule) Activator.CreateInstance(t));
-        IEnumerable<string> moduleNames = listOfModules.Select(x => x.Name);
-        if (moduleNames.Count() != moduleNames.ToHashSet().Count)
+        if (result.Count != result.Select(x => x.Name).Distinct().Count())
         {
             throw new DuplicateModuleException("Found multiple modules with the same name");
         }
 
-        return listOfModules.ToHashSet();
+        return result;
     }
 
     /// <summary>
@@ -151,7 +141,7 @@ public class ModuleService
             total = 100;
         }
 
-        return new ModuleResponse("Total", total, moduleResponses);
+        return new ModuleResponse("Total", total, moduleResponses, null);
     }
 
     /// <summary>

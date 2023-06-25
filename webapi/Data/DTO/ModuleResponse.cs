@@ -18,9 +18,15 @@ public class ModuleResponse
     public decimal Score { get; set; }
 
     /// <summary>
+    /// String representing extra context to a moduleResponse.
+    /// This string can be HTML and be rendered on the front-end
+    /// </summary>
+    public string? Response { get; set; }
+    
+    /// <summary>
     /// The list of subModules of the moduleResponse
     /// </summary>
-    public List<ModuleResponse> SubModules { get; set; }
+    public List<ModuleResponse>? SubModules { get; set; }
 
     /// <summary>
     /// Constructor for a moduleResponse with an empty list of submodules
@@ -31,6 +37,7 @@ public class ModuleResponse
     {
         Name = name;
         Score = score;
+        Response = null;
         SubModules = new List<ModuleResponse>();
     }
 
@@ -44,7 +51,37 @@ public class ModuleResponse
     {
         Name = name;
         Score = score;
+        Response = null;
         SubModules = subModules;
+    }
+
+    /// <summary>
+    /// Constructor for a moduleResponse with a given list of submodules and feedback
+    /// </summary>
+    /// <param name="name">The name of the moduleResponse</param>
+    /// <param name="score">The score of the parameter that the moduleResponse describes</param>
+    /// <param name="subModules">The list of submodules</param>
+    /// <param name="response">The string representation of the HTML that contains the feedback</param>
+    public ModuleResponse(string name, decimal score, List<ModuleResponse> subModules, string response)
+    {
+        Name = name;
+        Score = score;
+        Response = response;
+        SubModules = subModules;
+    }
+
+    /// <summary>
+    /// Constructor for a moduleResponse with a no submodules and feedback
+    /// </summary>
+    /// <param name="name">The name of the moduleResponse</param>
+    /// <param name="score">The score of the parameter that the moduleResponse describes</param>
+    /// <param name="response">The string representation of the HTML that contains the feedback</param>
+    public ModuleResponse(string name, decimal score, string response)
+    {
+        Name = name;
+        Score = score;
+        Response = response;
+        SubModules = null;
     }
 
     /// <summary>
@@ -99,6 +136,7 @@ public class ModuleResponse
 
         return Name.Equals(other.Name) &&
                Score.Equals(other.Score) &&
+               Response == other.Response &&
                SubModules.SequenceEqual(other.SubModules);
     }
 

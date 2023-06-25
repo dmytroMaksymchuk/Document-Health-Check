@@ -1,3 +1,7 @@
+html, body, #root {
+    height: 100%;
+}
+
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
@@ -10,4 +14,32 @@ body {
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
+}
+
+.primary-bg {
+    background-color: #040038;
+}
+
+#submitForm {
+    width: 85%;
+}
+
+.underline::after {
+    background-color: #E35F52;
+    display: block;
+    content: "";
+    width: 5rem;
+    height: 2px;
+    margin-top: 0.5rem;
+}
+
+.weight-form-background {
+    background-color: rgb(237, 237, 237);
+    border-radius: 1.5rem;
+    max-height: 40rem;
+}
+
+.custom-upload {
+    width: 0;
+    height: 120px;
 }

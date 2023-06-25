@@ -3,7 +3,7 @@
 /// <summary>
 /// Exception class for when an unsupported file type is used for the document that needs to be evaluated
 /// </summary>
-public class UnsupportedFileTypeException : Exception
+public class UnsupportedFileTypeException : ApiException
 {
 
     /// <summary>
